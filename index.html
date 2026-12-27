@@ -537,6 +537,7 @@ function loadProgress(){
   xp=Math.max(0,Number(data.xp)||0);
   silver=Math.max(0,Number(data.silver)||0);
   gold=Math.max(0,Number(data.gold)||0);
+  normalizeCurrency();
   armorLevel=THREE.MathUtils.clamp(Number(data.armorLevel)||1,1,25);
 
   damage=10+(level-1)*5;
@@ -548,10 +549,38 @@ function loadProgress(){
  }
 }
 
+function normalizeCurrency(){
+ if(silver<0){
+  const neededGold=Math.ceil(Math.abs(silver)/1000);
+  if(gold>=neededGold){
+   gold-=neededGold;
+   silver+=neededGold*1000;
+  }else{
+   silver=0;
+   gold=0;
+  }
+ }
+ while(silver>=1000){silver-=1000;gold++;}
+}
+
+function getTotalSilver(){
+ return gold*1000+silver;
+}
+
+function spendSilver(cost){
+ const total=getTotalSilver();
+ if(total<cost)return false;
+ const remaining=total-cost;
+ gold=Math.floor(remaining/1000);
+ silver=remaining%1000;
+ return true;
+}
+
 const restoredSave=loadProgress();
 
 function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
+ normalizeCurrency();
  updateDefense();
  document.getElementById("level").textContent=level;
  document.getElementById("damage").textContent=damage;
@@ -569,7 +598,7 @@ function updateHUD(){
 }
 function addSilver(amount){
  silver+=amount;
- while(silver>=1000){silver-=1000;gold++;}
+ normalizeCurrency();
  saveProgress();
 }
 function showMessage(t){
@@ -583,8 +612,8 @@ function upgradeArmor(){
  ensureAudioContext();
  if(armorLevel>=25){showMessage("وصل الدرع إلى المستوى الأعلى 25");return;}
  const cost=armorLevel*200;
- if(silver<cost){showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");return;}
- silver-=cost;armorLevel++;updateHUD();saveProgress();
+ if(!spendSilver(cost)){showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");return;}
+ armorLevel++;updateHUD();saveProgress();
  playLevelUpSound();
  showMessage("تم تطوير الدرع إلى المستوى "+armorLevel+"! دفاعك الآن "+defense);
 }
