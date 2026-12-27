@@ -601,8 +601,11 @@ function animate(){
   }
 
   if(closest){
-   closest.health-=50;
+   
+// قوة السيف حسب مستوى المحارب
+const swordDamage=10+(level-1)*2;
 
+closest.health-=swordDamage;
    closest.mesh.scale.setScalar(.85);
 
    setTimeout(()=>{
