@@ -285,54 +285,82 @@ function releaseJoystick(e){
 joystick.addEventListener("pointerup",releaseJoystick);
 joystick.addEventListener("pointercancel",releaseJoystick);
 
-// الكاميرا الثابتة: تتبع موقع اللاعب فقط ولا تتبع دورانه
+// الكاميرا: تتبع ظهر اللاعب وتدور معه بسلاسة
 const cameraTarget=new THREE.Vector3();
 const cameraLook=new THREE.Vector3();
+const cameraAim=new THREE.Object3D();
+const cameraOffset=new THREE.Vector3(0,4.3,8);
+const cameraSmooth=5.5;
+const lookSmooth=7;
 
 function updateCamera(dt){
- const distance=8;
- const height=4.3;
+ // تدوير مكان الكاميرا حول اللاعب حسب اتجاهه
+ cameraOffset.set(0,4.3,8);
+ cameraOffset.applyAxisAngle(
+  new THREE.Vector3(0,1,0),
+  player.rotation.y
+ );
 
- // اتجاه ثابت في العالم، لا يعتمد على دوران اللاعب
  cameraTarget.set(
-  player.position.x,
-  player.position.y+height,
-  player.position.z+distance
+  player.position.x+cameraOffset.x,
+  player.position.y+cameraOffset.y,
+  player.position.z+cameraOffset.z
  );
 
- // حركة الكاميرا مرتبطة بموقع اللاعب فقط
- camera.position.lerp(
-  cameraTarget,
-  1-Math.exp(-5*dt)
- );
+ // انتقال ناعم لمكان الكاميرا خلف ظهر اللاعب
+ const positionSmooth=1-Math.exp(-cameraSmooth*dt);
+ camera.position.lerp(cameraTarget,positionSmooth);
 
- // النظر باتجاه ثابت أمام اللاعب في العالم
- cameraLook.set(
+ // نقطة النظر عند رأس اللاعب
+ const desiredLook=new THREE.Vector3(
   player.position.x,
   player.position.y+1.8,
-  player.position.z-5
+  player.position.z
  );
 
- camera.lookAt(cameraLook);
+ cameraLook.lerp(desiredLook,1-Math.exp(-lookSmooth*dt));
+
+ // تدوير اتجاه الكاميرا بسلاسة دون دوران مفاجئ
+ cameraAim.position.copy(camera.position);
+ cameraAim.lookAt(cameraLook);
+
+ camera.quaternion.slerp(
+  cameraAim.quaternion,
+  1-Math.exp(-cameraSmooth*dt)
+ );
 }
 
 // حركة اللاعب
 const clock=new THREE.Clock();
 const moveSpeed=7.5;
+const worldUp=new THREE.Vector3(0,1,0);
+
 function updatePlayer(dt){
  if(Math.hypot(moveX,moveY)>.08){
-  const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  const right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  const direction=new THREE.Vector3().addScaledVector(right,moveX).addScaledVector(forward,moveY).normalize();
 
+  // اتجاه الحركة مرتبط باتجاه الكاميرا وظهر اللاعب
+  const forward=new THREE.Vector3(0,0,-1)
+   .applyAxisAngle(worldUp,player.rotation.y);
+
+  const right=new THREE.Vector3(1,0,0)
+   .applyAxisAngle(worldUp,player.rotation.y);
+
+  const direction=new THREE.Vector3()
+   .addScaledVector(right,moveX)
+   .addScaledVector(forward,moveY)
+   .normalize();
+
+  // توجيه وجه اللاعب نحو اتجاه الحركة
   const targetAngle=Math.atan2(-direction.x,-direction.z);
   let diff=targetAngle-player.rotation.y;
   diff=Math.atan2(Math.sin(diff),Math.cos(diff));
-  player.rotation.y+=diff*Math.min(1,dt*12);
+
+  player.rotation.y+=diff*Math.min(1,dt*8);
 
   player.position.x+=direction.x*moveSpeed*dt;
   player.position.z+=direction.z*moveSpeed*dt;
  }
+
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
 }
@@ -342,7 +370,10 @@ function attack(){
  if(attackCooldown>0)return;
  attackCooldown=.45;
  let target=null,best=4.7;
- const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+
+ const forward=new THREE.Vector3(0,0,-1)
+  .applyAxisAngle(worldUp,player.rotation.y);
+
  for(const m of monsters){
   if(!m.alive)continue;
   const dx=m.group.position.x-player.position.x;
@@ -352,11 +383,14 @@ function attack(){
   const dir=new THREE.Vector3(dx,0,dz).normalize();
   if(forward.dot(dir)>.15){best=dist;target=m;}
  }
+
  if(!target){showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");return;}
+
  target.hp-=damage;
  updateMonsterHealthBar(target);
  sword.rotation.x=-1.1;
  setTimeout(()=>sword.rotation.x=0,180);
+
  if(target.hp<=0){
   target.alive=false;scene.remove(target.group);
   addSilver(target.reward);gainXP(target.exp);
@@ -383,6 +417,7 @@ function updateMonsters(dt){
   const dz=player.position.z-m.group.position.z;
   const dist=Math.hypot(dx,dz);
   const range=m.type==="boss"?6:3.5;
+
   if(dist<range){
    m.group.rotation.y=Math.atan2(dx,dz);
    if(hurtCooldown<=0){
@@ -401,13 +436,17 @@ function updateMonsters(dt){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
+
  attackCooldown=Math.max(0,attackCooldown-dt);
  hurtCooldown=Math.max(0,hurtCooldown-dt);
+
  if(health>0)updatePlayer(dt);
+
  updateMonsters(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
 }
+
 updateHUD();
 updateCamera(.016);
 animate();
