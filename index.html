@@ -9,54 +9,46 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#111;font-family:Arial}
-
 #hud{
  position:absolute;top:10px;left:8px;right:8px;
  color:white;display:flex;justify-content:space-between;
  flex-wrap:wrap;gap:5px;pointer-events:none;z-index:2
 }
-
 .panel{
  background:#17202ddd;padding:9px;border-radius:10px;
  font-size:13px;line-height:1.7
 }
-
 #controls{
  position:absolute;bottom:25px;left:20px;right:20px;
  display:flex;justify-content:space-between;align-items:end;
  z-index:3
 }
-
 #stick{
  width:115px;height:115px;border-radius:50%;
  background:#ffffff33;border:2px solid #fff8;
  position:relative;touch-action:none
 }
-
 #knob{
  width:48px;height:48px;border-radius:50%;
  background:#ddd;position:absolute;left:31px;top:31px
 }
-
 #attack{
  width:80px;height:80px;border-radius:50%;
  background:#a52b20;color:white;border:3px solid #fff;
  font-size:17px;font-weight:bold;touch-action:manipulation
 }
-
 #help{
- position:absolute;top:105px;left:10px;color:white;
+ position:absolute;top:130px;left:10px;color:white;
  background:#0008;padding:8px;border-radius:8px;
  font-size:12px;z-index:2
 }
-
 #message{
  position:absolute;top:45%;left:50%;
  transform:translate(-50%,-50%);
  color:white;background:#17202dee;
  padding:16px;border-radius:12px;
  font-size:18px;text-align:center;
- display:none;z-index:5
+ display:none;z-index:5;max-width:90%;width:max-content
 }
 </style>
 </head>
@@ -68,7 +60,8 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial}
   <span id="level">⚔️ المستوى: 1</span><br>
   <span id="xp">⭐ الخبرة: 0 / 100</span><br>
   <span id="damage">⚔️ قوة السيف: 10</span><br>
-  🛡️ الجنود: 100
+  <span id="defense">🛡️ الدفاع: 0</span><br>
+  🪖 الجنود: 100
  </div>
 
  <div class="panel">
@@ -77,7 +70,7 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial}
  </div>
 
  <div class="panel" id="stats">
-  ❤️ الصحة: 100<br>
+  ❤️ الصحة: 100 / 100<br>
   🪙 الفضة: 0<br>
   🟡 الذهب: 0
  </div>
@@ -100,19 +93,19 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial}
 if(!window.THREE){
  document.getElementById("message").style.display="block";
  document.getElementById("message").innerHTML=
- "تعذر تحميل محرك اللعبة. تحقق من اتصال الإنترنت.";
- throw new Error("Three.js failed to load");
+ "تعذر تحميل اللعبة. تحقق من الإنترنت.";
+ throw new Error("Three.js failed");
 }
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8bc7e8);
-scene.fog = new THREE.Fog(0x8bc7e8,35,130);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8bc7e8);
+scene.fog=new THREE.Fog(0x8bc7e8,35,130);
 
-const camera = new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.1,300
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,300
 );
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -209,7 +202,6 @@ for(const x of [-8,8]){
   const tower=new THREE.Mesh(
    new THREE.CylinderGeometry(2,2,11,8),stone
   );
-
   tower.position.set(x,5.5,z);
   castle.add(tower);
 
@@ -217,12 +209,10 @@ for(const x of [-8,8]){
    new THREE.ConeGeometry(2.5,3,8),
    new THREE.MeshStandardMaterial({color:0x8d2820})
   );
-
   roof.position.set(x,12,z);
   castle.add(roof);
  }
 }
-
 scene.add(castle);
 
 // المحارب
@@ -252,26 +242,26 @@ const rightLeg=part(new THREE.BoxGeometry(.4,1,.45),armor,.3,.75,0);
 const sword=part(new THREE.BoxGeometry(.12,1.5,.18),goldMat,1,2,.1);
 sword.rotation.z=-.3;
 
-player.position.set(0,0,0);
 scene.add(player);
 
-// الصحة والعملات
+// إحصائيات اللاعب
 let playerHealth=100;
 let maxHealth=100;
-
 let silver=0;
 let gold=0;
+let level=1;
+let experience=0;
+const maxLevel=100;
+let defense=0;
 
 let monsters=[];
 let attackPending=false;
 let attackUntil=0;
 let lastAttack=-10;
-let defeated=0;
 
-// نظام المستويات والخبرة
-let level=1;
-let experience=0;
-const maxLevel=100;
+function swordDamage(){
+ return 10+(level-1)*5;
+}
 
 function updateStats(){
  document.getElementById("stats").innerHTML=
@@ -280,14 +270,15 @@ function updateStats(){
  "<br>🟡 الذهب: "+gold;
 }
 
-// تحديث عرض المستوى والخبرة وقوة السيف
 function updateExperience(){
  document.getElementById("level").innerHTML=
  "⚔️ المستوى: "+level;
 
- // تحديث قوة السيف تلقائياً
  document.getElementById("damage").innerHTML=
- "⚔️ قوة السيف: "+(10+(level-1)*2);
+ "⚔️ قوة السيف: "+swordDamage();
+
+ document.getElementById("defense").innerHTML=
+ "🛡️ الدفاع: "+defense;
 
  if(level>=maxLevel){
   document.getElementById("xp").innerHTML=
@@ -296,51 +287,6 @@ function updateExperience(){
   document.getElementById("xp").innerHTML=
   "⭐ الخبرة: "+experience+" / "+(level*100);
  }
-}
-
-// إضافة الخبرة
-function addExperience(amount){
-
- if(level>=maxLevel)return;
-
- experience+=amount;
-
- while(level<maxLevel && experience>=level*100){
-
-  experience-=level*100;
-  level++;
-
-  // زيادة الصحة عند الترقية
-  maxHealth+=10;
-  playerHealth=maxHealth;
-
-  showMessage(
-   "🎉 مبروك! وصلت إلى المستوى "+level+
-   "<br>❤️ زادت صحتك!"
-  );
- }
-
- if(level>=maxLevel){
-  experience=0;
- }
-
- updateExperience();
- updateStats();
-}
-
-// إضافة الفضة
-function addSilver(amount){
- silver+=amount;
-
- if(silver>=1000){
-  const earned=Math.floor(silver/1000);
-  gold+=earned;
-  silver%=1000;
-
-  showMessage("ممتاز! حصلت على "+earned+" ذهب 🟡");
- }
-
- updateStats();
 }
 
 function showMessage(message){
@@ -352,70 +298,230 @@ function showMessage(message){
 
  showMessage.timer=setTimeout(()=>{
   el.style.display="none";
- },2000);
+ },2200);
+}
+
+// الخبرة والترقية
+function addExperience(amount){
+ if(level>=maxLevel)return;
+
+ experience+=amount;
+
+ while(level<maxLevel && experience>=level*100){
+  experience-=level*100;
+  level++;
+
+  maxHealth+=50;
+  playerHealth=maxHealth;
+  defense++;
+
+  showMessage(
+   "🎉 المستوى "+level+
+   "<br>⚔️ قوة السيف: "+swordDamage()+
+   "<br>🛡️ الدفاع: "+defense+
+   "<br>❤️ الصحة: "+maxHealth
+  );
+ }
+
+ if(level>=maxLevel)experience=0;
+
+ updateExperience();
+ updateStats();
+}
+
+// الفضة والذهب
+function addSilver(amount){
+ silver+=amount;
+
+ if(silver>=1000){
+  const earned=Math.floor(silver/1000);
+  gold+=earned;
+  silver%=1000;
+  showMessage("حصلت على "+earned+" ذهب 🟡");
+ }
+
+ updateStats();
+}
+
+// أجزاء الوحوش
+function monsterPart(group,geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ group.add(m);
+ return m;
 }
 
 // إنشاء الوحوش
-function createMonster(x,z){
+function createMonster(type,x,z){
  const monster=new THREE.Group();
 
- const bodyMat=new THREE.MeshStandardMaterial({color:0x527b35});
- const darkMat=new THREE.MeshStandardMaterial({color:0x263b22});
+ let health=100;
+ let damage=8;
+ let rewardXP=50;
+ let rewardSilver=35;
+ let size=1;
+ let color=0x527b35;
 
+ if(type==="ogre"){
+  health=180;
+  damage=14;
+  rewardXP=100;
+  rewardSilver=65;
+  size=1.35;
+  color=0x397c36;
+ }else if(type==="dragon"){
+  health=300;
+  damage=20;
+  rewardXP=180;
+  rewardSilver=100;
+  size=1.5;
+  color=0x9b2925;
+ }else if(type==="boss"){
+  health=1000;
+  damage=30;
+  rewardXP=1000;
+  rewardSilver=500;
+  size=2.5;
+  color=0x35233d;
+ }
+
+ const bodyMat=new THREE.MeshStandardMaterial({color});
+ const darkMat=new THREE.MeshStandardMaterial({color:0x252525});
  const eyeMat=new THREE.MeshStandardMaterial({
   color:0xff2222,
   emissive:0x550000
  });
 
- function monsterPart(geo,mat,x,y,z){
-  const m=new THREE.Mesh(geo,mat);
-  m.position.set(x,y,z);
-  m.castShadow=true;
-  monster.add(m);
-  return m;
+ if(type==="wolf"){
+  monsterPart(monster,new THREE.BoxGeometry(1.5,.8,.65),bodyMat,0,1,0);
+  monsterPart(monster,new THREE.SphereGeometry(.4,10,10),bodyMat,0,1.5,.55);
+
+  monsterPart(monster,new THREE.ConeGeometry(.15,.5,6),darkMat,-.2,2,0);
+  monsterPart(monster,new THREE.ConeGeometry(.15,.5,6),darkMat,.2,2,0);
+
+  for(const sx of [-.5,.5]){
+   for(const sz of [-.25,.25]){
+    monsterPart(monster,new THREE.BoxGeometry(.22,.8,.22),darkMat,sx,.45,sz);
+   }
+  }
+ }else{
+  monsterPart(monster,new THREE.SphereGeometry(.85,12,12),bodyMat,0,1.3,0);
+  monsterPart(monster,new THREE.SphereGeometry(.55,12,12),bodyMat,0,2.35,.1);
+
+  monsterPart(monster,new THREE.SphereGeometry(.12,8,8),eyeMat,-.23,2.4,.55);
+  monsterPart(monster,new THREE.SphereGeometry(.12,8,8),eyeMat,.23,2.4,.55);
+
+  for(const sx of [-.9,.9]){
+   monsterPart(monster,new THREE.BoxGeometry(.35,1.2,.4),darkMat,sx,1.3,0);
+  }
+
+  for(const sx of [-.4,.4]){
+   monsterPart(monster,new THREE.ConeGeometry(.18,.7,6),darkMat,sx,2.95,0);
+  }
+
+  if(type==="dragon" || type==="boss"){
+   for(const sx of [-1.3,1.3]){
+    const wing=monsterPart(
+     monster,
+     new THREE.BoxGeometry(1.5,.12,2),
+     new THREE.MeshStandardMaterial({
+      color:type==="boss"?0x17121f:0x6b1717
+     }),
+     sx,2,0
+    );
+    wing.rotation.z=sx<0?.35:-.35;
+   }
+  }
+
+  if(type==="boss"){
+   monsterPart(monster,new THREE.ConeGeometry(.65,.8,6),goldMat,0,3.25,0);
+  }
  }
 
- monsterPart(new THREE.SphereGeometry(.85,12,12),bodyMat,0,1.2,0);
- monsterPart(new THREE.SphereGeometry(.55,12,12),bodyMat,0,2.15,.1);
-
- monsterPart(new THREE.BoxGeometry(.35,1.1,.4),darkMat,-.9,1.3,0);
- monsterPart(new THREE.BoxGeometry(.35,1.1,.4),darkMat,.9,1.3,0);
-
- monsterPart(new THREE.SphereGeometry(.11,8,8),eyeMat,-.23,2.2,.55);
- monsterPart(new THREE.SphereGeometry(.11,8,8),eyeMat,.23,2.2,.55);
-
- monsterPart(new THREE.ConeGeometry(.18,.7,6),darkMat,-.35,2.75,0);
- monsterPart(new THREE.ConeGeometry(.18,.7,6),darkMat,.35,2.75,0);
-
+ monster.scale.setScalar(size);
  monster.position.set(x,0,z);
  scene.add(monster);
 
  monsters.push({
   mesh:monster,
-  health:100,
-  damage:8,
+  type:type,
+  health:health,
+  damage:damage,
+  rewardXP:rewardXP,
+  rewardSilver:rewardSilver,
   attackTime:0,
-  phase:Math.random()*6
+  phase:Math.random()*6,
+  boss:type==="boss"
  });
 }
 
+// توزيع الوحوش في مناطق متباعدة
 function spawnMonster(){
- let side=Math.random()>.5?1:-1;
- let x=side*(13+Math.random()*35);
- let z=-10-Math.random()*65;
+ const types=["wolf","wolf","ogre","dragon"];
+ const type=types[Math.floor(Math.random()*types.length)];
 
- createMonster(x,z);
+ let x=0,z=0;
+ let found=false;
+
+ for(let attempt=0;attempt<100;attempt++){
+  const side=Math.random()>.5?1:-1;
+
+  x=(Math.random()-.5)*130;
+  z=(Math.random()-.5)*130;
+
+  // الابتعاد عن مكان ظهور اللاعب
+  if(Math.hypot(x,z)<20)continue;
+
+  // الابتعاد عن القلعة والزعيم
+  if(Math.hypot(x,z+57)<18)continue;
+
+  // منع تقارب الوحوش من بعضها
+  let tooClose=false;
+
+  for(const m of monsters){
+   const dx=x-m.mesh.position.x;
+   const dz=z-m.mesh.position.z;
+
+   if(Math.hypot(dx,dz)<16){
+    tooClose=true;
+    break;
+   }
+  }
+
+  if(!tooClose){
+   found=true;
+   break;
+  }
+ }
+
+ if(found){
+  createMonster(type,x,z);
+ }
 }
 
-for(let i=0;i<8;i++){
+// إنشاء الوحوش الأولى
+for(let i=0;i<7;i++){
  spawnMonster();
+}
+
+// الزعيم أمام القلعة
+createMonster("boss",0,-57);
+
+// أسماء الوحوش
+function monsterName(type){
+ if(type==="wolf")return "الذئب البري";
+ if(type==="ogre")return "الغول";
+ if(type==="dragon")return "التنين";
+ return "زعيم الوحوش";
 }
 
 // عصا التحكم
 let moveX=0,moveY=0;
 let angle=0;
 let cameraAngle=0;
-let attacking=false;
+let dragging=false;
+let lastX=0;
 
 const stick=document.getElementById("stick");
 const knob=document.getElementById("knob");
@@ -461,11 +567,8 @@ stick.addEventListener("pointerup",stopMove);
 stick.addEventListener("pointercancel",stopMove);
 
 // الكاميرا
-let dragging=false,lastX=0;
-
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientY>innerHeight-155)return;
-
  dragging=true;
  lastX=e.clientX;
 });
@@ -483,9 +586,7 @@ window.addEventListener("pointermove",e=>{
 const clock=new THREE.Clock();
 
 // زر الهجوم
-const attackButton=document.getElementById("attack");
-
-attackButton.addEventListener("pointerdown",e=>{
+document.getElementById("attack").addEventListener("pointerdown",e=>{
  e.preventDefault();
 
  const now=clock.elapsedTime;
@@ -497,7 +598,7 @@ attackButton.addEventListener("pointerdown",e=>{
  attackUntil=now+.35;
 });
 
-// إحياء المحارب
+// إحياء اللاعب
 let respawning=false;
 
 function respawnPlayer(){
@@ -509,9 +610,7 @@ function respawnPlayer(){
  setTimeout(()=>{
   playerHealth=maxHealth;
   player.position.set(0,0,0);
-
   updateStats();
-
   respawning=false;
   showMessage("عدت إلى المعركة! ⚔️");
  },3000);
@@ -548,7 +647,6 @@ function animate(){
   rightLeg.rotation.x=-Math.sin(now*9)*.5;
   leftArm.rotation.x=-Math.sin(now*9)*.4;
   rightArm.rotation.x=Math.sin(now*9)*.4;
-
  }else{
   leftLeg.rotation.x=0;
   rightLeg.rotation.x=0;
@@ -572,9 +670,7 @@ function animate(){
  );
 
  // حركة السيف
- attacking=now<attackUntil;
-
- if(attacking){
+ if(now<attackUntil){
   sword.rotation.z=-.3+Math.sin(
    ((attackUntil-now)/.35)*Math.PI
   )*1.5;
@@ -582,12 +678,12 @@ function animate(){
   sword.rotation.z=-.3;
  }
 
- // إصابة الوحوش بالسيف
+ // هجوم اللاعب: يجب الاقتراب من الوحش وتوجيه المحارب نحوه
  if(attackPending){
   attackPending=false;
 
   let closest=null;
-  let closestDistance=3.5;
+  let closestDistance=4.5;
 
   for(const m of monsters){
    const dx=m.mesh.position.x-player.position.x;
@@ -597,88 +693,72 @@ function animate(){
 
    const forwardX=Math.sin(angle);
    const forwardZ=Math.cos(angle);
-
    const dot=dx*forwardX+dz*forwardZ;
 
-   if(distance<closestDistance && dot>0){
+   if(distance<closestDistance && dot>0.25){
     closest=m;
     closestDistance=distance;
    }
   }
 
   if(closest){
+   const damage=swordDamage();
+   closest.health-=damage;
 
-   // قوة السيف حسب مستوى المحارب
-   const swordDamage=10+(level-1)*2;
-
-   closest.health-=swordDamage;
-   closest.mesh.scale.setScalar(.85);
-
-   setTimeout(()=>{
-    if(closest.mesh.parent){
-     closest.mesh.scale.setScalar(1);
-    }
-   },100);
+   showMessage(
+    "⚔️ أصبت "+monsterName(closest.type)+
+    "<br>الضرر: "+damage+
+    "<br>الصحة المتبقية: "+Math.max(0,closest.health)
+   );
 
    if(closest.health<=0){
-
     scene.remove(closest.mesh);
     monsters.splice(monsters.indexOf(closest),1);
 
-    defeated++;
-
-    // مكافأة الخبرة: 50 لكل وحش
-    addExperience(50);
-
-    // مكافأة الفضة
-    const reward=25+Math.floor(Math.random()*26);
-    addSilver(reward);
+    addExperience(closest.rewardXP);
+    addSilver(closest.rewardSilver);
 
     showMessage(
-     "تم قتل الوحش! +50 خبرة ⭐ +" +
-     reward+" فضة 🪙"
+     "تم قتل "+monsterName(closest.type)+
+     "!<br>+"+closest.rewardXP+" خبرة ⭐"+
+     "<br>+"+closest.rewardSilver+" فضة 🪙"
     );
 
-    // ظهور وحش جديد بعد 8 ثوانٍ
-    setTimeout(()=>{
-     spawnMonster();
-    },8000);
-
-   }else{
-    showMessage("أصبت الوحش! تبقت له ضربة أخرى");
+    if(closest.boss){
+     showMessage("🏆 هزمت زعيم الوحوش!");
+     setTimeout(()=>{
+      createMonster("boss",0,-57);
+      showMessage("🐉 عاد زعيم الوحوش لحراسة القلعة!");
+     },30000);
+    }else{
+     setTimeout(()=>spawnMonster(),8000);
+    }
    }
-
   }else{
-   showMessage("اقترب من الوحش ووجّه المحارب نحوه!");
+   showMessage("اقترب من الوحش لمسافة الهجوم ووجّه المحارب نحوه!");
   }
  }
 
- // حركة الوحوش وهجومها
- for(const m of monsters){
-
-  const dx=player.position.x-m.mesh.position.x;
-  const dz=player.position.z-m.mesh.position.z;
-
-  const distance=Math.hypot(dx,dz);
-
-  if(distance>1.7 && distance<40){
-
-   const speed=2;
-
-   m.mesh.position.x+=(dx/distance)*speed*dt;
-   m.mesh.position.z+=(dz/distance)*speed*dt;
-
-   m.mesh.rotation.y=Math.atan2(dx,dz);
-  }
+ // الوحوش ثابتة في أماكنها
+ // لا تطارد اللاعب ولا تتجمع حوله
+ for(const m of [...monsters]){
 
   m.mesh.position.y=.06*Math.sin(now*4+m.phase);
 
-  // هجوم الوحش
-  if(distance<2.2 && now-m.attackTime>1.2){
+  const dx=player.position.x-m.mesh.position.x;
+  const dz=player.position.z-m.mesh.position.z;
+  const distance=Math.hypot(dx,dz);
 
-   playerHealth=Math.max(0,playerHealth-m.damage);
+  // نطاق هجوم الوحوش
+  const attackRange=m.boss?6:3.5;
 
+  if(distance<attackRange && now-m.attackTime>1.2){
+
+   const receivedDamage=Math.max(1,m.damage-defense);
+
+   playerHealth=Math.max(0,playerHealth-receivedDamage);
    m.attackTime=now;
+
    updateStats();
 
    if(playerHealth<=0){
