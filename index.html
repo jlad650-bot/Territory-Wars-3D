@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Territory Wars 3D</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#111;font-family:Arial;color:white;touch-action:none}
-canvas{display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Arial,sans-serif;color:white;touch-action:none;user-select:none}
+canvas{display:block;touch-action:none}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
 .panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:12px;line-height:1.8}
 #stats{max-width:60%}#resources{text-align:left}
-#healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px}
+#healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px;z-index:5}
 #healthBar{height:100%;width:100%;background:#21c45b}
 #message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
 #controls{position:absolute;bottom:18px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
-#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto}
-#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:none}
+#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -43,8 +42,8 @@ canvas{display:block}
 </div>
 
 <div id="healthWrap"><div id="healthBar"></div></div>
-<div id="message">اقترب من الوحش واضغط هجوم</div>
-<div id="hint">العصا للحركة — زر الهجوم للقتال</div>
+<div id="message">اسحب الشاشة لتدوير الكاميرا واقترب من الوحش للهجوم</div>
+<div id="hint">العصا للحركة — اسحب الشاشة للكاميرا — زر الهجوم للقتال</div>
 
 <div id="controls">
  <div id="joystick"><div id="knob"></div></div>
@@ -271,11 +270,12 @@ function setJoystick(e){
  moveX=dx/joyRadius;moveY=-dy/joyRadius;
 }
 joystick.addEventListener("pointerdown",e=>{
- e.preventDefault();joystickPointer=e.pointerId;
+ e.preventDefault();e.stopPropagation();
+ joystickPointer=e.pointerId;
  joystick.setPointerCapture(e.pointerId);setJoystick(e);
 });
 joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===joystickPointer)setJoystick(e);
+ if(e.pointerId===joystickPointer){e.stopPropagation();setJoystick(e);}
 });
 function releaseJoystick(e){
  if(e.pointerId!==joystickPointer)return;
@@ -285,77 +285,73 @@ function releaseJoystick(e){
 joystick.addEventListener("pointerup",releaseJoystick);
 joystick.addEventListener("pointercancel",releaseJoystick);
 
-// الكاميرا: تتبع ظهر اللاعب وتدور معه بسلاسة
-const cameraTarget=new THREE.Vector3();
-const cameraLook=new THREE.Vector3();
-const cameraAim=new THREE.Object3D();
-const cameraOffset=new THREE.Vector3(0,4.3,8);
-const cameraSmooth=5.5;
-const lookSmooth=7;
+// الكاميرا الحرة: السحب بإصبع واحد لتدويرها حول اللاعب
+let camYaw=0;
+let camPitch=0.35;
+let camTouchId=null;
+let lastTouchX=0,lastTouchY=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.pointerId===joystickPointer)return;
+ if(camTouchId!==null)return;
+ camTouchId=e.pointerId;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerId!==camTouchId)return;
+ const dx=e.clientX-lastTouchX;
+ const dy=e.clientY-lastTouchY;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+
+ camYaw-=dx*0.006;
+ camPitch=THREE.MathUtils.clamp(camPitch+dy*0.004,0.15,1.1);
+});
+
+function endCamTouch(e){
+ if(e.pointerId===camTouchId)camTouchId=null;
+}
+renderer.domElement.addEventListener("pointerup",endCamTouch);
+renderer.domElement.addEventListener("pointercancel",endCamTouch);
 
 function updateCamera(dt){
- // تدوير مكان الكاميرا حول اللاعب حسب اتجاهه
- cameraOffset.set(0,4.3,8);
- cameraOffset.applyAxisAngle(
-  new THREE.Vector3(0,1,0),
-  player.rotation.y
+ const dist=9.5;
+ const offsetX=Math.sin(camYaw)*Math.cos(camPitch)*dist;
+ const offsetY=Math.sin(camPitch)*dist+1.8;
+ const offsetZ=Math.cos(camYaw)*Math.cos(camPitch)*dist;
+
+ const targetPos=new THREE.Vector3(
+  player.position.x+offsetX,
+  player.position.y+offsetY,
+  player.position.z+offsetZ
  );
 
- cameraTarget.set(
-  player.position.x+cameraOffset.x,
-  player.position.y+cameraOffset.y,
-  player.position.z+cameraOffset.z
- );
-
- // انتقال ناعم لمكان الكاميرا خلف ظهر اللاعب
- const positionSmooth=1-Math.exp(-cameraSmooth*dt);
- camera.position.lerp(cameraTarget,positionSmooth);
-
- // نقطة النظر عند رأس اللاعب
- const desiredLook=new THREE.Vector3(
-  player.position.x,
-  player.position.y+1.8,
-  player.position.z
- );
-
- cameraLook.lerp(desiredLook,1-Math.exp(-lookSmooth*dt));
-
- // تدوير اتجاه الكاميرا بسلاسة دون دوران مفاجئ
- cameraAim.position.copy(camera.position);
- cameraAim.lookAt(cameraLook);
-
- camera.quaternion.slerp(
-  cameraAim.quaternion,
-  1-Math.exp(-cameraSmooth*dt)
- );
+ camera.position.lerp(targetPos,1-Math.exp(-10*dt));
+ camera.lookAt(player.position.x,player.position.y+1.8,player.position.z);
 }
 
-// حركة اللاعب
+// حركة اللاعب (مرتبطة باتجاه الكاميرا الحالي)
 const clock=new THREE.Clock();
-const moveSpeed=7.5;
+const moveSpeed=8;
 const worldUp=new THREE.Vector3(0,1,0);
 
 function updatePlayer(dt){
  if(Math.hypot(moveX,moveY)>.08){
-
-  // اتجاه الحركة مرتبط باتجاه الكاميرا وظهر اللاعب
-  const forward=new THREE.Vector3(0,0,-1)
-   .applyAxisAngle(worldUp,player.rotation.y);
-
-  const right=new THREE.Vector3(1,0,0)
-   .applyAxisAngle(worldUp,player.rotation.y);
+  const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));
+  const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
 
   const direction=new THREE.Vector3()
    .addScaledVector(right,moveX)
    .addScaledVector(forward,moveY)
    .normalize();
 
-  // توجيه وجه اللاعب نحو اتجاه الحركة
   const targetAngle=Math.atan2(-direction.x,-direction.z);
   let diff=targetAngle-player.rotation.y;
   diff=Math.atan2(Math.sin(diff),Math.cos(diff));
-
-  player.rotation.y+=diff*Math.min(1,dt*8);
+  player.rotation.y+=diff*Math.min(1,dt*12);
 
   player.position.x+=direction.x*moveSpeed*dt;
   player.position.z+=direction.z*moveSpeed*dt;
@@ -406,7 +402,7 @@ function attack(){
  updateHUD();
 }
 document.getElementById("attack").addEventListener("pointerdown",e=>{
- e.preventDefault();attack();
+ e.preventDefault();e.stopPropagation();attack();
 });
 
 // هجوم الوحوش
