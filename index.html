@@ -14,12 +14,23 @@ canvas{display:block;touch-action:none}
 #healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px;z-index:5}
 #healthBar{height:100%;width:100%;background:#21c45b}
 #message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
+#minimap{position:absolute;top:128px;left:10px;width:96px;height:96px;border-radius:50%;background:#0c171fe0;border:2px solid #ffffff88;pointer-events:none;z-index:6;box-shadow:0 4px 14px #00000088}
+#floatingLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
+.dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#ffe66d;text-shadow:0 2px 0 #7a1c0b,0 0 8px #000;white-space:nowrap;will-change:transform,opacity}
+.dmg-pop.crit{color:#ff595e;font-size:21px}
 #controls{position:absolute;bottom:18px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
 #armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:none}
+#soundButton{position:absolute;right:126px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
 #hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
+#gameOverOverlay{display:none;position:fixed;inset:0;background:#000000b8;z-index:30;align-items:center;justify-content:center;padding:20px}
+#gameOverCard{background:#121b24f2;border:2px solid #ffffff55;border-radius:16px;padding:22px 20px;width:min(340px,92vw);text-align:center;box-shadow:0 12px 35px #00000099}
+#gameOverCard h2{margin:0 0 8px;font-size:24px;color:#ff6b6b}
+#gameOverCard p{margin:0 0 18px;font-size:13px;color:#d6e2ec;line-height:1.7}
+.go-btn{width:100%;padding:12px 14px;border-radius:11px;border:none;font-size:15px;font-weight:bold;color:white;cursor:pointer;touch-action:manipulation}
+#respawnBtn{background:linear-gradient(#27b85e,#177b3d);border:2px solid #8cf0b1}
 </style>
 </head>
 <body>
@@ -41,6 +52,9 @@ canvas{display:block;touch-action:none}
  </div>
 </div>
 
+<canvas id="minimap" width="96" height="96"></canvas>
+<div id="floatingLayer"></div>
+
 <div id="healthWrap"><div id="healthBar"></div></div>
 <div id="message">اسحب الشاشة لتدوير الكاميرا واقترب من الوحش للهجوم</div>
 <div id="hint">العصا للحركة — اسحب الشاشة للكاميرا — زر الهجوم للقتال</div>
@@ -49,6 +63,15 @@ canvas{display:block;touch-action:none}
  <div id="joystick"><div id="knob"></div></div>
  <button id="attack">⚔️<br>هجوم</button>
  <button id="armorButton">🪖 تطوير الدرع</button>
+ <button id="soundButton" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
+</div>
+
+<div id="gameOverOverlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+ <div id="gameOverCard">
+  <h2 id="gameOverTitle">💀 لقد هُزمت</h2>
+  <p>سيتم إحياءك مع الاحتفاظ بكامل تقدمك المحفوظ.</p>
+  <button id="respawnBtn" class="go-btn">🔄 إعادة تشغيل سريع</button>
+ </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -131,11 +154,305 @@ const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.35),new THREE.MeshStandard
 arm.position.set(.58,1.55,0);player.add(arm);
 player.position.set(0,0,0);
 
-// بيانات اللاعب
+// أرقام الضرر الطائرة
+const floatingLayer=document.getElementById("floatingLayer");
+const floatingNumbers=[];
+const projVec=new THREE.Vector3();
+
+function spawnDamageNumber(worldPos,amount,isCrit=false){
+ const el=document.createElement("div");
+ el.className="dmg-pop"+(isCrit?" crit":"");
+ el.textContent="-"+Math.max(1,Math.round(amount));
+ floatingLayer.appendChild(el);
+ floatingNumbers.push({
+  el,
+  x:worldPos.x,
+  y:worldPos.y,
+  z:worldPos.z,
+  rise:0,
+  life:0.85,
+  maxLife:0.85
+ });
+}
+
+function updateDamageNumbers(dt){
+ const w=innerWidth,h=innerHeight;
+ for(let i=floatingNumbers.length-1;i>=0;i--){
+  const item=floatingNumbers[i];
+  item.life-=dt;
+  item.rise+=2.2*dt;
+  if(item.life<=0){
+   item.el.remove();
+   floatingNumbers.splice(i,1);
+   continue;
+  }
+  projVec.set(item.x,item.y+item.rise,item.z).project(camera);
+  if(projVec.z>1){
+   item.el.style.opacity="0";
+   continue;
+  }
+  const sx=(projVec.x*0.5+0.5)*w;
+  const sy=(-projVec.y*0.5+0.5)*h;
+  const ratio=item.life/item.maxLife;
+  item.el.style.left=sx+"px";
+  item.el.style.top=sy+"px";
+  item.el.style.opacity=String(Math.min(1,ratio*1.4));
+  item.el.style.transform=`translate(-50%,-50%) scale(${0.85+(1-ratio)*0.35})`;
+ }
+}
+
+// خريطة مصغرة (Minimap)
+const minimapCanvas=document.getElementById("minimap");
+const minimapCtx=minimapCanvas.getContext("2d");
+
+function drawMinimap(){
+ const size=minimapCanvas.width;
+ const center=size/2;
+ const radius=center-4;
+ const scale=radius/105;
+
+ minimapCtx.clearRect(0,0,size,size);
+ minimapCtx.save();
+ minimapCtx.beginPath();
+ minimapCtx.arc(center,center,radius,0,Math.PI*2);
+ minimapCtx.clip();
+
+ minimapCtx.fillStyle="#1f3a24";
+ minimapCtx.fillRect(0,0,size,size);
+
+ // الطريق
+ minimapCtx.fillStyle="#6c5d47";
+ minimapCtx.fillRect(center-4*scale,0,8*scale,size);
+
+ // القلعة
+ minimapCtx.fillStyle="#d8d0be";
+ minimapCtx.fillRect(center-9*scale,center-65*scale-4,18*scale,8);
+
+ // الوحوش
+ for(const m of monsters){
+  if(!m.alive)continue;
+  const mx=center+m.group.position.x*scale;
+  const my=center+m.group.position.z*scale;
+  minimapCtx.fillStyle=m.type==="boss"?"#ff2e63":"#ff595e";
+  minimapCtx.beginPath();
+  minimapCtx.arc(mx,my,m.type==="boss"?4.4:2.6,0,Math.PI*2);
+  minimapCtx.fill();
+ }
+
+ // اللاعب
+ const px=center+player.position.x*scale;
+ const py=center+player.position.z*scale;
+ minimapCtx.fillStyle="#4cc9f0";
+ minimapCtx.beginPath();
+ minimapCtx.arc(px,py,3.5,0,Math.PI*2);
+ minimapCtx.fill();
+
+ // اتجاه نظر اللاعب
+ minimapCtx.strokeStyle="#ffffff";
+ minimapCtx.lineWidth=1.6;
+ minimapCtx.beginPath();
+ minimapCtx.moveTo(px,py);
+ minimapCtx.lineTo(px-Math.sin(player.rotation.y)*9,py-Math.cos(player.rotation.y)*9);
+ minimapCtx.stroke();
+
+ minimapCtx.restore();
+}
+
+// مؤثرات بصرية: جسيمات ووميض ضرر
+const particles=[];
+const particleGeo=new THREE.BoxGeometry(0.22,0.22,0.22);
+
+function spawnParticles(x,y,z,color,count=8,speed=5.5,size=1){
+ for(let i=0;i<count;i++){
+  const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:1});
+  const mesh=new THREE.Mesh(particleGeo,mat);
+  mesh.position.set(x,y,z);
+  mesh.scale.setScalar(size*(0.7+Math.random()*0.6));
+  const angle=Math.random()*Math.PI*2;
+  const hSpeed=(0.35+Math.random()*0.85)*speed;
+  const vx=Math.cos(angle)*hSpeed;
+  const vz=Math.sin(angle)*hSpeed;
+  const vy=(0.45+Math.random()*0.85)*speed;
+  scene.add(mesh);
+  particles.push({mesh,mat,vx,vy,vz,life:0.45+Math.random()*0.25,maxLife:0.7});
+ }
+}
+
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.life-=dt;
+  if(p.life<=0){
+   scene.remove(p.mesh);
+   p.mat.dispose();
+   particles.splice(i,1);
+   continue;
+  }
+  p.vy-=14*dt;
+  p.mesh.position.x+=p.vx*dt;
+  p.mesh.position.y=Math.max(0.1,p.mesh.position.y+p.vy*dt);
+  p.mesh.position.z+=p.vz*dt;
+  p.mesh.rotation.x+=dt*8;
+  p.mesh.rotation.y+=dt*6;
+  p.mat.opacity=Math.max(0,p.life/p.maxLife);
+ }
+}
+
+function clearAllParticles(){
+ for(const p of particles){
+  scene.remove(p.mesh);
+  p.mat.dispose();
+ }
+ particles.length=0;
+}
+
+function flashMonster(m){
+ m.flashTimer=0.14;
+ m.torsoMat.emissive.setHex(0xffffff);
+ m.torsoMat.emissiveIntensity=0.85;
+}
+
+// مؤثرات صوتية بسيطة (Web Audio API)
+const SOUND_KEY="territory_wars_3d_sound_enabled_v1";
+let audioCtx=null;
+let soundEnabled=(()=>{
+ try{
+  const saved=localStorage.getItem(SOUND_KEY);
+  return saved===null?true:saved==="true";
+ }catch(_){
+  return true;
+ }
+})();
+
+const soundButton=document.getElementById("soundButton");
+function updateSoundButton(){
+ soundButton.textContent=soundEnabled?"🔊":"🔇";
+}
+updateSoundButton();
+
+function ensureAudioContext(){
+ if(!soundEnabled)return null;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return null;
+ if(!audioCtx)audioCtx=new AudioContextClass();
+ if(audioCtx.state==="suspended"){
+  audioCtx.resume().catch(()=>{});
+ }
+ return audioCtx;
+}
+
+soundButton.addEventListener("click",e=>{
+ e.stopPropagation();
+ soundEnabled=!soundEnabled;
+ try{localStorage.setItem(SOUND_KEY,String(soundEnabled));}catch(_){}
+ updateSoundButton();
+ if(soundEnabled)ensureAudioContext();
+});
+
+function playAttackSound(hitMonster=false){
+ const ctx=ensureAudioContext();
+ if(!ctx)return;
+ const now=ctx.currentTime;
+ const osc=ctx.createOscillator();
+ const gain=ctx.createGain();
+ osc.type=hitMonster?"triangle":"sine";
+ osc.frequency.setValueAtTime(hitMonster?340:260,now);
+ osc.frequency.exponentialRampToValueAtTime(hitMonster?95:110,now+0.12);
+ gain.gain.setValueAtTime(0.16,now);
+ gain.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.start(now);
+ osc.stop(now+0.14);
+}
+
+function playHurtSound(){
+ const ctx=ensureAudioContext();
+ if(!ctx)return;
+ const now=ctx.currentTime;
+ const osc=ctx.createOscillator();
+ const gain=ctx.createGain();
+ osc.type="sawtooth";
+ osc.frequency.setValueAtTime(170,now);
+ osc.frequency.exponentialRampToValueAtTime(62,now+0.2);
+ gain.gain.setValueAtTime(0.14,now);
+ gain.gain.exponentialRampToValueAtTime(0.001,now+0.22);
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.start(now);
+ osc.stop(now+0.23);
+}
+
+function playLevelUpSound(){
+ const ctx=ensureAudioContext();
+ if(!ctx)return;
+ const now=ctx.currentTime;
+ const notes=[523.25,659.25,783.99,1046.5];
+ notes.forEach((freq,i)=>{
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  const start=now+i*0.09;
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0.001,start);
+  gain.gain.linearRampToValueAtTime(0.14,start+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001,start+0.22);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start+0.24);
+ });
+}
+
+// بيانات اللاعب + حفظ تلقائي
+const SAVE_KEY="territory_wars_3d_save_v1";
 let level=1,xp=0,silver=0,gold=0;
 let maxHealth=100,health=100,armorLevel=1;
 let damage=10,defense=0;
 let attackCooldown=0,hurtCooldown=0;
+let isGameOver=false;
+
+const gameOverOverlay=document.getElementById("gameOverOverlay");
+
+function saveProgress(){
+ try{
+  const data={
+   level,
+   xp,
+   silver,
+   gold,
+   armorLevel,
+   maxHealth,
+   health:Math.max(1,Math.floor(health)),
+   damage
+  };
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ }catch(_){}
+}
+
+function loadProgress(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return false;
+  const data=JSON.parse(raw);
+  if(!data||typeof data!=="object")return false;
+
+  level=THREE.MathUtils.clamp(Number(data.level)||1,1,100);
+  xp=Math.max(0,Number(data.xp)||0);
+  silver=Math.max(0,Number(data.silver)||0);
+  gold=Math.max(0,Number(data.gold)||0);
+  armorLevel=THREE.MathUtils.clamp(Number(data.armorLevel)||1,1,25);
+
+  damage=10+(level-1)*5;
+  maxHealth=100+(level-1)*50;
+  health=THREE.MathUtils.clamp(Number(data.health)||maxHealth,1,maxHealth);
+  return true;
+ }catch(_){
+  return false;
+ }
+}
+
+const restoredSave=loadProgress();
 
 function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
@@ -156,6 +473,7 @@ function updateHUD(){
 function addSilver(amount){
  silver+=amount;
  while(silver>=1000){silver-=1000;gold++;}
+ saveProgress();
 }
 function showMessage(t){
  const el=document.getElementById("message");
@@ -164,24 +482,31 @@ function showMessage(t){
  showMessage.timer=setTimeout(()=>el.style.display="none",2500);
 }
 function upgradeArmor(){
+ if(isGameOver)return;
+ ensureAudioContext();
  if(armorLevel>=25){showMessage("وصل الدرع إلى المستوى الأعلى 25");return;}
  const cost=armorLevel*200;
  if(silver<cost){showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");return;}
- silver-=cost;armorLevel++;updateHUD();
+ silver-=cost;armorLevel++;updateHUD();saveProgress();
+ playLevelUpSound();
  showMessage("تم تطوير الدرع إلى المستوى "+armorLevel+"! دفاعك الآن "+defense);
 }
 document.getElementById("armorButton").addEventListener("click",upgradeArmor);
 
 function gainXP(amount){
  xp+=amount;
+ let leveledUp=false;
  while(level<100&&xp>=level*100){
   xp-=level*100;level++;
   damage=10+(level-1)*5;
   maxHealth=100+(level-1)*50;
   health=maxHealth;
+  leveledUp=true;
   showMessage("ارتقيت إلى المستوى "+level+"! قوة السيف "+damage);
  }
+ if(leveledUp)playLevelUpSound();
  updateHUD();
+ saveProgress();
 }
 
 // شريط صحة الوحش
@@ -210,15 +535,31 @@ function updateMonsterHealthBar(m){
 
 // الوحوش
 const monsters=[];
+const respawnTimers=[];
+
+function clearRespawnTimers(){
+ while(respawnTimers.length){clearTimeout(respawnTimers.pop());}
+}
+
+function clearAllMonsters(){
+ for(const m of monsters){
+  scene.remove(m.group);
+  if(m.healthBar.material.map)m.healthBar.material.map.dispose();
+  m.healthBar.material.dispose();
+ }
+ monsters.length=0;
+}
+
 function createMonster(type,x,z){
  const group=new THREE.Group();
- let hp,dmg,reward,exp,color,name,scale;
- if(type==="wolf"){hp=100;dmg=8;reward=35;exp=50;color=0x777777;name="ذئب";scale=1;}
- if(type==="ogre"){hp=180;dmg=14;reward=65;exp=100;color=0x477d38;name="غول";scale=1.35;}
- if(type==="dragon"){hp=300;dmg=20;reward=100;exp=180;color=0x8c2924;name="تنين";scale=1.6;}
- if(type==="boss"){hp=1000;dmg=30;reward=500;exp=1000;color=0x551010;name="زعيم الوحوش";scale=2.3;}
+ let hp,dmg,reward,exp,color,name,scale,speed,aggroRange,radius;
+ if(type==="wolf"){hp=100;dmg=8;reward=35;exp=50;color=0x777777;name="ذئب";scale=1;speed=5.2;aggroRange=22;radius=1.25;}
+ if(type==="ogre"){hp=180;dmg=14;reward=65;exp=100;color=0x477d38;name="غول";scale=1.35;speed=3.7;aggroRange=24;radius=1.75;}
+ if(type==="dragon"){hp=300;dmg=20;reward=100;exp=180;color=0x8c2924;name="تنين";scale=1.6;speed=4.4;aggroRange=28;radius=2.1;}
+ if(type==="boss"){hp=1000;dmg=30;reward=500;exp=1000;color=0x551010;name="زعيم الوحوش";scale=2.3;speed=3.1;aggroRange=34;radius=3.1;}
 
- const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),new THREE.MeshStandardMaterial({color}));
+ const torsoMat=new THREE.MeshStandardMaterial({color,emissive:0x000000,emissiveIntensity:0});
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),torsoMat);
  torso.position.y=1*scale;torso.castShadow=true;group.add(torso);
  const headM=new THREE.Mesh(new THREE.SphereGeometry(.48*scale,10,8),new THREE.MeshStandardMaterial({color:0x44302a}));
  headM.position.set(0,1.85*scale,.35*scale);group.add(headM);
@@ -236,7 +577,12 @@ function createMonster(type,x,z){
  group.position.set(x,0,z);scene.add(group);
  const healthBar=makeHealthBar();
  healthBar.position.set(0,3.5*scale,0);group.add(healthBar);
- const m={group,type,hp,maxHp:hp,dmg,reward,exp,name,alive:true,respawn:type==="boss"?30000:8000,healthBar};
+ const m={
+  group,type,hp,maxHp:hp,dmg,reward,exp,name,color,scale,
+  alive:true,respawn:type==="boss"?30000:8000,healthBar,
+  torsoMat,flashTimer:0,
+  speed,aggroRange,radius,homeX:x,homeZ:z,chasing:false
+ };
  updateMonsterHealthBar(m);
  monsters.push(m);
  return m;
@@ -251,8 +597,15 @@ function spawnMonster(type){
   if(!close){createMonster(type,x,z);return;}
  }
 }
-for(let i=0;i<7;i++)spawnMonster(["wolf","wolf","ogre","dragon"][i%4]);
-createMonster("boss",0,-57);
+
+function populateMonsters(){
+ clearRespawnTimers();
+ clearAllMonsters();
+ for(let i=0;i<7;i++)spawnMonster(["wolf","wolf","ogre","dragon"][i%4]);
+ createMonster("boss",0,-57);
+}
+
+populateMonsters();
 
 // عصا التحكم
 const joystick=document.getElementById("joystick");
@@ -271,6 +624,7 @@ function setJoystick(e){
 }
 joystick.addEventListener("pointerdown",e=>{
  e.preventDefault();e.stopPropagation();
+ ensureAudioContext();
  joystickPointer=e.pointerId;
  joystick.setPointerCapture(e.pointerId);setJoystick(e);
 });
@@ -292,6 +646,7 @@ let camTouchId=null;
 let lastTouchX=0,lastTouchY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
+ ensureAudioContext();
  if(e.pointerId===joystickPointer)return;
  if(camTouchId!==null)return;
  camTouchId=e.pointerId;
@@ -337,6 +692,23 @@ function updateCamera(dt){
 const clock=new THREE.Clock();
 const moveSpeed=8;
 const worldUp=new THREE.Vector3(0,1,0);
+const playerRadius=0.95;
+
+function pushOutOfCastle(pos,entityRadius){
+ const minX=-12-entityRadius,maxX=12+entityRadius;
+ const minZ=-69-entityRadius,maxZ=-61.5-entityRadius;
+ if(pos.x>minX&&pos.x<maxX&&pos.z>minZ&&pos.z<maxZ){
+  const penLeft=Math.abs(pos.x-minX);
+  const penRight=Math.abs(maxX-pos.x);
+  const penFront=Math.abs(maxZ-pos.z);
+  const penBack=Math.abs(pos.z-minZ);
+  const minPen=Math.min(penLeft,penRight,penFront,penBack);
+  if(minPen===penLeft)pos.x=minX;
+  else if(minPen===penRight)pos.x=maxX;
+  else if(minPen===penFront)pos.z=maxZ;
+  else pos.z=minZ;
+ }
+}
 
 function updatePlayer(dt){
  if(Math.hypot(moveX,moveY)>.08){
@@ -359,13 +731,15 @@ function updatePlayer(dt){
 
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
+ pushOutOfCastle(player.position,playerRadius);
 }
 
 // الهجوم
 function attack(){
- if(attackCooldown>0)return;
+ if(isGameOver||attackCooldown>0)return;
+ ensureAudioContext();
  attackCooldown=.45;
- let target=null,best=4.7;
+ let target=null,best=5.4;
 
  const forward=new THREE.Vector3(0,0,-1)
   .applyAxisAngle(worldUp,player.rotation.y);
@@ -375,29 +749,45 @@ function attack(){
   const dx=m.group.position.x-player.position.x;
   const dz=m.group.position.z-player.position.z;
   const dist=Math.hypot(dx,dz);
-  if(dist>best)continue;
+  if(dist>best+m.radius*.45)continue;
   const dir=new THREE.Vector3(dx,0,dz).normalize();
-  if(forward.dot(dir)>.15){best=dist;target=m;}
+  if(forward.dot(dir)>.05){best=dist;target=m;}
  }
 
- if(!target){showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");return;}
+ if(!target){
+  playAttackSound(false);
+  showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");
+  return;
+ }
 
- target.hp-=damage;
+ playAttackSound(true);
+ flashMonster(target);
+ const mp=target.group.position;
+ const isCrit=Math.random()<0.18;
+ const hitDmg=isCrit?Math.round(damage*1.5):damage;
+ spawnDamageNumber({x:mp.x,y:2.6*target.scale,z:mp.z},hitDmg,isCrit);
+ spawnParticles(mp.x,1.2*target.scale,mp.z,0xffd166,7,4.8,0.85);
+
+ target.hp-=hitDmg;
  updateMonsterHealthBar(target);
  sword.rotation.x=-1.1;
  setTimeout(()=>sword.rotation.x=0,180);
 
  if(target.hp<=0){
+  spawnParticles(mp.x,1.3*target.scale,mp.z,target.color,14,6.5,1.25);
+  spawnParticles(mp.x,1.6*target.scale,mp.z,0xffd166,8,5.8,0.95);
   target.alive=false;scene.remove(target.group);
   addSilver(target.reward);gainXP(target.exp);
   showMessage("هزمت "+target.name+"! حصلت على "+target.reward+" فضة");
   const type=target.type;
-  setTimeout(()=>{
+  const timerId=setTimeout(()=>{
+   if(isGameOver)return;
    if(type==="boss")createMonster("boss",0,-57);
    else spawnMonster(type);
   },target.respawn);
+  respawnTimers.push(timerId);
  }else{
-  showMessage("ضربت "+target.name+" — بقيت له "+target.hp+" صحة");
+  showMessage("ضربت "+target.name+" — بقيت له "+Math.max(0,Math.ceil(target.hp))+" صحة");
  }
  updateHUD();
 }
@@ -405,28 +795,156 @@ document.getElementById("attack").addEventListener("pointerdown",e=>{
  e.preventDefault();e.stopPropagation();attack();
 });
 
-// هجوم الوحوش
-function updateMonsters(dt){
- for(const m of monsters){
-  if(!m.alive)continue;
-  const dx=player.position.x-m.group.position.x;
-  const dz=player.position.z-m.group.position.z;
-  const dist=Math.hypot(dx,dz);
-  const range=m.type==="boss"?6:3.5;
+function triggerGameOver(){
+ if(isGameOver)return;
+ isGameOver=true;
+ health=0;
+ joystickPointer=null;
+ camTouchId=null;
+ moveX=0;moveY=0;
+ knob.style.left="50%";knob.style.top="50%";
+ updateHUD();
+ gameOverOverlay.style.display="flex";
+}
 
-  if(dist<range){
+function quickRestart(){
+ ensureAudioContext();
+ isGameOver=false;
+ attackCooldown=0;
+ hurtCooldown=0;
+ health=maxHealth;
+ player.position.set(0,0,0);
+ player.rotation.y=0;
+ camYaw=0;
+ camPitch=0.35;
+ clearAllParticles();
+ populateMonsters();
+ gameOverOverlay.style.display="none";
+ updateHUD();
+ saveProgress();
+ showMessage("تمت إعادة التشغيل السريع مع الاحتفاظ بتقدمك");
+}
+
+document.getElementById("respawnBtn").addEventListener("click",quickRestart);
+
+// حركة ومطاردة وهجوم الوحوش مع منع التداخل
+function updateMonsters(dt){
+ const aliveMonsters=monsters.filter(m=>m.alive);
+
+ for(const m of aliveMonsters){
+  if(m.flashTimer>0){
+   m.flashTimer=Math.max(0,m.flashTimer-dt);
+   if(m.flashTimer===0){
+    m.torsoMat.emissive.setHex(0x000000);
+    m.torsoMat.emissiveIntensity=0;
+   }
+  }
+
+  const pos=m.group.position;
+  const dx=player.position.x-pos.x;
+  const dz=player.position.z-pos.z;
+  const dist=Math.hypot(dx,dz);
+  const attackRange=m.type==="boss"?6.2:3.7;
+
+  if(!isGameOver&&dist<=m.aggroRange){
+   m.chasing=true;
+  }else if(isGameOver||dist>m.aggroRange*1.45){
+   m.chasing=false;
+  }
+
+  let targetX=pos.x,targetZ=pos.z,moveSpd=0;
+  if(m.chasing&&dist>attackRange*.72){
+   targetX=player.position.x;
+   targetZ=player.position.z;
+   moveSpd=m.speed;
+  }else if(!m.chasing){
+   const hdx=m.homeX-pos.x;
+   const hdz=m.homeZ-pos.z;
+   const hDist=Math.hypot(hdx,hdz);
+   if(hDist>1.2){
+    targetX=m.homeX;
+    targetZ=m.homeZ;
+    moveSpd=m.speed*.55;
+   }
+  }
+
+  if(moveSpd>0){
+   const tdx=targetX-pos.x;
+   const tdz=targetZ-pos.z;
+   const tLen=Math.hypot(tdx,tdz)||1;
+   pos.x+=(tdx/tLen)*moveSpd*dt;
+   pos.z+=(tdz/tLen)*moveSpd*dt;
+   const desiredRot=Math.atan2(tdx,tdz);
+   let diff=desiredRot-m.group.rotation.y;
+   diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+   m.group.rotation.y+=diff*Math.min(1,dt*8);
+  }else if(!isGameOver&&dist<=attackRange){
    m.group.rotation.y=Math.atan2(dx,dz);
+  }
+
+  for(const other of aliveMonsters){
+   if(other===m)continue;
+   const odx=pos.x-other.group.position.x;
+   const odz=pos.z-other.group.position.z;
+   const minDist=m.radius+other.radius+0.4;
+   const oDist=Math.hypot(odx,odz);
+   if(oDist<minDist){
+    const nx=oDist>0.001?odx/oDist:1;
+    const nz=oDist>0.001?odz/oDist:0;
+    const push=(minDist-oDist)*0.5;
+    pos.x+=nx*push;
+    pos.z+=nz*push;
+    other.group.position.x-=nx*push;
+    other.group.position.z-=nz*push;
+   }
+  }
+
+  const pdx=pos.x-player.position.x;
+  const pdz=pos.z-player.position.z;
+  const minPlayerDist=m.radius+playerRadius;
+  const pDist=Math.hypot(pdx,pdz);
+  if(pDist<minPlayerDist){
+   const nx=pDist>0.001?pdx/pDist:0;
+   const nz=pDist>0.001?pdz/pDist:1;
+   const overlap=minPlayerDist-pDist;
+   pos.x+=nx*overlap*0.7;
+   pos.z+=nz*overlap*0.7;
+   if(!isGameOver){
+    player.position.x-=nx*overlap*0.3;
+    player.position.z-=nz*overlap*0.3;
+   }
+  }
+
+  pos.x=THREE.MathUtils.clamp(pos.x,-94,94);
+  pos.z=THREE.MathUtils.clamp(pos.z,-98,94);
+  pushOutOfCastle(pos,m.radius);
+
+  if(!isGameOver&&Math.hypot(player.position.x-pos.x,player.position.z-pos.z)<attackRange){
    if(hurtCooldown<=0){
-    health-=Math.max(1,m.dmg-defense);
+    const taken=Math.max(1,m.dmg-defense);
+    health-=taken;
     hurtCooldown=1.1;
-    if(health<0)health=0;
+    playHurtSound();
+    spawnDamageNumber({x:player.position.x,y:2.9,z:player.position.z},taken,false);
+    if(health<=0){
+     triggerGameOver();
+     return;
+    }
     updateHUD();
+    saveProgress();
     showMessage(m.name+" هاجمك!");
-    if(health<=0)showMessage("لقد هُزمت! أعد تحميل اللعبة للمحاولة من جديد");
    }
   }
  }
 }
+
+// حفظ عند إغلاق الصفحة أو إخفائها
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&!isGameOver)saveProgress();
+});
+addEventListener("beforeunload",()=>{
+ if(!isGameOver)saveProgress();
+});
 
 // تشغيل اللعبة
 function animate(){
@@ -436,14 +954,18 @@ function animate(){
  attackCooldown=Math.max(0,attackCooldown-dt);
  hurtCooldown=Math.max(0,hurtCooldown-dt);
 
- if(health>0)updatePlayer(dt);
+ if(!isGameOver&&health>0)updatePlayer(dt);
 
  updateMonsters(dt);
+ updateParticles(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
+ updateDamageNumbers(dt);
+ drawMinimap();
 }
 
 updateHUD();
+if(restoredSave)showMessage("تم استعادة تقدمك المحفوظ تلقائياً");
 updateCamera(.016);
 animate();
 
