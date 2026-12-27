@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Territory Wars 3D</title>
 <style>
 *{box-sizing:border-box}
@@ -11,18 +11,16 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial;color:white;touc
 canvas{display:block}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
 .panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:12px;line-height:1.8}
-#stats{max-width:60%}
-#resources{text-align:left}
-#healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid #fff;border-radius:8px;overflow:hidden;height:14px}
+#stats{max-width:60%}#resources{text-align:left}
+#healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px}
 #healthBar{height:100%;width:100%;background:#21c45b}
 #message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
 #controls{position:absolute;bottom:18px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
-#attack:active,#armorButton:active{transform:scale(.94)}
-#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:manipulation}
-#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto}
+#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -73,34 +71,23 @@ sun.position.set(-30,60,30);
 sun.castShadow=true;
 scene.add(sun);
 
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(220,220),
- new THREE.MeshStandardMaterial({color:0x477b38})
-);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x477b38}));
 ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
-const road=new THREE.Mesh(
- new THREE.PlaneGeometry(13,150),
- new THREE.MeshStandardMaterial({color:0x8b795b})
-);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,150),new THREE.MeshStandardMaterial({color:0x8b795b}));
 road.rotation.x=-Math.PI/2;
 road.position.set(0,.025,-35);
 scene.add(road);
 
-function box(w,h,d,color,x,y,z){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
-}
 function cylinder(rt,rb,h,color,x,y,z){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),new THREE.MeshStandardMaterial({color}));
  m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
 }
 
 for(let i=0;i<85;i++){
- let x=(Math.random()-.5)*190;
- let z=(Math.random()-.5)*190;
+ let x=(Math.random()-.5)*190,z=(Math.random()-.5)*190;
  if(Math.abs(x)<12)continue;
  cylinder(.35,.55,3,0x654321,x,1.5,z);
  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,8,7),new THREE.MeshStandardMaterial({color:0x1c5729}));
@@ -109,13 +96,13 @@ for(let i=0;i<85;i++){
 
 for(let i=0;i<24;i++){
  let a=i/24*Math.PI*2;
- let x=Math.cos(a)*95,z=Math.sin(a)*95;
  const mountain=new THREE.Mesh(new THREE.ConeGeometry(10+Math.random()*8,22+Math.random()*18,7),new THREE.MeshStandardMaterial({color:0x68766b}));
- mountain.position.set(x,12,z);scene.add(mountain);
+ mountain.position.set(Math.cos(a)*95,12,Math.sin(a)*95);
+ scene.add(mountain);
 }
 
-const castle=new THREE.Group();
-scene.add(castle);
+// القلعة
+const castle=new THREE.Group();scene.add(castle);
 function castleBox(w,h,d,c,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
  m.position.set(x,y,z);m.castShadow=true;castle.add(m);
@@ -129,11 +116,10 @@ for(let x of [-9,9]){
  roof.position.set(x,21,-65);castle.add(roof);
 }
 castleBox(5,8,1,0x493020,0,4,-62.3);
-box(.2,5,.2,0xeeeeee,0,22,-65);
-box(3,1.8,.2,0xc92727,1.5,23,-65);
+castleBox(3,1.8,.2,0xc92727,1.5,23,-65);
 
-const player=new THREE.Group();
-scene.add(player);
+// اللاعب
+const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),new THREE.MeshStandardMaterial({color:0x244f9a}));
 body.position.y=1.45;body.castShadow=true;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0xe5b98c}));
@@ -146,16 +132,13 @@ const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.35),new THREE.MeshStandard
 arm.position.set(.58,1.55,0);player.add(arm);
 player.position.set(0,0,0);
 
+// بيانات اللاعب
 let level=1,xp=0,silver=0,gold=0;
-let maxHealth=100,health=100;
-let armorLevel=1;
-let damage=10;
-let defense=0;
+let maxHealth=100,health=100,armorLevel=1;
+let damage=10,defense=0;
 let attackCooldown=0,hurtCooldown=0;
 
-function updateDefense(){
- defense=(level-1)+(armorLevel-1);
-}
+function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
  updateDefense();
  document.getElementById("level").textContent=level;
@@ -169,8 +152,7 @@ function updateHUD(){
  document.getElementById("silver").textContent=silver;
  document.getElementById("gold").textContent=gold;
  document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
- document.getElementById("armorButton").textContent=
-  armorLevel>=25?"🪖 الدرع مكتمل":"🪖 تطوير "+(armorLevel*200)+" فضة";
+ document.getElementById("armorButton").textContent=armorLevel>=25?"🪖 الدرع مكتمل":"🪖 تطوير "+(armorLevel*200)+" فضة";
 }
 function addSilver(amount){
  silver+=amount;
@@ -178,34 +160,23 @@ function addSilver(amount){
 }
 function showMessage(t){
  const el=document.getElementById("message");
- el.textContent=t;
- el.style.display="block";
+ el.textContent=t;el.style.display="block";
  clearTimeout(showMessage.timer);
  showMessage.timer=setTimeout(()=>el.style.display="none",2500);
 }
-
 function upgradeArmor(){
- if(armorLevel>=25){
-  showMessage("وصل الدرع إلى المستوى الأعلى 25");
-  return;
- }
+ if(armorLevel>=25){showMessage("وصل الدرع إلى المستوى الأعلى 25");return;}
  const cost=armorLevel*200;
- if(silver<cost){
-  showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");
-  return;
- }
- silver-=cost;
- armorLevel++;
- updateHUD();
+ if(silver<cost){showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");return;}
+ silver-=cost;armorLevel++;updateHUD();
  showMessage("تم تطوير الدرع إلى المستوى "+armorLevel+"! دفاعك الآن "+defense);
 }
 document.getElementById("armorButton").addEventListener("click",upgradeArmor);
 
 function gainXP(amount){
  xp+=amount;
- while(level<100 && xp>=level*100){
-  xp-=level*100;
-  level++;
+ while(level<100&&xp>=level*100){
+  xp-=level*100;level++;
   damage=10+(level-1)*5;
   maxHealth=100+(level-1)*50;
   health=maxHealth;
@@ -214,18 +185,15 @@ function gainXP(amount){
  updateHUD();
 }
 
+// شريط صحة الوحش
 function makeHealthBar(){
  const canvas=document.createElement("canvas");
- canvas.width=256;
- canvas.height=48;
+ canvas.width=256;canvas.height=48;
  const ctx=canvas.getContext("2d");
  const texture=new THREE.CanvasTexture(canvas);
- const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false});
- const sprite=new THREE.Sprite(material);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
  sprite.scale.set(3.2,.6,1);
- sprite.userData.canvas=canvas;
- sprite.userData.ctx=ctx;
- sprite.userData.texture=texture;
+ sprite.userData={canvas,ctx,texture};
  return sprite;
 }
 function updateMonsterHealthBar(m){
@@ -233,18 +201,15 @@ function updateMonsterHealthBar(m){
  const canvas=m.healthBar.userData.canvas;
  const ratio=Math.max(0,m.hp/m.maxHp);
  ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle="#171717";
- ctx.fillRect(0,4,256,40);
- ctx.fillStyle="#555";
- ctx.fillRect(5,9,246,30);
+ ctx.fillStyle="#171717";ctx.fillRect(0,4,256,40);
+ ctx.fillStyle="#555";ctx.fillRect(5,9,246,30);
  ctx.fillStyle=ratio>.5?"#27d34d":ratio>.25?"#ffbd24":"#ed2929";
  ctx.fillRect(5,9,246*ratio,30);
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=4;
- ctx.strokeRect(3,7,250,34);
+ ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(3,7,250,34);
  m.healthBar.userData.texture.needsUpdate=true;
 }
 
+// الوحوش
 const monsters=[];
 function createMonster(type,x,z){
  const group=new THREE.Group();
@@ -269,40 +234,25 @@ function createMonster(type,x,z){
    wing.position.set(s*1.1*scale,1.3*scale,0);wing.rotation.z=s*.35;group.add(wing);
   }
  }
-
- group.position.set(x,0,z);
- scene.add(group);
-
+ group.position.set(x,0,z);scene.add(group);
  const healthBar=makeHealthBar();
- healthBar.position.set(0,3.5*scale,0);
- group.add(healthBar);
-
- const monster={
-  group,type,hp,maxHp:hp,dmg,reward,exp,name,
-  alive:true,respawn:type==="boss"?30000:8000,
-  healthBar
- };
- updateMonsterHealthBar(monster);
- monsters.push(monster);
- return monster;
+ healthBar.position.set(0,3.5*scale,0);group.add(healthBar);
+ const m={group,type,hp,maxHp:hp,dmg,reward,exp,name,alive:true,respawn:type==="boss"?30000:8000,healthBar};
+ updateMonsterHealthBar(m);
+ monsters.push(m);
+ return m;
 }
 
 function spawnMonster(type){
  for(let tries=0;tries<120;tries++){
-  const a=Math.random()*Math.PI*2;
-  const r=20+Math.random()*65;
-  const x=Math.cos(a)*r;
-  const z=Math.sin(a)*r-15;
-  if(Math.hypot(x,z)<17)continue;
-  if(Math.hypot(x,z+65)<18)continue;
-  let close=monsters.some(m=>m.alive&&Math.hypot(m.group.position.x-x,m.group.position.z-z)<16);
-  if(close)continue;
-  createMonster(type,x,z);return;
+  const a=Math.random()*Math.PI*2,r=20+Math.random()*65;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r-15;
+  if(Math.hypot(x,z)<17||Math.hypot(x,z+65)<18)continue;
+  const close=monsters.some(m=>m.alive&&Math.hypot(m.group.position.x-x,m.group.position.z-z)<16);
+  if(!close){createMonster(type,x,z);return;}
  }
 }
-for(let i=0;i<7;i++){
- spawnMonster(["wolf","wolf","ogre","dragon"][i%4]);
-}
+for(let i=0;i<7;i++)spawnMonster(["wolf","wolf","ogre","dragon"][i%4]);
 createMonster("boss",0,-57);
 
 // عصا التحكم
@@ -310,18 +260,15 @@ const joystick=document.getElementById("joystick");
 const knob=document.getElementById("knob");
 let moveX=0,moveY=0,joystickPointer=null;
 const joyRadius=48;
-
 function setJoystick(e){
  const rect=joystick.getBoundingClientRect();
- const cx=rect.left+rect.width/2;
- const cy=rect.top+rect.height/2;
- let dx=e.clientX-cx,dy=e.clientY-cy;
+ let dx=e.clientX-(rect.left+rect.width/2);
+ let dy=e.clientY-(rect.top+rect.height/2);
  const len=Math.hypot(dx,dy);
  if(len>joyRadius){dx=dx/len*joyRadius;dy=dy/len*joyRadius;}
  knob.style.left=`calc(50% + ${dx}px)`;
  knob.style.top=`calc(50% + ${dy}px)`;
- moveX=dx/joyRadius;
- moveY=-dy/joyRadius;
+ moveX=dx/joyRadius;moveY=-dy/joyRadius;
 }
 joystick.addEventListener("pointerdown",e=>{
  e.preventDefault();joystickPointer=e.pointerId;
@@ -338,44 +285,32 @@ function releaseJoystick(e){
 joystick.addEventListener("pointerup",releaseJoystick);
 joystick.addEventListener("pointercancel",releaseJoystick);
 
-// الكاميرا: تتبع دوران اللاعب ببطء ونعومة
-let cameraAngle=0;
-let cameraInitialized=false;
+// الكاميرا الثابتة: تتبع موقع اللاعب فقط ولا تتبع دورانه
 const cameraTarget=new THREE.Vector3();
 const cameraLook=new THREE.Vector3();
 
 function updateCamera(dt){
- const targetAngle=player.rotation.y;
-
- if(!cameraInitialized){
-  cameraAngle=targetAngle;
-  cameraInitialized=true;
- }
-
- let diff=targetAngle-cameraAngle;
- diff=Math.atan2(Math.sin(diff),Math.cos(diff));
-
- // سرعة دوران الكاميرا: أقل من سرعة دوران اللاعب
- cameraAngle+=diff*(1-Math.exp(-3*dt));
-
  const distance=8;
  const height=4.3;
 
+ // اتجاه ثابت في العالم، لا يعتمد على دوران اللاعب
  cameraTarget.set(
-  player.position.x-Math.sin(cameraAngle)*distance,
-  height,
-  player.position.z+Math.cos(cameraAngle)*distance
+  player.position.x,
+  player.position.y+height,
+  player.position.z+distance
  );
 
+ // حركة الكاميرا مرتبطة بموقع اللاعب فقط
  camera.position.lerp(
   cameraTarget,
   1-Math.exp(-5*dt)
  );
 
+ // النظر باتجاه ثابت أمام اللاعب في العالم
  cameraLook.set(
   player.position.x,
   player.position.y+1.8,
-  player.position.z
+  player.position.z-5
  );
 
  camera.lookAt(cameraLook);
@@ -388,10 +323,7 @@ function updatePlayer(dt){
  if(Math.hypot(moveX,moveY)>.08){
   const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
   const right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  const direction=new THREE.Vector3()
-   .addScaledVector(right,moveX)
-   .addScaledVector(forward,moveY)
-   .normalize();
+  const direction=new THREE.Vector3().addScaledVector(right,moveX).addScaledVector(forward,moveY).normalize();
 
   const targetAngle=Math.atan2(-direction.x,-direction.z);
   let diff=targetAngle-player.rotation.y;
@@ -420,20 +352,14 @@ function attack(){
   const dir=new THREE.Vector3(dx,0,dz).normalize();
   if(forward.dot(dir)>.15){best=dist;target=m;}
  }
- if(!target){
-  showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");
-  return;
- }
+ if(!target){showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");return;}
  target.hp-=damage;
  updateMonsterHealthBar(target);
  sword.rotation.x=-1.1;
  setTimeout(()=>sword.rotation.x=0,180);
-
  if(target.hp<=0){
-  target.alive=false;
-  scene.remove(target.group);
-  addSilver(target.reward);
-  gainXP(target.exp);
+  target.alive=false;scene.remove(target.group);
+  addSilver(target.reward);gainXP(target.exp);
   showMessage("هزمت "+target.name+"! حصلت على "+target.reward+" فضة");
   const type=target.type;
   setTimeout(()=>{
@@ -449,7 +375,7 @@ document.getElementById("attack").addEventListener("pointerdown",e=>{
  e.preventDefault();attack();
 });
 
-// الوحوش
+// هجوم الوحوش
 function updateMonsters(dt){
  for(const m of monsters){
   if(!m.alive)continue;
@@ -465,9 +391,7 @@ function updateMonsters(dt){
     if(health<0)health=0;
     updateHUD();
     showMessage(m.name+" هاجمك!");
-    if(health<=0){
-     showMessage("لقد هُزمت! أعد تحميل اللعبة للمحاولة من جديد");
-    }
+    if(health<=0)showMessage("لقد هُزمت! أعد تحميل اللعبة للمحاولة من جديد");
    }
   }
  }
