@@ -29,8 +29,9 @@ canvas{display:block;touch-action:none}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
 #spinAttack{position:absolute;right:126px;bottom:26px;width:72px;height:72px;border-radius:50%;background:linear-gradient(#7b2cbf,#3c096c);border:3px solid #e0aaff;color:white;font-size:12px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.25}
 #spinAttack.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
-#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:none}
-#soundButton{position:absolute;right:126px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
+#swordButton{position:absolute;right:128px;bottom:125px;width:118px;height:48px;border-radius:12px;background:#8c2f1b;border:2px solid #ffb38a;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.2}
+#armorButton{position:absolute;right:20px;bottom:125px;width:102px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.2}
+#soundButton{position:absolute;right:252px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
 #hint{position:absolute;bottom:206px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
 #xpBarWrap{position:fixed;bottom:8px;left:10px;right:10px;height:24px;background:#0e1722eb;border:1px solid #8ecae688;border-radius:999px;overflow:hidden;z-index:15;pointer-events:none;box-shadow:0 3px 12px #00000099}
 #xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec);transition:width 0.18s ease-out}
@@ -53,6 +54,9 @@ canvas{display:block;touch-action:none}
  #message{top:206px;font-size:11.5px;padding:6px 11px}
  #minimap{top:234px;left:8px;width:82px;height:82px}
  #controls{bottom:38px}
+ #swordButton{width:106px;right:114px;font-size:10.5px}
+ #armorButton{width:92px;right:16px;font-size:10.5px}
+ #soundButton{right:226px}
  #hint{bottom:200px;font-size:10px;padding:5px 8px}
  #xpBarWrap{height:22px;bottom:6px;left:8px;right:8px}
  #xpBarText{font-size:10.5px}
@@ -65,7 +69,7 @@ canvas{display:block;touch-action:none}
 <div id="hud">
  <div class="panel" id="stats">
   ⚔️ المستوى: <span id="level">1</span><br>
-  🗡️ قوة السيف: <span id="damage">10</span><br>
+  🗡️ قوة السيف: <span id="damage">10</span> (م<span id="swordLevel">1</span>)<br>
   🛡️ الدفاع: <span id="defense">0</span><br>
   🪖 مستوى الدرع: <span id="armorLevel">1</span>/25<br>
   ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span><br>
@@ -98,6 +102,7 @@ canvas{display:block;touch-action:none}
  <div id="joystick"><div id="knob"></div></div>
  <button id="spinAttack">🌀<br>دوارة</button>
  <button id="attack">⚔️<br>هجوم</button>
+ <button id="swordButton">🗡️ تطوير السيف</button>
  <button id="armorButton">🪖 تطوير الدرع</button>
  <button id="soundButton" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
 </div>
@@ -624,13 +629,17 @@ function playLevelUpSound(){
 // بيانات اللاعب + حفظ تلقائي
 const SAVE_KEY="territory_wars_3d_save_v1";
 let level=1,xp=0,silver=0,gold=0;
-let maxHealth=100,health=100,armorLevel=1;
+let maxHealth=100,health=100,armorLevel=1,swordLevel=1;
 let damage=10,defense=0;
 let attackCooldown=0,hurtCooldown=0;
 let isGameOver=false;
 
 const gameOverOverlay=document.getElementById("gameOverOverlay");
 const spinButton=document.getElementById("spinAttack");
+
+function computeDamage(){
+ return 10+(level-1)*5+(swordLevel-1)*6;
+}
 
 function updateSpinButton(){
  if(spinCooldown>0){
@@ -650,6 +659,7 @@ function saveProgress(){
    silver,
    gold,
    armorLevel,
+   swordLevel,
    maxHealth,
    health:Math.max(1,Math.floor(health)),
    damage
@@ -671,8 +681,9 @@ function loadProgress(){
   gold=Math.max(0,Number(data.gold)||0);
   normalizeCurrency();
   armorLevel=THREE.MathUtils.clamp(Number(data.armorLevel)||1,1,25);
+  swordLevel=THREE.MathUtils.clamp(Number(data.swordLevel)||1,1,25);
 
-  damage=10+(level-1)*5;
+  damage=computeDamage();
   maxHealth=100+(level-1)*50;
   health=THREE.MathUtils.clamp(Number(data.health)||maxHealth,1,maxHealth);
   return true;
@@ -708,16 +719,24 @@ function spendSilver(cost){
  return true;
 }
 
+function formatCost(cost){
+ if(cost>=1000&&cost%1000===0)return (cost/1000)+" ذهب";
+ if(cost>=1000)return (cost/1000).toFixed(1)+" ذهب";
+ return cost+" فضة";
+}
+
 const restoredSave=loadProgress();
 
 function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
  normalizeCurrency();
  updateDefense();
+ damage=computeDamage();
  const needed=level*100;
  const ratio=level>=100?1:Math.max(0,Math.min(1,xp/needed));
  document.getElementById("level").textContent=level;
  document.getElementById("damage").textContent=damage;
+ document.getElementById("swordLevel").textContent=swordLevel;
  document.getElementById("defense").textContent=defense;
  document.getElementById("armorLevel").textContent=armorLevel;
  document.getElementById("xp").textContent=xp;
@@ -731,7 +750,10 @@ function updateHUD(){
  document.getElementById("silver").textContent=silver;
  document.getElementById("gold").textContent=gold;
  document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
- document.getElementById("armorButton").textContent=armorLevel>=25?"🪖 الدرع مكتمل":"🪖 تطوير "+(armorLevel*200)+" فضة";
+ const swordCost=swordLevel*250;
+ const armorCost=armorLevel*200;
+ document.getElementById("swordButton").innerHTML=swordLevel>=25?"🗡️ السيف مكتمل":"🗡️ سيف<br>"+formatCost(swordCost);
+ document.getElementById("armorButton").innerHTML=armorLevel>=25?"🪖 الدرع مكتمل":"🪖 درع<br>"+formatCost(armorCost);
  updateSpinButton();
 }
 function addSilver(amount){
@@ -745,12 +767,25 @@ function showMessage(t){
  clearTimeout(showMessage.timer);
  showMessage.timer=setTimeout(()=>el.style.display="none",2500);
 }
+function upgradeSword(){
+ if(isGameOver)return;
+ ensureAudioContext();
+ if(swordLevel>=25){showMessage("وصل السيف إلى المستوى الأعلى 25");return;}
+ const cost=swordLevel*250;
+ if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost)+" لتطوير السيف");return;}
+ swordLevel++;damage=computeDamage();updateHUD();saveProgress();
+ playLevelUpSound();
+ spawnLevelUpEffect();
+ showMessage("تم تطوير السيف إلى المستوى "+swordLevel+"! قوة السيف الآن "+damage);
+}
+document.getElementById("swordButton").addEventListener("click",upgradeSword);
+
 function upgradeArmor(){
  if(isGameOver)return;
  ensureAudioContext();
  if(armorLevel>=25){showMessage("وصل الدرع إلى المستوى الأعلى 25");return;}
  const cost=armorLevel*200;
- if(!spendSilver(cost)){showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");return;}
+ if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost)+" لتطوير الدرع");return;}
  armorLevel++;updateHUD();saveProgress();
  playLevelUpSound();
  showMessage("تم تطوير الدرع إلى المستوى "+armorLevel+"! دفاعك الآن "+defense);
@@ -762,7 +797,7 @@ function gainXP(amount){
  let leveledUp=false;
  while(level<100&&xp>=level*100){
   xp-=level*100;level++;
-  damage=10+(level-1)*5;
+  damage=computeDamage();
   maxHealth=100+(level-1)*50;
   health=maxHealth;
   leveledUp=true;
