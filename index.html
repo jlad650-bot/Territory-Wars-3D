@@ -9,33 +9,69 @@
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#111;font-family:Arial}
 #hud{
- position:absolute;top:10px;left:10px;right:10px;
+ position:absolute;top:10px;left:8px;right:8px;
  color:white;display:flex;justify-content:space-between;
- pointer-events:none;z-index:2
+ flex-wrap:wrap;gap:5px;pointer-events:none;z-index:2
 }
-.panel{background:#17202ddd;padding:10px;border-radius:10px}
-#controls{position:absolute;bottom:25px;left:20px;right:20px;
- display:flex;justify-content:space-between;align-items:end;z-index:3}
-#stick{width:115px;height:115px;border-radius:50%;
- background:#ffffff33;border:2px solid #fff8;position:relative;
- touch-action:none}
-#knob{width:48px;height:48px;border-radius:50%;
- background:#ddd;position:absolute;left:31px;top:31px}
-#attack{width:80px;height:80px;border-radius:50%;
+.panel{
+ background:#17202ddd;padding:9px;border-radius:10px;
+ font-size:13px;line-height:1.7
+}
+#controls{
+ position:absolute;bottom:25px;left:20px;right:20px;
+ display:flex;justify-content:space-between;align-items:end;
+ z-index:3
+}
+#stick{
+ width:115px;height:115px;border-radius:50%;
+ background:#ffffff33;border:2px solid #fff8;
+ position:relative;touch-action:none
+}
+#knob{
+ width:48px;height:48px;border-radius:50%;
+ background:#ddd;position:absolute;left:31px;top:31px
+}
+#attack{
+ width:80px;height:80px;border-radius:50%;
  background:#a52b20;color:white;border:3px solid #fff;
- font-size:17px;font-weight:bold}
-#help{position:absolute;top:85px;left:10px;color:white;
- background:#0008;padding:8px;border-radius:8px;font-size:12px}
+ font-size:17px;font-weight:bold;touch-action:manipulation
+}
+#help{
+ position:absolute;top:105px;left:10px;color:white;
+ background:#0008;padding:8px;border-radius:8px;
+ font-size:12px;z-index:2
+}
+#message{
+ position:absolute;top:45%;left:50%;
+ transform:translate(-50%,-50%);
+ color:white;background:#17202dee;
+ padding:16px;border-radius:12px;
+ font-size:18px;text-align:center;
+ display:none;z-index:5
+}
 </style>
 </head>
 <body>
 
 <div id="hud">
- <div class="panel">⚔️ المستوى: 1<br>🛡️ الجنود: 100</div>
- <div class="panel">🏰 Territory Wars<br>النقابة: الصقر</div>
+ <div class="panel">
+ ⚔️ المستوى: 1<br>
+ 🛡️ الجنود: 100
+ </div>
+ <div class="panel">
+ 🏰 Territory Wars<br>
+ النقابة: الصقر
+ </div>
+ <div class="panel" id="stats">
+ ❤️ الصحة: 100<br>
+ 🪙 الفضة: 0<br>
+ 🟡 الذهب: 0
+ </div>
 </div>
 
 <div id="help">حرّك العصا للحركة واسحب الشاشة لتدوير الكاميرا</div>
+
+<div id="message"></div>
 
 <div id="controls">
  <div id="stick"><div id="knob"></div></div>
@@ -43,31 +79,39 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
 <script>
+if(!window.THREE){
+ document.getElementById("message").style.display="block";
+ document.getElementById("message").innerHTML=
+ "تعذر تحميل محرك اللعبة. تحقق من اتصال الإنترنت.";
+ throw new Error("Three.js failed to load");
+}
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8bc7e8);
-scene.fog = new THREE.Fog(0x8bc7e8, 35, 130);
+scene.fog = new THREE.Fog(0x8bc7e8,35,130);
 
 const camera = new THREE.PerspectiveCamera(
- 65, innerWidth/innerHeight, 0.1, 300
+ 65,innerWidth/innerHeight,0.1,300
 );
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x52613b,2));
 
-const sun = new THREE.DirectionalLight(0xffffff,2);
+const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(30,50,20);
 sun.castShadow=true;
 scene.add(sun);
 
 // الأرض
-const ground = new THREE.Mesh(
+const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(220,220),
  new THREE.MeshStandardMaterial({color:0x477b36})
 );
@@ -75,13 +119,13 @@ ground.rotation.x=-Math.PI/2;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// طريق إلى القلعة
-const road = new THREE.Mesh(
+// الطريق
+const road=new THREE.Mesh(
  new THREE.PlaneGeometry(9,100),
  new THREE.MeshStandardMaterial({color:0x9b895e})
 );
 road.rotation.x=-Math.PI/2;
-road.position.set(0,0.015,-40);
+road.position.set(0,.015,-40);
 scene.add(road);
 
 // الجبال
@@ -93,7 +137,7 @@ for(let i=0;i<28;i++){
  );
  mountain.position.set(
   (Math.random()>.5?1:-1)*(18+Math.random()*65),
-  h/2-0.5,
+  h/2-.5,
   -Math.random()*100
  );
  mountain.castShadow=true;
@@ -125,6 +169,7 @@ for(let i=0;i<65;i++){
 // القلعة
 const castle=new THREE.Group();
 const stone=new THREE.MeshStandardMaterial({color:0xaaa18d});
+
 const wall=new THREE.Mesh(
  new THREE.BoxGeometry(18,7,3),stone
 );
@@ -155,11 +200,12 @@ for(const x of [-8,8]){
 }
 scene.add(castle);
 
-// شخصية المحارب
+// المحارب
 const player=new THREE.Group();
+
 const armor=new THREE.MeshStandardMaterial({color:0x263b68});
 const skin=new THREE.MeshStandardMaterial({color:0xd5a078});
-const gold=new THREE.MeshStandardMaterial({color:0xc69b32});
+const goldMat=new THREE.MeshStandardMaterial({color:0xc69b32});
 
 function part(geo,mat,x,y,z){
  const m=new THREE.Mesh(geo,mat);
@@ -171,22 +217,115 @@ function part(geo,mat,x,y,z){
 
 part(new THREE.CylinderGeometry(.55,.65,1.5,10),armor,0,2,0);
 part(new THREE.SphereGeometry(.43,12,12),skin,0,3.05,0);
-part(new THREE.BoxGeometry(.8,.18,.3),gold,0,3.45,0);
+part(new THREE.BoxGeometry(.8,.18,.3),goldMat,0,3.45,0);
 
 const leftArm=part(new THREE.BoxGeometry(.3,1,.35),armor,-.8,2,0);
 const rightArm=part(new THREE.BoxGeometry(.3,1,.35),armor,.8,2,0);
-
 const leftLeg=part(new THREE.BoxGeometry(.4,1,.45),armor,-.3,.75,0);
 const rightLeg=part(new THREE.BoxGeometry(.4,1,.45),armor,.3,.75,0);
 
-// سيف
-const sword=part(new THREE.BoxGeometry(.12,1.5,.18),gold,1,2,.1);
+const sword=part(new THREE.BoxGeometry(.12,1.5,.18),goldMat,1,2,.1);
 sword.rotation.z=-.3;
 
 player.position.set(0,0,0);
 scene.add(player);
 
-// حركة اللاعب والكاميرا
+// العملات والصحة
+let playerHealth=100;
+let silver=0;
+let gold=0;
+let monsters=[];
+let attackPending=false;
+let attackUntil=0;
+let lastAttack=-10;
+let defeated=0;
+
+function updateStats(){
+ document.getElementById("stats").innerHTML=
+ "❤️ الصحة: "+playerHealth+
+ "<br>🪙 الفضة: "+silver+
+ "<br>🟡 الذهب: "+gold;
+}
+
+function addSilver(amount){
+ silver+=amount;
+
+ if(silver>=1000){
+  const earned=Math.floor(silver/1000);
+  gold+=earned;
+  silver%=1000;
+  showMessage("ممتاز! حصلت على "+earned+" ذهب 🟡");
+ }
+
+ updateStats();
+}
+
+function showMessage(message){
+ const el=document.getElementById("message");
+ el.innerHTML=message;
+ el.style.display="block";
+
+ clearTimeout(showMessage.timer);
+ showMessage.timer=setTimeout(()=>{
+  el.style.display="none";
+ },2000);
+}
+
+// إنشاء الوحوش
+function createMonster(x,z){
+ const monster=new THREE.Group();
+
+ const bodyMat=new THREE.MeshStandardMaterial({color:0x527b35});
+ const darkMat=new THREE.MeshStandardMaterial({color:0x263b22});
+ const eyeMat=new THREE.MeshStandardMaterial({
+  color:0xff2222,
+  emissive:0x550000
+ });
+
+ function monsterPart(geo,mat,x,y,z){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  monster.add(m);
+  return m;
+ }
+
+ monsterPart(new THREE.SphereGeometry(.85,12,12),bodyMat,0,1.2,0);
+ monsterPart(new THREE.SphereGeometry(.55,12,12),bodyMat,0,2.15,.1);
+
+ monsterPart(new THREE.BoxGeometry(.35,1.1,.4),darkMat,-.9,1.3,0);
+ monsterPart(new THREE.BoxGeometry(.35,1.1,.4),darkMat,.9,1.3,0);
+
+ monsterPart(new THREE.SphereGeometry(.11,8,8),eyeMat,-.23,2.2,.55);
+ monsterPart(new THREE.SphereGeometry(.11,8,8),eyeMat,.23,2.2,.55);
+
+ monsterPart(new THREE.ConeGeometry(.18,.7,6),darkMat,-.35,2.75,0);
+ monsterPart(new THREE.ConeGeometry(.18,.7,6),darkMat,.35,2.75,0);
+
+ monster.position.set(x,0,z);
+ scene.add(monster);
+
+ monsters.push({
+  mesh:monster,
+  health:100,
+  damage:8,
+  attackTime:0,
+  phase:Math.random()*6
+ });
+}
+
+function spawnMonster(){
+ let side=Math.random()>.5?1:-1;
+ let x=side*(13+Math.random()*35);
+ let z=-10-Math.random()*65;
+ createMonster(x,z);
+}
+
+for(let i=0;i<8;i++){
+ spawnMonster();
+}
+
+// عصا التحكم
 let moveX=0,moveY=0;
 let angle=0;
 let cameraAngle=0;
@@ -199,11 +338,18 @@ function joystick(e){
  const r=stick.getBoundingClientRect();
  let x=e.clientX-r.left-r.width/2;
  let y=e.clientY-r.top-r.height/2;
+
  const max=35;
  const len=Math.hypot(x,y);
- if(len>max){x=x/len*max;y=y/len*max}
+
+ if(len>max){
+  x=x/len*max;
+  y=y/len*max;
+ }
+
  moveX=x/max;
  moveY=y/max;
+
  knob.style.left=(31+x)+"px";
  knob.style.top=(31+y)+"px";
 }
@@ -212,25 +358,32 @@ stick.addEventListener("pointerdown",e=>{
  stick.setPointerCapture(e.pointerId);
  joystick(e);
 });
+
 stick.addEventListener("pointermove",e=>{
  if(e.buttons)joystick(e);
 });
+
 function stopMove(){
- moveX=0;moveY=0;
+ moveX=0;
+ moveY=0;
  knob.style.left="31px";
  knob.style.top="31px";
 }
+
 stick.addEventListener("pointerup",stopMove);
 stick.addEventListener("pointercancel",stopMove);
 
-// تدوير الكاميرا بالسحب
+// الكاميرا
 let dragging=false,lastX=0;
+
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientY>innerHeight-155)return;
  dragging=true;
  lastX=e.clientX;
 });
+
 window.addEventListener("pointerup",()=>dragging=false);
+
 window.addEventListener("pointermove",e=>{
  if(dragging){
   cameraAngle-=(e.clientX-lastX)*.006;
@@ -238,17 +391,55 @@ window.addEventListener("pointermove",e=>{
  }
 });
 
-document.getElementById("attack").onclick=()=>{
- attacking=true;
- setTimeout(()=>attacking=false,300);
-};
+// زر الهجوم
+const attackButton=document.getElementById("attack");
 
+attackButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+
+ const now=clock.elapsedTime;
+
+ if(now-lastAttack<.4)return;
+
+ lastAttack=now;
+ attackPending=true;
+ attackUntil=now+.35;
+});
+
+// ساعة اللعبة
 const clock=new THREE.Clock();
 
+// إحياء المحارب
+let respawning=false;
+
+function respawnPlayer(){
+ if(respawning)return;
+ respawning=true;
+
+ showMessage("لقد هُزمت! ستعود بعد 3 ثوانٍ");
+
+ setTimeout(()=>{
+  playerHealth=100;
+  player.position.set(0,0,0);
+  updateStats();
+  respawning=false;
+  showMessage("عدت إلى المعركة! ⚔️");
+ },3000);
+}
+
+// حلقة اللعبة
 function animate(){
  requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
 
+ const dt=Math.min(clock.getDelta(),.05);
+ const now=clock.elapsedTime;
+
+ if(respawning){
+  renderer.render(scene,camera);
+  return;
+ }
+
+ // حركة المحارب
  const moving=Math.abs(moveX)+Math.abs(moveY)>.1;
 
  if(moving){
@@ -261,8 +452,20 @@ function animate(){
 
   player.position.x=Math.max(-95,Math.min(95,player.position.x));
   player.position.z=Math.max(-95,Math.min(95,player.position.z));
+
+  // حركة الأطراف أثناء المشي
+  leftLeg.rotation.x=Math.sin(now*9)*.5;
+  rightLeg.rotation.x=-Math.sin(now*9)*.5;
+  leftArm.rotation.x=-Math.sin(now*9)*.4;
+  rightArm.rotation.x=Math.sin(now*9)*.4;
+ }else{
+  leftLeg.rotation.x=0;
+  rightLeg.rotation.x=0;
+  leftArm.rotation.x=0;
+  rightArm.rotation.x=0;
  }
 
+ // حركة الكاميرا
  const target=new THREE.Vector3(
   player.position.x-Math.sin(cameraAngle)*9,
   6,
@@ -276,23 +479,121 @@ function animate(){
   player.position.z
  );
 
+ // حركة السيف
+ attacking=now<attackUntil;
+
  if(attacking){
-  sword.rotation.z=Math.sin(clock.elapsedTime*25)*1.1;
+  sword.rotation.z=-.3+Math.sin(
+   ((attackUntil-now)/.35)*Math.PI
+  )*1.5;
  }else{
   sword.rotation.z=-.3;
+ }
+
+ // إصابة الوحوش بالسيف
+ if(attackPending){
+  attackPending=false;
+
+  let closest=null;
+  let closestDistance=3.5;
+
+  for(const m of monsters){
+   const dx=m.mesh.position.x-player.position.x;
+   const dz=m.mesh.position.z-player.position.z;
+   const distance=Math.hypot(dx,dz);
+
+   const forwardX=Math.sin(angle);
+   const forwardZ=Math.cos(angle);
+
+   const dot=dx*forwardX+dz*forwardZ;
+
+   if(distance<closestDistance && dot>0){
+    closest=m;
+    closestDistance=distance;
+   }
+  }
+
+  if(closest){
+   closest.health-=50;
+
+   // ضربة الوحش
+   closest.mesh.scale.setScalar(.85);
+   setTimeout(()=>{
+    if(closest.mesh.parent){
+     closest.mesh.scale.setScalar(1);
+    }
+   },100);
+
+   if(closest.health<=0){
+    scene.remove(closest.mesh);
+    monsters.splice(monsters.indexOf(closest),1);
+
+    defeated++;
+
+    const reward=25+Math.floor(Math.random()*26);
+    addSilver(reward);
+
+    showMessage(
+     "تم قتل الوحش! +" + reward + " فضة 🪙"
+    );
+
+    // ظهور وحش جديد بعد 8 ثوانٍ
+    setTimeout(()=>{
+     spawnMonster();
+    },8000);
+   }else{
+    showMessage("أصبت الوحش! تبقت له ضربة أخرى");
+   }
+  }else{
+   showMessage("اقترب من الوحش ووجّه المحارب نحوه!");
+  }
+ }
+
+ // حركة الوحوش وهجومها
+ for(const m of monsters){
+  const dx=player.position.x-m.mesh.position.x;
+  const dz=player.position.z-m.mesh.position.z;
+  const distance=Math.hypot(dx,dz);
+
+  if(distance>1.7 && distance<40){
+   const speed=2;
+
+   m.mesh.position.x+=(dx/distance)*speed*dt;
+   m.mesh.position.z+=(dz/distance)*speed*dt;
+
+   m.mesh.rotation.y=Math.atan2(dx,dz);
+  }
+
+  // حركة بسيطة للوحش
+  m.mesh.position.y=.06*Math.sin(now*4+m.phase);
+
+  // هجوم الوحش
+  if(distance<2.2 && now-m.attackTime>1.2){
+   playerHealth=Math.max(0,playerHealth-m.damage);
+   m.attackTime=now;
+   updateStats();
+
+   if(playerHealth<=0){
+    respawnPlayer();
+    break;
+   }
+  }
  }
 
  renderer.render(scene,camera);
 }
 
 camera.position.set(0,6,10);
+updateStats();
 animate();
 
+// تغيير حجم الشاشة
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+
 </body>
 </html>
