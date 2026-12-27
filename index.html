@@ -25,17 +25,21 @@ canvas{display:block;touch-action:none}
 #floatingLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
 .dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#ffe66d;text-shadow:0 2px 0 #7a1c0b,0 0 8px #000;white-space:nowrap;will-change:transform,opacity}
 .dmg-pop.crit{color:#ff595e;font-size:21px}
+.dmg-pop.heal{color:#52b788;text-shadow:0 2px 0 #081c15,0 0 8px #000}
 .levelup-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:19px;color:#fff3b0;background:linear-gradient(90deg,#1d3557cc,#5e2ca5cc);border:1.5px solid #ffd166;border-radius:999px;padding:3px 12px;text-shadow:0 2px 4px #000,0 0 12px #ffd166;box-shadow:0 4px 16px #00000088;white-space:nowrap;will-change:transform,opacity}
-#controls{position:absolute;bottom:44px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
+#controls{position:absolute;bottom:44px;left:0;right:0;height:165px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
-#attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
-#spinAttack{position:absolute;right:126px;bottom:26px;width:72px;height:72px;border-radius:50%;background:linear-gradient(#7b2cbf,#3c096c);border:3px solid #e0aaff;color:white;font-size:12px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.25}
-#spinAttack.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
-#swordButton{position:absolute;right:128px;bottom:125px;width:118px;height:48px;border-radius:12px;background:#8c2f1b;border:2px solid #ffb38a;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.2}
-#armorButton{position:absolute;right:20px;bottom:125px;width:102px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.2}
-#soundButton{position:absolute;right:252px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
-#hint{position:absolute;bottom:206px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
+#attack{position:absolute;right:20px;bottom:14px;width:92px;height:92px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:18px;font-weight:bold;pointer-events:auto;touch-action:none}
+#spinAttack{position:absolute;right:122px;bottom:20px;width:68px;height:68px;border-radius:50%;background:linear-gradient(#7b2cbf,#3c096c);border:3px solid #e0aaff;color:white;font-size:11px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
+#spinAttack.cooldown,#bowSkill.cooldown,#shieldSkill.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
+#bowSkill{position:absolute;right:198px;bottom:20px;width:64px;height:64px;border-radius:50%;background:linear-gradient(#2a9d8f,#14534c);border:3px solid #9ef0e6;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
+#shieldSkill{position:absolute;right:270px;bottom:20px;width:64px;height:64px;border-radius:50%;background:linear-gradient(#3a86ff,#1d3557);border:3px solid #a8d9ff;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
+#potionButton{position:absolute;right:20px;bottom:116px;width:92px;height:44px;border-radius:11px;background:#1f7a4c;border:2px solid #8cf0b1;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
+#swordButton{position:absolute;right:120px;bottom:116px;width:104px;height:44px;border-radius:11px;background:#8c2f1b;border:2px solid #ffb38a;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
+#armorButton{position:absolute;right:232px;bottom:116px;width:96px;height:44px;border-radius:11px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
+#soundButton{position:absolute;right:336px;bottom:116px;width:44px;height:44px;border-radius:11px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:17px;pointer-events:auto;touch-action:none}
+#hint{position:absolute;bottom:214px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
 #xpBarWrap{position:fixed;bottom:8px;left:10px;right:10px;height:24px;background:#0e1722eb;border:1px solid #8ecae688;border-radius:999px;overflow:hidden;z-index:15;pointer-events:none;box-shadow:0 3px 12px #00000099}
 #xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec);transition:width 0.18s ease-out}
 #xpBarText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;gap:6px}
@@ -48,24 +52,31 @@ canvas{display:block;touch-action:none}
 
 @media (max-width:600px){
  #hud{top:6px;left:6px;right:6px;gap:5px}
- .panel{padding:5px 7px;font-size:10.5px;line-height:1.58;border-radius:8px}
+ .panel{padding:5px 7px;font-size:10px;line-height:1.52;border-radius:8px}
  #stats{max-width:62%}
- #resources{min-width:102px}
- #bossBarWrap{top:134px;width:min(340px,92vw);padding:5px 8px 6px}
+ #resources{min-width:100px}
+ #bossBarWrap{top:132px;width:min(340px,92vw);padding:5px 8px 6px}
  #bossBarHeader{font-size:10.5px}
- #healthWrap{top:186px;width:168px;height:12px}
- #message{top:206px;font-size:11.5px;padding:6px 11px}
- #minimapWrap{top:234px;left:8px;width:96px}
- #minimap{width:96px;height:96px}
- #minimapBadge{top:84px;font-size:9px;padding:1px 6px}
- #radarPointers{margin-top:10px;font-size:9px;padding:3px 5px}
- #controls{bottom:38px}
- #swordButton{width:106px;right:114px;font-size:10.5px}
- #armorButton{width:92px;right:16px;font-size:10.5px}
- #soundButton{right:226px}
- #hint{bottom:200px;font-size:10px;padding:5px 8px}
+ #healthWrap{top:184px;width:168px;height:12px}
+ #message{top:204px;font-size:11px;padding:6px 10px}
+ #minimapWrap{top:232px;left:8px;width:92px}
+ #minimap{width:92px;height:92px}
+ #minimapBadge{top:80px;font-size:9px;padding:1px 6px}
+ #radarPointers{margin-top:9px;font-size:8.5px;padding:3px 5px}
+ #controls{bottom:38px;height:160px}
+ #joystick{width:118px;height:118px;left:10px;bottom:6px}
+ #knob{width:52px;height:52px}
+ #attack{width:76px;height:76px;right:10px;bottom:10px;font-size:15px}
+ #spinAttack{width:58px;height:58px;right:94px;bottom:14px;font-size:10px}
+ #bowSkill{width:56px;height:56px;right:158px;bottom:14px;font-size:9.5px}
+ #shieldSkill{width:56px;height:56px;right:220px;bottom:14px;font-size:9.5px}
+ #potionButton{width:78px;height:40px;right:10px;bottom:106px;font-size:9.5px}
+ #swordButton{width:90px;height:40px;right:94px;bottom:106px;font-size:9.5px}
+ #armorButton{width:82px;height:40px;right:190px;bottom:106px;font-size:9.5px}
+ #soundButton{width:38px;height:40px;right:278px;bottom:106px;font-size:15px}
+ #hint{bottom:204px;font-size:9.5px;padding:5px 8px}
  #xpBarWrap{height:22px;bottom:6px;left:8px;right:8px}
- #xpBarText{font-size:10.5px}
+ #xpBarText{font-size:10px}
  .levelup-pop{font-size:15px;padding:3px 10px}
 }
 </style>
@@ -79,12 +90,12 @@ canvas{display:block;touch-action:none}
   🛡️ الدفاع: <span id="defense">0</span><br>
   🪖 مستوى الدرع: <span id="armorLevel">1</span>/25<br>
   ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span><br>
-  🏰 نقابة الصقر
+  🏰 نقابة الصقر <span id="shieldStatus"></span>
  </div>
  <div class="panel" id="resources">
   ❤️ <span id="health">100</span>/<span id="maxHealth">100</span><br>
-  🪙 الفضة: <span id="silver">0</span><br>
-  🥇 الذهب: <span id="gold">0</span><br>
+  🧪 جرع: <span id="potions">2</span><br>
+  🪙 الفضة: <span id="silver">0</span> | 🥇 <span id="gold">0</span><br>
   <span id="timeLabel">☀️ نهار</span>
  </div>
 </div>
@@ -109,15 +120,18 @@ canvas{display:block;touch-action:none}
 
 <div id="healthWrap"><div id="healthBar"></div></div>
 <div id="message">اسحب الشاشة لتدوير الكاميرا واقترب من الوحش للهجوم</div>
-<div id="hint">العصا للحركة — اسحب الشاشة للكاميرا — زر الهجوم للقتال</div>
+<div id="hint">العصا للحركة — اسحب للكاميرا — بوابة القلعة للراحة — مهارات القتال بالأسفل</div>
 
 <div id="controls">
  <div id="joystick"><div id="knob"></div></div>
+ <button id="shieldSkill">🛡️<br>درع</button>
+ <button id="bowSkill">🏹<br>قوس</button>
  <button id="spinAttack">🌀<br>دوارة</button>
  <button id="attack">⚔️<br>هجوم</button>
- <button id="swordButton">🗡️ تطوير السيف</button>
- <button id="armorButton">🪖 تطوير الدرع</button>
  <button id="soundButton" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
+ <button id="armorButton">🪖 تطوير الدرع</button>
+ <button id="swordButton">🗡️ تطوير السيف</button>
+ <button id="potionButton">🧪 جرعة</button>
 </div>
 
 <div id="xpBarWrap" aria-label="شريط الخبرة">
@@ -323,7 +337,7 @@ for(let i=0;i<28;i++){
  scene.add(mountain);
 }
 
-// القلعة
+// القلعة + منطقة شفاء/راحة عند البوابة
 const castle=new THREE.Group();scene.add(castle);
 function castleBox(w,h,d,c,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
@@ -340,9 +354,16 @@ for(let x of [-9,9]){
 castleBox(5,8,1,0x493020,0,4,-62.3);
 castleBox(3,1.8,.2,0xc92727,1.5,23,-65);
 
+// حلقة شفاء مضيئة أمام بوابة القلعة
+const healPadMat=new THREE.MeshBasicMaterial({color:0x52b788,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false});
+const healPad=new THREE.Mesh(new THREE.RingGeometry(2.6,4.4,32),healPadMat);
+healPad.rotation.x=-Math.PI/2;
+healPad.position.set(0,0.08,-57.5);
+scene.add(healPad);
+
 // دورة الليل والنهار (دورة كاملة كل 140 ثانية)
 const DAY_CYCLE_SECONDS=140;
-let dayTime=0.22; // تبدأ صباحاً/نهاراً
+let dayTime=0.22;
 const timeLabelEl=document.getElementById("timeLabel");
 const tempColor=new THREE.Color();
 
@@ -384,7 +405,7 @@ function updateDayNightCycle(dt){
  }
 }
 
-// اللاعب مع أرجل وحركة مشي
+// اللاعب مع أرجل وحركة مشي ودرع طاقة
 const player=new THREE.Group();scene.add(player);
 const playerRig=new THREE.Group();player.add(playerRig);
 const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),new THREE.MeshStandardMaterial({color:0x244f9a}));
@@ -413,11 +434,38 @@ rightLegMesh.position.y=-0.36;rightLegMesh.castShadow=true;
 rightLeg.add(rightLegMesh);
 playerRig.add(rightLeg);
 
+// قبة الدرع الدفاعي حول اللاعب
+const shieldBubbleMat=new THREE.MeshBasicMaterial({
+ color:0x4cc9f0,transparent:true,opacity:0.0,wireframe:false,depthWrite:false,side:THREE.DoubleSide
+});
+const shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.75,18,14),shieldBubbleMat);
+shieldBubble.position.y=1.55;
+shieldBubble.visible=false;
+player.add(shieldBubble);
+
 player.position.set(0,0,0);
 let playerWalkPhase=0;
 let spinAnimTimer=0;
 let spinCooldown=0;
 const SPIN_COOLDOWN_MAX=6;
+
+// مهارة القوس بعيد المدى (أسهم متحركة)
+let bowCooldown=0;
+const BOW_COOLDOWN_MAX=4;
+const arrows=[];
+const arrowGeo=new THREE.CylinderGeometry(0.05,0.05,1.4,6);
+arrowGeo.rotateX(Math.PI/2);
+const arrowMat=new THREE.MeshBasicMaterial({color:0xffe66d});
+
+// مهارة الدرع الدفاعي المؤقت
+let shieldTimer=0;
+const SHIELD_DURATION=5;
+let shieldCooldown=0;
+const SHIELD_COOLDOWN_MAX=11;
+
+// جرع الشفاء والراحة في القلعة
+let potions=2;
+let castleHealTick=0;
 let monsterWaveTier=1;
 
 // مؤثر ارتقاء المستوى البصري حول اللاعب
@@ -437,12 +485,7 @@ function spawnLevelUpEffect(){
  beam.position.set(player.position.x,2.6,player.position.z);
  scene.add(beam);
 
- levelUpEffects.push({
-  ring,ringMat,
-  beam,beamMat,
-  life:1.15,
-  maxLife:1.15
- });
+ levelUpEffects.push({ring,ringMat,beam,beamMat,life:1.15,maxLife:1.15});
 
  for(let i=0;i<24;i++){
   const a=(i/24)*Math.PI*2;
@@ -457,23 +500,18 @@ function updateLevelUpEffects(dt){
   const fx=levelUpEffects[i];
   fx.life-=dt;
   if(fx.life<=0){
-   scene.remove(fx.ring);
-   scene.remove(fx.beam);
-   fx.ringMat.dispose();
-   fx.beamMat.dispose();
-   levelUpEffects.splice(i,1);
-   continue;
+   scene.remove(fx.ring);scene.remove(fx.beam);
+   fx.ringMat.dispose();fx.beamMat.dispose();
+   levelUpEffects.splice(i,1);continue;
   }
   const progress=1-(fx.life/fx.maxLife);
-  fx.ring.position.x=player.position.x;
-  fx.ring.position.z=player.position.z;
+  fx.ring.position.x=player.position.x;fx.ring.position.z=player.position.z;
   fx.ring.position.y=0.35+progress*2.4;
   const rScale=1+progress*2.1;
   fx.ring.scale.set(rScale,rScale,1);
   fx.ringMat.opacity=Math.max(0,(1-progress)*0.95);
 
-  fx.beam.position.x=player.position.x;
-  fx.beam.position.z=player.position.z;
+  fx.beam.position.x=player.position.x;fx.beam.position.z=player.position.z;
   fx.beam.rotation.y+=dt*3.5;
   fx.beam.scale.set(1+progress*0.55,1,1+progress*0.55);
   fx.beamMat.opacity=Math.max(0,(1-progress)*0.36);
@@ -482,10 +520,8 @@ function updateLevelUpEffects(dt){
 
 function clearLevelUpEffects(){
  for(const fx of levelUpEffects){
-  scene.remove(fx.ring);
-  scene.remove(fx.beam);
-  fx.ringMat.dispose();
-  fx.beamMat.dispose();
+  scene.remove(fx.ring);scene.remove(fx.beam);
+  fx.ringMat.dispose();fx.beamMat.dispose();
  }
  levelUpEffects.length=0;
 }
@@ -498,10 +534,7 @@ const bossLevelTag=document.getElementById("bossLevelTag");
 
 function updateBossBar(){
  const boss=monsters.find(m=>m.type==="boss"&&m.alive);
- if(!boss||isGameOver){
-  bossBarWrap.style.display="none";
-  return;
- }
+ if(!boss||isGameOver){bossBarWrap.style.display="none";return;}
  const dist=Math.hypot(player.position.x-boss.group.position.x,player.position.z-boss.group.position.z);
  if(dist<=38){
   const cur=Math.max(0,Math.ceil(boss.hp));
@@ -515,26 +548,18 @@ function updateBossBar(){
  }
 }
 
-// أرقام الضرر والنصوص الطائرة
+// أرقام الضرر والشفاء والنصوص الطائرة
 const floatingLayer=document.getElementById("floatingLayer");
 const floatingNumbers=[];
 const floatingTexts=[];
 const projVec=new THREE.Vector3();
 
-function spawnDamageNumber(worldPos,amount,isCrit=false){
+function spawnFloatingNumber(worldPos,text,kind="dmg"){
  const el=document.createElement("div");
- el.className="dmg-pop"+(isCrit?" crit":"");
- el.textContent="-"+Math.max(1,Math.round(amount));
+ el.className="dmg-pop"+(kind==="crit"?" crit":kind==="heal"?" heal":"");
+ el.textContent=text;
  floatingLayer.appendChild(el);
- floatingNumbers.push({
-  el,
-  x:worldPos.x,
-  y:worldPos.y,
-  z:worldPos.z,
-  rise:0,
-  life:0.85,
-  maxLife:0.85
- });
+ floatingNumbers.push({el,x:worldPos.x,y:worldPos.y,z:worldPos.z,rise:0,life:0.85,maxLife:0.85});
 }
 
 function spawnLevelUpText(newLevel){
@@ -542,21 +567,11 @@ function spawnLevelUpText(newLevel){
  el.className="levelup-pop";
  el.textContent="⭐ LEVEL UP! • المستوى "+newLevel;
  floatingLayer.appendChild(el);
- floatingTexts.push({
-  el,
-  x:player.position.x,
-  y:3.55,
-  z:player.position.z,
-  rise:0,
-  life:1.45,
-  maxLife:1.45
- });
+ floatingTexts.push({el,x:player.position.x,y:3.55,z:player.position.z,rise:0,life:1.45,maxLife:1.45});
 }
 
 function clearFloatingTexts(){
- for(const item of floatingTexts){
-  item.el.remove();
- }
+ for(const item of floatingTexts)item.el.remove();
  floatingTexts.length=0;
 }
 
@@ -564,54 +579,35 @@ function updateDamageNumbers(dt){
  const w=innerWidth,h=innerHeight;
  for(let i=floatingNumbers.length-1;i>=0;i--){
   const item=floatingNumbers[i];
-  item.life-=dt;
-  item.rise+=2.2*dt;
-  if(item.life<=0){
-   item.el.remove();
-   floatingNumbers.splice(i,1);
-   continue;
-  }
+  item.life-=dt;item.rise+=2.2*dt;
+  if(item.life<=0){item.el.remove();floatingNumbers.splice(i,1);continue;}
   projVec.set(item.x,item.y+item.rise,item.z).project(camera);
-  if(projVec.z>1){
-   item.el.style.opacity="0";
-   continue;
-  }
+  if(projVec.z>1){item.el.style.opacity="0";continue;}
   const sx=(projVec.x*0.5+0.5)*w;
   const sy=(-projVec.y*0.5+0.5)*h;
   const ratio=item.life/item.maxLife;
-  item.el.style.left=sx+"px";
-  item.el.style.top=sy+"px";
+  item.el.style.left=sx+"px";item.el.style.top=sy+"px";
   item.el.style.opacity=String(Math.min(1,ratio*1.4));
   item.el.style.transform=`translate(-50%,-50%) scale(${0.85+(1-ratio)*0.35})`;
  }
 
  for(let i=floatingTexts.length-1;i>=0;i--){
   const item=floatingTexts[i];
-  item.life-=dt;
-  item.rise+=1.75*dt;
-  item.x=player.position.x;
-  item.z=player.position.z;
-  if(item.life<=0){
-   item.el.remove();
-   floatingTexts.splice(i,1);
-   continue;
-  }
+  item.life-=dt;item.rise+=1.75*dt;
+  item.x=player.position.x;item.z=player.position.z;
+  if(item.life<=0){item.el.remove();floatingTexts.splice(i,1);continue;}
   projVec.set(item.x,item.y+item.rise,item.z).project(camera);
-  if(projVec.z>1){
-   item.el.style.opacity="0";
-   continue;
-  }
+  if(projVec.z>1){item.el.style.opacity="0";continue;}
   const sx=(projVec.x*0.5+0.5)*w;
   const sy=(-projVec.y*0.5+0.5)*h;
   const ratio=item.life/item.maxLife;
-  item.el.style.left=sx+"px";
-  item.el.style.top=sy+"px";
+  item.el.style.left=sx+"px";item.el.style.top=sy+"px";
   item.el.style.opacity=String(Math.min(1,ratio*1.5));
   item.el.style.transform=`translate(-50%,-50%) scale(${0.9+(1-ratio)*0.28})`;
  }
 }
 
-// خريطة مصغرة مطورة مع مؤشري الزعيم وأقرب وحش
+// خريطة مصغرة مطورة مع مؤشري الزعيم وأقرب وحش + موقع القلعة
 const minimapCanvas=document.getElementById("minimap");
 const minimapCtx=minimapCanvas.getContext("2d");
 const aliveCountEl=document.getElementById("aliveCount");
@@ -677,7 +673,7 @@ function drawMinimap(){
 
  const castleX=(0-player.position.x)*scale;
  const castleZ=(-65-player.position.z)*scale;
- minimapCtx.fillStyle="#e6dec8";
+ minimapCtx.fillStyle="#52b788";
  minimapCtx.fillRect(castleX-10*scale,castleZ-3.5*scale,20*scale,7*scale);
 
  let aliveTotal=0;
@@ -693,36 +689,20 @@ function drawMinimap(){
   const rawDz=m.group.position.z-player.position.z;
   const rawDist=Math.hypot(rawDx,rawDz);
 
-  if(rawDist<nearestDist){
-   nearestDist=rawDist;
-   nearestMonster=m;
-  }
-  if(m.type==="boss"){
-   bossDist=rawDist;
-   bossMonster=m;
-  }
+  if(rawDist<nearestDist){nearestDist=rawDist;nearestMonster=m;}
+  if(m.type==="boss"){bossDist=rawDist;bossMonster=m;}
 
-  let dx=rawDx*scale;
-  let dz=rawDz*scale;
+  let dx=rawDx*scale,dz=rawDz*scale;
   const dist=Math.hypot(dx,dz);
   const clamped=dist>radius-4;
-  if(clamped){
-   dx=dx/dist*(radius-4);
-   dz=dz/dist*(radius-4);
-  }
+  if(clamped){dx=dx/dist*(radius-4);dz=dz/dist*(radius-4);}
   if(m.type==="boss"){
    const pulse=4.5+Math.sin(clock.elapsedTime*6)*1.2;
-   minimapCtx.strokeStyle="#ff758f88";
-   minimapCtx.lineWidth=1.5;
-   minimapCtx.beginPath();
-   minimapCtx.arc(dx,dz,pulse,0,Math.PI*2);
-   minimapCtx.stroke();
+   minimapCtx.strokeStyle="#ff758f88";minimapCtx.lineWidth=1.5;
+   minimapCtx.beginPath();minimapCtx.arc(dx,dz,pulse,0,Math.PI*2);minimapCtx.stroke();
    minimapCtx.fillStyle="#ff2e63";
-  }else if(m.level>=level+2){
-   minimapCtx.fillStyle="#ff9f1c";
-  }else{
-   minimapCtx.fillStyle="#ff595e";
-  }
+  }else if(m.level>=level+2){minimapCtx.fillStyle="#ff9f1c";}
+  else{minimapCtx.fillStyle="#ff595e";}
   minimapCtx.beginPath();
   minimapCtx.arc(dx,dz,m.type==="boss"?4.2:clamped?2.1:2.9,0,Math.PI*2);
   minimapCtx.fill();
@@ -731,7 +711,7 @@ function drawMinimap(){
 
  minimapCtx.restore();
 
- minimapCtx.fillStyle="#4cc9f028";
+ minimapCtx.fillStyle=shieldTimer>0?"#4cc9f038":"#4cc9f028";
  minimapCtx.beginPath();
  minimapCtx.moveTo(center,center);
  minimapCtx.arc(center,center,radius*0.65,-Math.PI/2-0.42,-Math.PI/2+0.42);
@@ -742,50 +722,24 @@ function drawMinimap(){
  minimapCtx.beginPath();
  minimapCtx.arc(center,center,4,0,Math.PI*2);
  minimapCtx.fill();
- minimapCtx.strokeStyle="#ffffff";
- minimapCtx.lineWidth=1.5;
- minimapCtx.stroke();
+ minimapCtx.strokeStyle="#ffffff";minimapCtx.lineWidth=1.5;minimapCtx.stroke();
 
  if(nearestMonster&&nearestMonster!==bossMonster){
-  drawEdgePointer(
-   center,
-   radius,
-   nearestMonster.group.position.x-player.position.x,
-   nearestMonster.group.position.z-player.position.z,
-   "#ffd166",
-   5.6
-  );
+  drawEdgePointer(center,radius,nearestMonster.group.position.x-player.position.x,nearestMonster.group.position.z-player.position.z,"#ffd166",5.6);
   nearestDistEl.textContent=Math.round(nearestDist)+"م";
- }else if(nearestMonster){
-  nearestDistEl.textContent="الزعيم";
- }else{
-  nearestDistEl.textContent="--";
- }
+ }else if(nearestMonster){nearestDistEl.textContent="الزعيم";}
+ else{nearestDistEl.textContent="--";}
 
  if(bossMonster){
-  drawEdgePointer(
-   center,
-   radius,
-   bossMonster.group.position.x-player.position.x,
-   bossMonster.group.position.z-player.position.z,
-   "#ff4d6d",
-   7.2
-  );
+  drawEdgePointer(center,radius,bossMonster.group.position.x-player.position.x,bossMonster.group.position.z-player.position.z,"#ff4d6d",7.2);
   bossDistEl.textContent=Math.round(bossDist)+"م";
- }else{
-  bossDistEl.textContent="غائب";
- }
+ }else{bossDistEl.textContent="غائب";}
 
  minimapCtx.restore();
-
- minimapCtx.fillStyle="#dcefff";
- minimapCtx.font="bold 9px Arial";
- minimapCtx.textAlign="center";
- minimapCtx.textBaseline="middle";
- minimapCtx.fillText("N",center,7);
- minimapCtx.fillText("S",center,size-7);
- minimapCtx.fillText("W",7,center);
- minimapCtx.fillText("E",size-7,center);
+ minimapCtx.fillStyle="#dcefff";minimapCtx.font="bold 9px Arial";
+ minimapCtx.textAlign="center";minimapCtx.textBaseline="middle";
+ minimapCtx.fillText("N",center,7);minimapCtx.fillText("S",center,size-7);
+ minimapCtx.fillText("W",7,center);minimapCtx.fillText("E",size-7,center);
 }
 
 // مؤثرات بصرية: جسيمات ووميض ضرر
@@ -800,9 +754,7 @@ function spawnParticles(x,y,z,color,count=8,speed=5.5,size=1){
   mesh.scale.setScalar(size*(0.7+Math.random()*0.6));
   const angle=Math.random()*Math.PI*2;
   const hSpeed=(0.35+Math.random()*0.85)*speed;
-  const vx=Math.cos(angle)*hSpeed;
-  const vz=Math.sin(angle)*hSpeed;
-  const vy=(0.45+Math.random()*0.85)*speed;
+  const vx=Math.cos(angle)*hSpeed,vz=Math.sin(angle)*hSpeed,vy=(0.45+Math.random()*0.85)*speed;
   scene.add(mesh);
   particles.push({mesh,mat,vx,vy,vz,life:0.45+Math.random()*0.25,maxLife:0.7});
  }
@@ -812,28 +764,21 @@ function updateParticles(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
   p.life-=dt;
-  if(p.life<=0){
-   scene.remove(p.mesh);
-   p.mat.dispose();
-   particles.splice(i,1);
-   continue;
-  }
+  if(p.life<=0){scene.remove(p.mesh);p.mat.dispose();particles.splice(i,1);continue;}
   p.vy-=14*dt;
   p.mesh.position.x+=p.vx*dt;
   p.mesh.position.y=Math.max(0.1,p.mesh.position.y+p.vy*dt);
   p.mesh.position.z+=p.vz*dt;
-  p.mesh.rotation.x+=dt*8;
-  p.mesh.rotation.y+=dt*6;
+  p.mesh.rotation.x+=dt*8;p.mesh.rotation.y+=dt*6;
   p.mat.opacity=Math.max(0,p.life/p.maxLife);
  }
 }
 
 function clearAllParticles(){
- for(const p of particles){
-  scene.remove(p.mesh);
-  p.mat.dispose();
- }
+ for(const p of particles){scene.remove(p.mesh);p.mat.dispose();}
  particles.length=0;
+ for(const a of arrows){scene.remove(a.mesh);}
+ arrows.length=0;
 }
 
 function flashMonster(m){
@@ -846,18 +791,11 @@ function flashMonster(m){
 const SOUND_KEY="territory_wars_3d_sound_enabled_v1";
 let audioCtx=null;
 let soundEnabled=(()=>{
- try{
-  const saved=localStorage.getItem(SOUND_KEY);
-  return saved===null?true:saved==="true";
- }catch(_){
-  return true;
- }
+ try{const saved=localStorage.getItem(SOUND_KEY);return saved===null?true:saved==="true";}catch(_){return true;}
 })();
 
 const soundButton=document.getElementById("soundButton");
-function updateSoundButton(){
- soundButton.textContent=soundEnabled?"🔊":"🔇";
-}
+function updateSoundButton(){soundButton.textContent=soundEnabled?"🔊":"🔇";}
 updateSoundButton();
 
 function ensureAudioContext(){
@@ -865,9 +803,7 @@ function ensureAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return null;
  if(!audioCtx)audioCtx=new AudioContextClass();
- if(audioCtx.state==="suspended"){
-  audioCtx.resume().catch(()=>{});
- }
+ if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
  return audioCtx;
 }
 
@@ -879,77 +815,30 @@ soundButton.addEventListener("click",e=>{
  if(soundEnabled)ensureAudioContext();
 });
 
-function playAttackSound(hitMonster=false){
+function playTone(type,startFreq,endFreq,dur,vol=0.14){
  const ctx=ensureAudioContext();
  if(!ctx)return;
  const now=ctx.currentTime;
  const osc=ctx.createOscillator();
  const gain=ctx.createGain();
- osc.type=hitMonster?"triangle":"sine";
- osc.frequency.setValueAtTime(hitMonster?340:260,now);
- osc.frequency.exponentialRampToValueAtTime(hitMonster?95:110,now+0.12);
- gain.gain.setValueAtTime(0.16,now);
- gain.gain.exponentialRampToValueAtTime(0.001,now+0.13);
- osc.connect(gain);
- gain.connect(ctx.destination);
- osc.start(now);
- osc.stop(now+0.14);
+ osc.type=type;
+ osc.frequency.setValueAtTime(startFreq,now);
+ osc.frequency.exponentialRampToValueAtTime(Math.max(30,endFreq),now+dur);
+ gain.gain.setValueAtTime(vol,now);
+ gain.gain.exponentialRampToValueAtTime(0.001,now+dur);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.start(now);osc.stop(now+dur+0.02);
 }
 
-function playSpinAttackSound(){
- const ctx=ensureAudioContext();
- if(!ctx)return;
- const now=ctx.currentTime;
- const osc=ctx.createOscillator();
- const gain=ctx.createGain();
- osc.type="sawtooth";
- osc.frequency.setValueAtTime(190,now);
- osc.frequency.exponentialRampToValueAtTime(640,now+0.18);
- osc.frequency.exponentialRampToValueAtTime(140,now+0.36);
- gain.gain.setValueAtTime(0.15,now);
- gain.gain.exponentialRampToValueAtTime(0.001,now+0.38);
- osc.connect(gain);
- gain.connect(ctx.destination);
- osc.start(now);
- osc.stop(now+0.4);
-}
-
-function playHurtSound(){
- const ctx=ensureAudioContext();
- if(!ctx)return;
- const now=ctx.currentTime;
- const osc=ctx.createOscillator();
- const gain=ctx.createGain();
- osc.type="sawtooth";
- osc.frequency.setValueAtTime(170,now);
- osc.frequency.exponentialRampToValueAtTime(62,now+0.2);
- gain.gain.setValueAtTime(0.14,now);
- gain.gain.exponentialRampToValueAtTime(0.001,now+0.22);
- osc.connect(gain);
- gain.connect(ctx.destination);
- osc.start(now);
- osc.stop(now+0.23);
-}
-
+function playAttackSound(hitMonster=false){playTone(hitMonster?"triangle":"sine",hitMonster?340:260,hitMonster?95:110,0.13,0.16);}
+function playSpinAttackSound(){playTone("sawtooth",190,640,0.18,0.14);setTimeout(()=>playTone("sawtooth",640,140,0.2,0.12),140);}
+function playBowSound(){playTone("triangle",520,180,0.16,0.14);}
+function playShieldSound(){playTone("sine",280,620,0.28,0.15);}
+function playHealSound(){playTone("sine",440,880,0.24,0.13);}
+function playHurtSound(){playTone("sawtooth",170,62,0.2,0.14);}
 function playLevelUpSound(){
- const ctx=ensureAudioContext();
- if(!ctx)return;
- const now=ctx.currentTime;
  const notes=[523.25,659.25,783.99,1046.5];
- notes.forEach((freq,i)=>{
-  const osc=ctx.createOscillator();
-  const gain=ctx.createGain();
-  const start=now+i*0.09;
-  osc.type="triangle";
-  osc.frequency.setValueAtTime(freq,start);
-  gain.gain.setValueAtTime(0.001,start);
-  gain.gain.linearRampToValueAtTime(0.14,start+0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001,start+0.22);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(start);
-  osc.stop(start+0.24);
- });
+ notes.forEach((freq,i)=>setTimeout(()=>playTone("triangle",freq,freq*1.02,0.2,0.13),i*90));
 }
 
 // بيانات اللاعب + حفظ تلقائي
@@ -962,33 +851,32 @@ let isGameOver=false;
 
 const gameOverOverlay=document.getElementById("gameOverOverlay");
 const spinButton=document.getElementById("spinAttack");
+const bowButton=document.getElementById("bowSkill");
+const shieldButton=document.getElementById("shieldSkill");
+const potionButton=document.getElementById("potionButton");
 
-function computeDamage(){
- return 10+(level-1)*5+(swordLevel-1)*6;
-}
+function computeDamage(){return 10+(level-1)*5+(swordLevel-1)*6;}
 
-function updateSpinButton(){
- if(spinCooldown>0){
-  spinButton.classList.add("cooldown");
-  spinButton.innerHTML="⏳<br>"+Math.ceil(spinCooldown)+"s";
- }else{
-  spinButton.classList.remove("cooldown");
-  spinButton.innerHTML="🌀<br>دوارة";
- }
+function updateSkillButtons(){
+ if(spinCooldown>0){spinButton.classList.add("cooldown");spinButton.innerHTML="⏳<br>"+Math.ceil(spinCooldown)+"s";}
+ else{spinButton.classList.remove("cooldown");spinButton.innerHTML="🌀<br>دوارة";}
+
+ if(bowCooldown>0){bowButton.classList.add("cooldown");bowButton.innerHTML="⏳<br>"+Math.ceil(bowCooldown)+"s";}
+ else{bowButton.classList.remove("cooldown");bowButton.innerHTML="🏹<br>قوس";}
+
+ if(shieldTimer>0){shieldButton.classList.remove("cooldown");shieldButton.innerHTML="🛡️<br>"+shieldTimer.toFixed(1)+"s";}
+ else if(shieldCooldown>0){shieldButton.classList.add("cooldown");shieldButton.innerHTML="⏳<br>"+Math.ceil(shieldCooldown)+"s";}
+ else{shieldButton.classList.remove("cooldown");shieldButton.innerHTML="🛡️<br>درع";}
+
+ potionButton.innerHTML=potions>0?`🧪 جرعة (${potions})`:`🧪 شراء<br>60 فضة`;
+ document.getElementById("shieldStatus").textContent=shieldTimer>0?"• 🛡️ محمي":"";
 }
 
 function saveProgress(){
  try{
   const data={
-   level,
-   xp,
-   silver,
-   gold,
-   armorLevel,
-   swordLevel,
-   maxHealth,
-   health:Math.max(1,Math.floor(health)),
-   damage
+   level,xp,silver,gold,armorLevel,swordLevel,potions,
+   maxHealth,health:Math.max(1,Math.floor(health)),damage
   };
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
  }catch(_){}
@@ -1008,40 +896,30 @@ function loadProgress(){
   normalizeCurrency();
   armorLevel=THREE.MathUtils.clamp(Number(data.armorLevel)||1,1,25);
   swordLevel=THREE.MathUtils.clamp(Number(data.swordLevel)||1,1,25);
+  potions=THREE.MathUtils.clamp(Number(data.potions ?? 2),0,10);
 
   damage=computeDamage();
   maxHealth=100+(level-1)*50;
   health=THREE.MathUtils.clamp(Number(data.health)||maxHealth,1,maxHealth);
   return true;
- }catch(_){
-  return false;
- }
+ }catch(_){return false;}
 }
 
 function normalizeCurrency(){
  if(silver<0){
   const neededGold=Math.ceil(Math.abs(silver)/1000);
-  if(gold>=neededGold){
-   gold-=neededGold;
-   silver+=neededGold*1000;
-  }else{
-   silver=0;
-   gold=0;
-  }
+  if(gold>=neededGold){gold-=neededGold;silver+=neededGold*1000;}
+  else{silver=0;gold=0;}
  }
  while(silver>=1000){silver-=1000;gold++;}
 }
 
-function getTotalSilver(){
- return gold*1000+silver;
-}
-
+function getTotalSilver(){return gold*1000+silver;}
 function spendSilver(cost){
  const total=getTotalSilver();
  if(total<cost)return false;
  const remaining=total-cost;
- gold=Math.floor(remaining/1000);
- silver=remaining%1000;
+ gold=Math.floor(remaining/1000);silver=remaining%1000;
  return true;
 }
 
@@ -1055,9 +933,7 @@ const restoredSave=loadProgress();
 
 function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
- normalizeCurrency();
- updateDefense();
- damage=computeDamage();
+ normalizeCurrency();updateDefense();damage=computeDamage();
  const needed=level*100;
  const ratio=level>=100?1:Math.max(0,Math.min(1,xp/needed));
  document.getElementById("level").textContent=level;
@@ -1073,26 +949,46 @@ function updateHUD(){
  document.getElementById("xpBarFill").style.width=(ratio*100)+"%";
  document.getElementById("health").textContent=Math.max(0,Math.floor(health));
  document.getElementById("maxHealth").textContent=maxHealth;
+ document.getElementById("potions").textContent=potions;
  document.getElementById("silver").textContent=silver;
  document.getElementById("gold").textContent=gold;
  document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
  const swordCost=swordLevel*250;
  const armorCost=armorLevel*200;
- document.getElementById("swordButton").innerHTML=swordLevel>=25?"🗡️ السيف مكتمل":"🗡️ سيف<br>"+formatCost(swordCost);
- document.getElementById("armorButton").innerHTML=armorLevel>=25?"🪖 الدرع مكتمل":"🪖 درع<br>"+formatCost(armorCost);
- updateSpinButton();
+ document.getElementById("swordButton").innerHTML=swordLevel>=25?"🗡️ مكتمل":"🗡️ سيف<br>"+formatCost(swordCost);
+ document.getElementById("armorButton").innerHTML=armorLevel>=25?"🪖 مكتمل":"🪖 درع<br>"+formatCost(armorCost);
+ updateSkillButtons();
 }
-function addSilver(amount){
- silver+=amount;
- normalizeCurrency();
- saveProgress();
-}
+
+function addSilver(amount){silver+=amount;normalizeCurrency();saveProgress();}
 function showMessage(t){
  const el=document.getElementById("message");
  el.textContent=t;el.style.display="block";
  clearTimeout(showMessage.timer);
  showMessage.timer=setTimeout(()=>el.style.display="none",2500);
 }
+
+function useOrBuyPotion(){
+ if(isGameOver)return;
+ ensureAudioContext();
+ if(potions<=0){
+  if(!spendSilver(60)){showMessage("تحتاج إلى 60 فضة لشراء جرعة شفاء");return;}
+  potions++;
+  showMessage("اشتريت جرعة شفاء! استخدمها للشفاء الفوري");
+  updateHUD();saveProgress();return;
+ }
+ if(health>=maxHealth){showMessage("صحتك مكتملة بالفعل");return;}
+ potions--;
+ const healAmt=Math.round(maxHealth*0.45);
+ health=Math.min(maxHealth,health+healAmt);
+ playHealSound();
+ spawnParticles(player.position.x,1.4,player.position.z,0x52b788,12,4.5,0.9);
+ spawnFloatingNumber({x:player.position.x,y:2.9,z:player.position.z},"+"+healAmt,"heal");
+ showMessage("استخدمت جرعة شفاء! +" + healAmt + " صحة");
+ updateHUD();saveProgress();
+}
+potionButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();useOrBuyPotion();});
+
 function upgradeSword(){
  if(isGameOver)return;
  ensureAudioContext();
@@ -1100,8 +996,7 @@ function upgradeSword(){
  const cost=swordLevel*250;
  if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost)+" لتطوير السيف");return;}
  swordLevel++;damage=computeDamage();updateHUD();saveProgress();
- playLevelUpSound();
- spawnLevelUpEffect();
+ playLevelUpSound();spawnLevelUpEffect();
  showMessage("تم تطوير السيف إلى المستوى "+swordLevel+"! قوة السيف الآن "+damage);
 }
 document.getElementById("swordButton").addEventListener("click",upgradeSword);
@@ -1127,13 +1022,11 @@ function gainXP(amount){
   maxHealth=100+(level-1)*50;
   health=maxHealth;
   leveledUp=true;
-  spawnLevelUpEffect();
-  spawnLevelUpText(level);
+  spawnLevelUpEffect();spawnLevelUpText(level);
   showMessage("ارتقيت إلى المستوى "+level+"! قوة السيف "+damage);
  }
  if(leveledUp)playLevelUpSound();
- updateHUD();
- saveProgress();
+ updateHUD();saveProgress();
 }
 
 // شريط صحة الوحش مع مستوى الوحش
@@ -1152,14 +1045,9 @@ function updateMonsterHealthBar(m){
  const canvas=m.healthBar.userData.canvas;
  const ratio=Math.max(0,m.hp/m.maxHp);
  ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle="#101820e6";
- ctx.fillRect(46,0,164,20);
- ctx.fillStyle="#ffd166";
- ctx.font="bold 14px Arial";
- ctx.textAlign="center";
- ctx.textBaseline="middle";
+ ctx.fillStyle="#101820e6";ctx.fillRect(46,0,164,20);
+ ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
  ctx.fillText(m.name+" • Lv."+m.level,128,10);
-
  ctx.fillStyle="#171717";ctx.fillRect(0,22,256,38);
  ctx.fillStyle="#555";ctx.fillRect(5,27,246,28);
  ctx.fillStyle=ratio>.5?"#27d34d":ratio>.25?"#ffbd24":"#ed2929";
@@ -1172,10 +1060,7 @@ function updateMonsterHealthBar(m){
 const monsters=[];
 const respawnTimers=[];
 
-function clearRespawnTimers(){
- while(respawnTimers.length){clearTimeout(respawnTimers.pop());}
-}
-
+function clearRespawnTimers(){while(respawnTimers.length)clearTimeout(respawnTimers.pop());}
 function clearAllMonsters(){
  for(const m of monsters){
   scene.remove(m.group);
@@ -1230,22 +1115,14 @@ function createMonster(type,x,z){
 
  const legMat=new THREE.MeshStandardMaterial({color:0x2e2420});
  const legs=[];
- const legOffsets=[
-  [-0.42,0.42],
-  [0.42,0.42],
-  [-0.42,-0.32],
-  [0.42,-0.32]
- ];
- const legHeight=0.68*scale;
- const legRadius=0.16*scale;
+ const legOffsets=[[-0.42,0.42],[0.42,0.42],[-0.42,-0.32],[0.42,-0.32]];
+ const legHeight=0.68*scale,legRadius=0.16*scale;
  legOffsets.forEach(([lx,lz],idx)=>{
   const pivot=new THREE.Group();
   pivot.position.set(lx*scale,legHeight,lz*scale);
   const legMesh=new THREE.Mesh(new THREE.BoxGeometry(legRadius*1.6,legHeight,legRadius*1.8),legMat);
-  legMesh.position.y=-legHeight*0.5;
-  legMesh.castShadow=true;
-  pivot.add(legMesh);
-  rig.add(pivot);
+  legMesh.position.y=-legHeight*0.5;legMesh.castShadow=true;
+  pivot.add(legMesh);rig.add(pivot);
   legs.push({pivot,phase:idx<2?0:Math.PI});
  });
 
@@ -1256,8 +1133,7 @@ function createMonster(type,x,z){
   group,rig,legs,wings,walkPhase:Math.random()*Math.PI*2,
   type,level:mLevel,hp,maxHp:hp,dmg,reward,exp,name,color,scale,
   alive:true,respawn:type==="boss"?25000:7500,healthBar,
-  torsoMat,flashTimer:0,
-  speed,aggroRange,radius,homeX:x,homeZ:z,chasing:false
+  torsoMat,flashTimer:0,speed,aggroRange,radius,homeX:x,homeZ:z,chasing:false
  };
  updateMonsterHealthBar(m);
  monsters.push(m);
@@ -1275,8 +1151,7 @@ function spawnMonster(type){
 }
 
 function populateMonsters(){
- clearRespawnTimers();
- clearAllMonsters();
+ clearRespawnTimers();clearAllMonsters();
  for(let i=0;i<8;i++)spawnMonster(["wolf","wolf","ogre","dragon"][i%4]);
  createMonster("boss",0,-57);
 }
@@ -1294,57 +1169,37 @@ function setJoystick(e){
  let dy=e.clientY-(rect.top+rect.height/2);
  const len=Math.hypot(dx,dy);
  if(len>joyRadius){dx=dx/len*joyRadius;dy=dy/len*joyRadius;}
- knob.style.left=`calc(50% + ${dx}px)`;
- knob.style.top=`calc(50% + ${dy}px)`;
+ knob.style.left=`calc(50% + ${dx}px)`;knob.style.top=`calc(50% + ${dy}px)`;
  moveX=dx/joyRadius;moveY=-dy/joyRadius;
 }
 joystick.addEventListener("pointerdown",e=>{
- e.preventDefault();e.stopPropagation();
- ensureAudioContext();
- joystickPointer=e.pointerId;
- joystick.setPointerCapture(e.pointerId);setJoystick(e);
+ e.preventDefault();e.stopPropagation();ensureAudioContext();
+ joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);setJoystick(e);
 });
-joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===joystickPointer){e.stopPropagation();setJoystick(e);}
-});
+joystick.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer){e.stopPropagation();setJoystick(e);}});
 function releaseJoystick(e){
  if(e.pointerId!==joystickPointer)return;
- joystickPointer=null;moveX=0;moveY=0;
- knob.style.left="50%";knob.style.top="50%";
+ joystickPointer=null;moveX=0;moveY=0;knob.style.left="50%";knob.style.top="50%";
 }
 joystick.addEventListener("pointerup",releaseJoystick);
 joystick.addEventListener("pointercancel",releaseJoystick);
 
-// الكاميرا الحرة: السحب بإصبع واحد لتدويرها حول اللاعب
-let camYaw=0;
-let camPitch=0.35;
-let camTouchId=null;
-let lastTouchX=0,lastTouchY=0;
-
+// الكاميرا الحرة
+let camYaw=0,camPitch=0.35,camTouchId=null,lastTouchX=0,lastTouchY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
  ensureAudioContext();
- if(e.pointerId===joystickPointer)return;
- if(camTouchId!==null)return;
- camTouchId=e.pointerId;
- lastTouchX=e.clientX;
- lastTouchY=e.clientY;
+ if(e.pointerId===joystickPointer||camTouchId!==null)return;
+ camTouchId=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;
  renderer.domElement.setPointerCapture(e.pointerId);
 });
-
 renderer.domElement.addEventListener("pointermove",e=>{
  if(e.pointerId!==camTouchId)return;
- const dx=e.clientX-lastTouchX;
- const dy=e.clientY-lastTouchY;
- lastTouchX=e.clientX;
- lastTouchY=e.clientY;
-
+ const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;
+ lastTouchX=e.clientX;lastTouchY=e.clientY;
  camYaw-=dx*0.006;
  camPitch=THREE.MathUtils.clamp(camPitch+dy*0.004,0.15,1.1);
 });
-
-function endCamTouch(e){
- if(e.pointerId===camTouchId)camTouchId=null;
-}
+function endCamTouch(e){if(e.pointerId===camTouchId)camTouchId=null;}
 renderer.domElement.addEventListener("pointerup",endCamTouch);
 renderer.domElement.addEventListener("pointercancel",endCamTouch);
 
@@ -1353,31 +1208,23 @@ function updateCamera(dt){
  const offsetX=Math.sin(camYaw)*Math.cos(camPitch)*dist;
  const offsetY=Math.sin(camPitch)*dist+1.8;
  const offsetZ=Math.cos(camYaw)*Math.cos(camPitch)*dist;
-
- const targetPos=new THREE.Vector3(
-  player.position.x+offsetX,
-  player.position.y+offsetY,
-  player.position.z+offsetZ
- );
-
+ const targetPos=new THREE.Vector3(player.position.x+offsetX,player.position.y+offsetY,player.position.z+offsetZ);
  camera.position.lerp(targetPos,1-Math.exp(-10*dt));
  camera.lookAt(player.position.x,player.position.y+1.8,player.position.z);
 }
 
-// حركة اللاعب (مرتبطة باتجاه الكاميرا الحالي)
+// تصادم القلعة المضبوط مع السماح بالوقوف أمام المدخل
 const clock=new THREE.Clock();
 const moveSpeed=8;
 const worldUp=new THREE.Vector3(0,1,0);
 const playerRadius=0.95;
 
 function pushOutOfCastle(pos,entityRadius){
- const minX=-12-entityRadius,maxX=12+entityRadius;
- const minZ=-69-entityRadius,maxZ=-61.5-entityRadius;
+ const minX=-11.5-entityRadius,maxX=11.5+entityRadius;
+ const minZ=-68.2-entityRadius,maxZ=-62.4-entityRadius;
  if(pos.x>minX&&pos.x<maxX&&pos.z>minZ&&pos.z<maxZ){
-  const penLeft=Math.abs(pos.x-minX);
-  const penRight=Math.abs(maxX-pos.x);
-  const penFront=Math.abs(maxZ-pos.z);
-  const penBack=Math.abs(pos.z-minZ);
+  const penLeft=Math.abs(pos.x-minX),penRight=Math.abs(maxX-pos.x);
+  const penFront=Math.abs(maxZ-pos.z),penBack=Math.abs(pos.z-minZ);
   const minPen=Math.min(penLeft,penRight,penFront,penBack);
   if(minPen===penLeft)pos.x=minX;
   else if(minPen===penRight)pos.x=maxX;
@@ -1391,15 +1238,9 @@ function updatePlayer(dt){
  if(isMoving){
   const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));
   const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
-
-  const direction=new THREE.Vector3()
-   .addScaledVector(right,moveX)
-   .addScaledVector(forward,moveY)
-   .normalize();
-
+  const direction=new THREE.Vector3().addScaledVector(right,moveX).addScaledVector(forward,moveY).normalize();
   const targetAngle=Math.atan2(-direction.x,-direction.z);
-  let diff=targetAngle-player.rotation.y;
-  diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+  let diff=Math.atan2(Math.sin(targetAngle-player.rotation.y),Math.cos(targetAngle-player.rotation.y));
   player.rotation.y+=diff*Math.min(1,dt*12);
 
   player.position.x+=direction.x*moveSpeed*dt;
@@ -1407,21 +1248,17 @@ function updatePlayer(dt){
 
   playerWalkPhase+=dt*12;
   const swing=Math.sin(playerWalkPhase)*0.65;
-  leftLeg.rotation.x=swing;
-  rightLeg.rotation.x=-swing;
+  leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;
   arm.rotation.x=-swing*0.45;
   playerRig.position.y=Math.abs(Math.cos(playerWalkPhase))*0.08;
  }else{
-  leftLeg.rotation.x*=Math.max(0,1-dt*12);
-  rightLeg.rotation.x*=Math.max(0,1-dt*12);
-  arm.rotation.x*=Math.max(0,1-dt*12);
-  playerRig.position.y*=Math.max(0,1-dt*12);
+  leftLeg.rotation.x*=Math.max(0,1-dt*12);rightLeg.rotation.x*=Math.max(0,1-dt*12);
+  arm.rotation.x*=Math.max(0,1-dt*12);playerRig.position.y*=Math.max(0,1-dt*12);
  }
 
  if(spinAnimTimer>0){
   spinAnimTimer=Math.max(0,spinAnimTimer-dt);
-  playerRig.rotation.y+=dt*24;
-  sword.rotation.x=-1.35;
+  playerRig.rotation.y+=dt*24;sword.rotation.x=-1.35;
  }else{
   playerRig.rotation.y*=Math.max(0,1-dt*15);
  }
@@ -1429,12 +1266,39 @@ function updatePlayer(dt){
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
  pushOutOfCastle(player.position,playerRadius);
+
+ // منطقة الراحة والشفاء التلقائي أمام بوابة القلعة
+ healPad.rotation.z+=dt*0.6;
+ const distToGate=Math.hypot(player.position.x-0,player.position.z-(-57.5));
+ if(!isGameOver&&distToGate<=4.8&&health<maxHealth){
+  healPadMat.opacity=0.65;
+  castleHealTick+=dt;
+  if(castleHealTick>=1.0){
+   castleHealTick=0;
+   const regen=Math.max(8,Math.round(maxHealth*0.12));
+   health=Math.min(maxHealth,health+regen);
+   spawnFloatingNumber({x:player.position.x,y:2.8,z:player.position.z},"+"+regen,"heal");
+   updateHUD();
+  }
+ }else{
+  healPadMat.opacity=0.32;
+  castleHealTick=0;
+ }
+
+ // تحديث قبة الدرع الدفاعي
+ if(shieldTimer>0){
+  shieldBubble.visible=true;
+  shieldBubbleMat.opacity=0.22+Math.sin(clock.elapsedTime*9)*0.08;
+  shieldBubble.rotation.y+=dt*1.8;
+ }else{
+  shieldBubble.visible=false;
+ }
 }
 
 function applyMonsterHit(target,hitDmg,isCrit){
  flashMonster(target);
  const mp=target.group.position;
- spawnDamageNumber({x:mp.x,y:2.6*target.scale,z:mp.z},hitDmg,isCrit);
+ spawnFloatingNumber({x:mp.x,y:2.6*target.scale,z:mp.z},"-"+Math.max(1,Math.round(hitDmg)),isCrit?"crit":"dmg");
  spawnParticles(mp.x,1.2*target.scale,mp.z,isCrit?0xe0aaff:0xffd166,7,4.8,0.85);
 
  target.hp-=hitDmg;
@@ -1469,171 +1333,156 @@ function attack(){
  ensureAudioContext();
  attackCooldown=.45;
  let target=null,best=5.4;
-
- const forward=new THREE.Vector3(0,0,-1)
-  .applyAxisAngle(worldUp,player.rotation.y);
-
+ const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(worldUp,player.rotation.y);
  for(const m of monsters){
   if(!m.alive)continue;
-  const dx=m.group.position.x-player.position.x;
-  const dz=m.group.position.z-player.position.z;
+  const dx=m.group.position.x-player.position.x,dz=m.group.position.z-player.position.z;
   const dist=Math.hypot(dx,dz);
   if(dist>best+m.radius*.45)continue;
   const dir=new THREE.Vector3(dx,0,dz).normalize();
   if(forward.dot(dir)>.05){best=dist;target=m;}
  }
-
- if(!target){
-  playAttackSound(false);
-  showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");
-  return;
- }
-
+ if(!target){playAttackSound(false);showMessage("اقترب من الوحش وواجهه لتتمكن من ضربه");return;}
  playAttackSound(true);
  const isCrit=Math.random()<0.18;
- const hitDmg=isCrit?Math.round(damage*1.5):damage;
- applyMonsterHit(target,hitDmg,isCrit);
+ applyMonsterHit(target,isCrit?Math.round(damage*1.5):damage,isCrit);
  sword.rotation.x=-1.1;
  setTimeout(()=>{if(spinAnimTimer<=0)sword.rotation.x=0;},180);
  updateHUD();
 }
-document.getElementById("attack").addEventListener("pointerdown",e=>{
- e.preventDefault();e.stopPropagation();attack();
-});
+document.getElementById("attack").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();attack();});
 
-// هجوم خاص: ضربة دوارة بفترة انتظار
+// ضربة دوارة
 function spinAttack(){
  if(isGameOver||spinCooldown>0)return;
  ensureAudioContext();
- spinCooldown=SPIN_COOLDOWN_MAX;
- spinAnimTimer=0.42;
- attackCooldown=Math.max(attackCooldown,0.35);
+ spinCooldown=SPIN_COOLDOWN_MAX;spinAnimTimer=0.42;attackCooldown=Math.max(attackCooldown,0.35);
  playSpinAttackSound();
-
  for(let i=0;i<18;i++){
   const a=(i/18)*Math.PI*2;
-  const px=player.position.x+Math.cos(a)*3.4;
-  const pz=player.position.z+Math.sin(a)*3.4;
-  spawnParticles(px,1.2,pz,0xc77dff,2,4.2,0.9);
+  spawnParticles(player.position.x+Math.cos(a)*3.4,1.2,player.position.z+Math.sin(a)*3.4,0xc77dff,2,4.2,0.9);
  }
-
  const spinRadius=7.5;
- let hitCount=0;
  const targets=monsters.filter(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=spinRadius+m.radius);
-
  for(const target of targets){
-  hitCount++;
   const isCrit=Math.random()<0.28;
-  const hitDmg=Math.round(damage*1.8*(isCrit?1.35:1));
-  applyMonsterHit(target,hitDmg,isCrit);
+  applyMonsterHit(target,Math.round(damage*1.8*(isCrit?1.35:1)),isCrit);
  }
-
- if(hitCount===0){
-  showMessage("نفّذت الضربة الدوارة — لا يوجد وحوش قريبة");
- }else{
-  showMessage("ضربة دوارة أصابت "+hitCount+" من الوحوش!");
- }
+ showMessage(targets.length?`ضربة دوارة أصابت ${targets.length} من الوحوش!`:`نفّذت الضربة الدوارة — لا يوجد وحوش قريبة`);
  updateHUD();
 }
-spinButton.addEventListener("pointerdown",e=>{
- e.preventDefault();e.stopPropagation();spinAttack();
-});
+spinButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();spinAttack();});
+
+// مهارة القوس بعيد المدى
+function shootArrow(){
+ if(isGameOver||bowCooldown>0)return;
+ ensureAudioContext();
+ bowCooldown=BOW_COOLDOWN_MAX;
+ playBowSound();
+
+ let nearest=null,bestDist=36;
+ for(const m of monsters){
+  if(!m.alive)continue;
+  const d=Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z);
+  if(d<bestDist){bestDist=d;nearest=m;}
+ }
+
+ const dir=new THREE.Vector3(0,0,-1).applyAxisAngle(worldUp,player.rotation.y);
+ if(nearest){
+  dir.set(nearest.group.position.x-player.position.x,0,nearest.group.position.z-player.position.z).normalize();
+  player.rotation.y=Math.atan2(-dir.x,-dir.z);
+ }
+
+ const mesh=new THREE.Mesh(arrowGeo,arrowMat);
+ mesh.position.set(player.position.x,1.65,player.position.z);
+ mesh.rotation.y=Math.atan2(dir.x,dir.z);
+ scene.add(mesh);
+ arrows.push({mesh,vx:dir.x*34,vz:dir.z*34,life:1.15});
+ showMessage("أطلقت سهماً بعيد المدى!");
+ updateHUD();
+}
+bowButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();shootArrow();});
+
+function updateArrows(dt){
+ for(let i=arrows.length-1;i>=0;i--){
+  const a=arrows[i];
+  a.life-=dt;
+  a.mesh.position.x+=a.vx*dt;
+  a.mesh.position.z+=a.vz*dt;
+  let hit=false;
+  for(const m of monsters){
+   if(!m.alive)continue;
+   if(Math.hypot(m.group.position.x-a.mesh.position.x,m.group.position.z-a.mesh.position.z)<=m.radius+0.7){
+    const isCrit=Math.random()<0.25;
+    applyMonsterHit(m,Math.round(damage*1.45*(isCrit?1.4:1)),isCrit);
+    hit=true;break;
+   }
+  }
+  if(hit||a.life<=0){scene.remove(a.mesh);arrows.splice(i,1);}
+ }
+}
+
+// مهارة الدرع الدفاعي المؤقت
+function activateShield(){
+ if(isGameOver||shieldCooldown>0||shieldTimer>0)return;
+ ensureAudioContext();
+ shieldTimer=SHIELD_DURATION;
+ shieldCooldown=SHIELD_COOLDOWN_MAX;
+ playShieldSound();
+ spawnParticles(player.position.x,1.5,player.position.z,0x4cc9f0,16,4.5,0.9);
+ showMessage("تم تفعيل الدرع الدفاعي لـ 5 ثوانٍ (تقليل ضرر 75%)!");
+ updateHUD();
+}
+shieldButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();activateShield();});
 
 function triggerGameOver(){
  if(isGameOver)return;
- isGameOver=true;
- health=0;
- joystickPointer=null;
- camTouchId=null;
- moveX=0;moveY=0;
+ isGameOver=true;health=0;shieldTimer=0;
+ joystickPointer=null;camTouchId=null;moveX=0;moveY=0;
  knob.style.left="50%";knob.style.top="50%";
- updateHUD();
- gameOverOverlay.style.display="flex";
+ updateHUD();gameOverOverlay.style.display="flex";
 }
 
 function quickRestart(){
  ensureAudioContext();
- isGameOver=false;
- attackCooldown=0;
- hurtCooldown=0;
- spinCooldown=0;
- spinAnimTimer=0;
- health=maxHealth;
- player.position.set(0,0,0);
- player.rotation.y=0;
- camYaw=0;
- camPitch=0.35;
- clearAllParticles();
- clearLevelUpEffects();
- clearFloatingTexts();
- populateMonsters();
- gameOverOverlay.style.display="none";
- updateHUD();
- saveProgress();
+ isGameOver=false;attackCooldown=0;hurtCooldown=0;spinCooldown=0;bowCooldown=0;shieldCooldown=0;shieldTimer=0;spinAnimTimer=0;
+ health=maxHealth;player.position.set(0,0,0);player.rotation.y=0;camYaw=0;camPitch=0.35;
+ clearAllParticles();clearLevelUpEffects();clearFloatingTexts();populateMonsters();
+ gameOverOverlay.style.display="none";updateHUD();saveProgress();
  showMessage("تمت إعادة التشغيل السريع مع الاحتفاظ بتقدمك");
 }
-
 document.getElementById("respawnBtn").addEventListener("click",quickRestart);
 
 // حركة ومطاردة وهجوم الوحوش مع منع التداخل
 function updateMonsters(dt){
  const aliveMonsters=monsters.filter(m=>m.alive);
-
  for(const m of aliveMonsters){
   if(m.flashTimer>0){
    m.flashTimer=Math.max(0,m.flashTimer-dt);
-   if(m.flashTimer===0){
-    m.torsoMat.emissive.setHex(0x000000);
-    m.torsoMat.emissiveIntensity=0;
-   }
+   if(m.flashTimer===0){m.torsoMat.emissive.setHex(0x000000);m.torsoMat.emissiveIntensity=0;}
   }
-
   const pos=m.group.position;
-  const dx=player.position.x-pos.x;
-  const dz=player.position.z-pos.z;
-  const dist=Math.hypot(dx,dz);
+  const dx=player.position.x-pos.x,dz=player.position.z-pos.z,dist=Math.hypot(dx,dz);
   const attackRange=m.type==="boss"?6.2:3.7;
 
-  if(!isGameOver&&dist<=m.aggroRange){
-   m.chasing=true;
-  }else if(isGameOver||dist>m.aggroRange*1.45){
-   m.chasing=false;
-  }
+  if(!isGameOver&&dist<=m.aggroRange)m.chasing=true;
+  else if(isGameOver||dist>m.aggroRange*1.45)m.chasing=false;
 
   let targetX=pos.x,targetZ=pos.z,moveSpd=0;
-  if(m.chasing&&dist>attackRange*.72){
-   targetX=player.position.x;
-   targetZ=player.position.z;
-   moveSpd=m.speed;
-  }else if(!m.chasing){
-   const hdx=m.homeX-pos.x;
-   const hdz=m.homeZ-pos.z;
-   const hDist=Math.hypot(hdx,hdz);
-   if(hDist>1.2){
-    targetX=m.homeX;
-    targetZ=m.homeZ;
-    moveSpd=m.speed*.55;
-   }
-  }
+  if(m.chasing&&dist>attackRange*.72){targetX=player.position.x;targetZ=player.position.z;moveSpd=m.speed;}
+  else if(!m.chasing&&Math.hypot(m.homeX-pos.x,m.homeZ-pos.z)>1.2){targetX=m.homeX;targetZ=m.homeZ;moveSpd=m.speed*.55;}
 
   if(moveSpd>0){
-   const tdx=targetX-pos.x;
-   const tdz=targetZ-pos.z;
-   const tLen=Math.hypot(tdx,tdz)||1;
-   pos.x+=(tdx/tLen)*moveSpd*dt;
-   pos.z+=(tdz/tLen)*moveSpd*dt;
+   const tdx=targetX-pos.x,tdz=targetZ-pos.z,tLen=Math.hypot(tdx,tdz)||1;
+   pos.x+=(tdx/tLen)*moveSpd*dt;pos.z+=(tdz/tLen)*moveSpd*dt;
    const desiredRot=Math.atan2(tdx,tdz);
-   let diff=desiredRot-m.group.rotation.y;
-   diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+   let diff=Math.atan2(Math.sin(desiredRot-m.group.rotation.y),Math.cos(desiredRot-m.group.rotation.y));
    m.group.rotation.y+=diff*Math.min(1,dt*8);
-
    m.walkPhase+=dt*(5+moveSpd*1.1);
    m.legs.forEach(leg=>{leg.pivot.rotation.x=Math.sin(m.walkPhase+leg.phase)*0.55;});
    m.rig.position.y=Math.abs(Math.cos(m.walkPhase))*0.09*m.scale;
   }else{
-   if(!isGameOver&&dist<=attackRange){
-    m.group.rotation.y=Math.atan2(dx,dz);
-   }
+   if(!isGameOver&&dist<=attackRange)m.group.rotation.y=Math.atan2(dx,dz);
    m.legs.forEach(leg=>{leg.pivot.rotation.x*=Math.max(0,1-dt*10);});
    m.rig.position.y*=Math.max(0,1-dt*10);
   }
@@ -1645,93 +1494,64 @@ function updateMonsters(dt){
 
   for(const other of aliveMonsters){
    if(other===m)continue;
-   const odx=pos.x-other.group.position.x;
-   const odz=pos.z-other.group.position.z;
-   const minDist=m.radius+other.radius+0.4;
-   const oDist=Math.hypot(odx,odz);
+   const odx=pos.x-other.group.position.x,odz=pos.z-other.group.position.z;
+   const minDist=m.radius+other.radius+0.4,oDist=Math.hypot(odx,odz);
    if(oDist<minDist){
-    const nx=oDist>0.001?odx/oDist:1;
-    const nz=oDist>0.001?odz/oDist:0;
-    const push=(minDist-oDist)*0.5;
-    pos.x+=nx*push;
-    pos.z+=nz*push;
-    other.group.position.x-=nx*push;
-    other.group.position.z-=nz*push;
+    const nx=oDist>0.001?odx/oDist:1,nz=oDist>0.001?odz/oDist:0,push=(minDist-oDist)*0.5;
+    pos.x+=nx*push;pos.z+=nz*push;other.group.position.x-=nx*push;other.group.position.z-=nz*push;
    }
   }
 
-  const pdx=pos.x-player.position.x;
-  const pdz=pos.z-player.position.z;
-  const minPlayerDist=m.radius+playerRadius;
-  const pDist=Math.hypot(pdx,pdz);
+  const pdx=pos.x-player.position.x,pdz=pos.z-player.position.z;
+  const minPlayerDist=m.radius+playerRadius,pDist=Math.hypot(pdx,pdz);
   if(pDist<minPlayerDist){
-   const nx=pDist>0.001?pdx/pDist:0;
-   const nz=pDist>0.001?pdz/pDist:1;
-   const overlap=minPlayerDist-pDist;
-   pos.x+=nx*overlap*0.7;
-   pos.z+=nz*overlap*0.7;
-   if(!isGameOver){
-    player.position.x-=nx*overlap*0.3;
-    player.position.z-=nz*overlap*0.3;
-   }
+   const nx=pDist>0.001?pdx/pDist:0,nz=pDist>0.001?pdz/pDist:1,overlap=minPlayerDist-pDist;
+   pos.x+=nx*overlap*0.7;pos.z+=nz*overlap*0.7;
+   if(!isGameOver){player.position.x-=nx*overlap*0.3;player.position.z-=nz*overlap*0.3;}
   }
 
-  pos.x=THREE.MathUtils.clamp(pos.x,-94,94);
-  pos.z=THREE.MathUtils.clamp(pos.z,-98,94);
+  pos.x=THREE.MathUtils.clamp(pos.x,-94,94);pos.z=THREE.MathUtils.clamp(pos.z,-98,94);
   pushOutOfCastle(pos,m.radius);
 
   if(!isGameOver&&Math.hypot(player.position.x-pos.x,player.position.z-pos.z)<attackRange){
    if(hurtCooldown<=0){
-    const taken=Math.max(1,m.dmg-defense);
-    health-=taken;
-    hurtCooldown=1.1;
+    let taken=Math.max(1,m.dmg-defense);
+    if(shieldTimer>0)taken=Math.max(1,Math.round(taken*0.25));
+    health-=taken;hurtCooldown=1.1;
     playHurtSound();
-    spawnDamageNumber({x:player.position.x,y:2.9,z:player.position.z},taken,false);
-    if(health<=0){
-     triggerGameOver();
-     return;
-    }
-    updateHUD();
-    saveProgress();
-    showMessage(m.name+" (Lv."+m.level+") هاجمك!");
+    spawnFloatingNumber({x:player.position.x,y:2.9,z:player.position.z},"-"+taken,"dmg");
+    if(health<=0){triggerGameOver();return;}
+    updateHUD();saveProgress();
+    showMessage(m.name+" (Lv."+m.level+") هاجمك!"+(shieldTimer>0?" (الدرع خفّف الضرر)":""));
    }
   }
  }
 }
 
 function updateTrees(t){
- for(const item of animatedTrees){
-  item.group.rotation.z=Math.sin(t*1.4+item.phase)*item.amp;
- }
+ for(const item of animatedTrees)item.group.rotation.z=Math.sin(t*1.4+item.phase)*item.amp;
 }
 
-// حفظ عند إغلاق الصفحة أو إخفائها
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden&&!isGameOver)saveProgress();
-});
-addEventListener("beforeunload",()=>{
- if(!isGameOver)saveProgress();
-});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!isGameOver)saveProgress();});
+addEventListener("beforeunload",()=>{if(!isGameOver)saveProgress();});
 
-// تشغيل اللعبة
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
 
  attackCooldown=Math.max(0,attackCooldown-dt);
  hurtCooldown=Math.max(0,hurtCooldown-dt);
- if(spinCooldown>0){
-  const prevCeil=Math.ceil(spinCooldown);
-  spinCooldown=Math.max(0,spinCooldown-dt);
-  if(Math.ceil(spinCooldown)!==prevCeil||spinCooldown===0){
-   updateSpinButton();
-  }
- }
+ let needBtnUpdate=false;
+ if(spinCooldown>0){const p=Math.ceil(spinCooldown);spinCooldown=Math.max(0,spinCooldown-dt);if(Math.ceil(spinCooldown)!==p||spinCooldown===0)needBtnUpdate=true;}
+ if(bowCooldown>0){const p=Math.ceil(bowCooldown);bowCooldown=Math.max(0,bowCooldown-dt);if(Math.ceil(bowCooldown)!==p||bowCooldown===0)needBtnUpdate=true;}
+ if(shieldCooldown>0){const p=Math.ceil(shieldCooldown);shieldCooldown=Math.max(0,shieldCooldown-dt);if(Math.ceil(shieldCooldown)!==p||shieldCooldown===0)needBtnUpdate=true;}
+ if(shieldTimer>0){shieldTimer=Math.max(0,shieldTimer-dt);needBtnUpdate=true;}
+ if(needBtnUpdate)updateSkillButtons();
 
  updateDayNightCycle(dt);
  updatePlayer(dt);
  updateTrees(clock.elapsedTime);
-
+ updateArrows(dt);
  updateMonsters(dt);
  updateBossBar();
  updateParticles(dt);
@@ -1748,9 +1568,7 @@ updateCamera(.016);
 animate();
 
 addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>
