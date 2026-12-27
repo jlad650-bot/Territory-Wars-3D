@@ -8,17 +8,17 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Arial,sans-serif;color:white;touch-action:none;user-select:none}
 canvas{display:block;touch-action:none}
-#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
-.panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:12px;line-height:1.8}
-#stats{max-width:60%}#resources{text-align:left}
-#bossBarWrap{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(320px,56vw);background:#1a090ce8;border:2px solid #ff4d6d;border-radius:10px;padding:5px 8px 6px;z-index:8;pointer-events:none;box-shadow:0 4px 16px #000000aa}
-#bossBarHeader{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#ffd6dc;margin-bottom:4px}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:5}
+.panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.75}
+#stats{max-width:58%}#resources{text-align:left;min-width:118px}
+#bossBarWrap{display:none;position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(340px,44vw);background:#1a090ce8;border:2px solid #ff4d6d;border-radius:10px;padding:5px 9px 6px;z-index:8;pointer-events:none;box-shadow:0 4px 16px #000000aa}
+#bossBarHeader{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#ffd6dc;margin-bottom:4px;gap:6px}
 #bossBarTrack{width:100%;height:11px;background:#2b1114;border-radius:6px;overflow:hidden;border:1px solid #ffffff44}
 #bossBarFill{width:100%;height:100%;background:linear-gradient(90deg,#ff2e63,#ff6b35);transition:width 0.12s ease-out}
-#healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px;z-index:5}
+#healthWrap{position:absolute;top:114px;left:50%;transform:translateX(-50%);width:186px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px;z-index:5}
 #healthBar{height:100%;width:100%;background:#21c45b}
-#message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
-#minimap{position:absolute;top:128px;left:10px;width:96px;height:96px;border-radius:50%;background:#0c171fe0;border:2px solid #ffffff88;pointer-events:none;z-index:6;box-shadow:0 4px 14px #00000088}
+#message{position:absolute;top:138px;left:50%;transform:translateX(-50%);background:#111d;padding:8px 14px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
+#minimap{position:absolute;top:164px;left:10px;width:96px;height:96px;border-radius:50%;background:#0c171fe0;border:2px solid #ffffff88;pointer-events:none;z-index:6;box-shadow:0 4px 14px #00000088}
 #floatingLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
 .dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#ffe66d;text-shadow:0 2px 0 #7a1c0b,0 0 8px #000;white-space:nowrap;will-change:transform,opacity}
 .dmg-pop.crit{color:#ff595e;font-size:21px}
@@ -26,6 +26,8 @@ canvas{display:block;touch-action:none}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
+#spinAttack{position:absolute;right:126px;bottom:26px;width:72px;height:72px;border-radius:50%;background:linear-gradient(#7b2cbf,#3c096c);border:3px solid #e0aaff;color:white;font-size:12px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.25}
+#spinAttack.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
 #armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:none}
 #soundButton{position:absolute;right:126px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
 #hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
@@ -35,6 +37,19 @@ canvas{display:block;touch-action:none}
 #gameOverCard p{margin:0 0 18px;font-size:13px;color:#d6e2ec;line-height:1.7}
 .go-btn{width:100%;padding:12px 14px;border-radius:11px;border:none;font-size:15px;font-weight:bold;color:white;cursor:pointer;touch-action:manipulation}
 #respawnBtn{background:linear-gradient(#27b85e,#177b3d);border:2px solid #8cf0b1}
+
+@media (max-width:600px){
+ #hud{top:6px;left:6px;right:6px;gap:5px}
+ .panel{padding:5px 7px;font-size:10.5px;line-height:1.58;border-radius:8px}
+ #stats{max-width:62%}
+ #resources{min-width:96px}
+ #bossBarWrap{top:134px;width:min(340px,92vw);padding:5px 8px 6px}
+ #bossBarHeader{font-size:10.5px}
+ #healthWrap{top:186px;width:168px;height:12px}
+ #message{top:206px;font-size:11.5px;padding:6px 11px}
+ #minimap{top:234px;left:8px;width:82px;height:82px}
+ #hint{bottom:178px;font-size:10px;padding:5px 8px}
+}
 </style>
 </head>
 <body>
@@ -73,6 +88,7 @@ canvas{display:block;touch-action:none}
 
 <div id="controls">
  <div id="joystick"><div id="knob"></div></div>
+ <button id="spinAttack">🌀<br>دوارة</button>
  <button id="attack">⚔️<br>هجوم</button>
  <button id="armorButton">🪖 تطوير الدرع</button>
  <button id="soundButton" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
@@ -183,6 +199,9 @@ playerRig.add(rightLeg);
 
 player.position.set(0,0,0);
 let playerWalkPhase=0;
+let spinAnimTimer=0;
+let spinCooldown=0;
+const SPIN_COOLDOWN_MAX=6;
 
 // شريط صحة الزعيم أعلى الشاشة
 const bossBarWrap=document.getElementById("bossBarWrap");
@@ -414,6 +433,24 @@ function playAttackSound(hitMonster=false){
  osc.stop(now+0.14);
 }
 
+function playSpinAttackSound(){
+ const ctx=ensureAudioContext();
+ if(!ctx)return;
+ const now=ctx.currentTime;
+ const osc=ctx.createOscillator();
+ const gain=ctx.createGain();
+ osc.type="sawtooth";
+ osc.frequency.setValueAtTime(190,now);
+ osc.frequency.exponentialRampToValueAtTime(640,now+0.18);
+ osc.frequency.exponentialRampToValueAtTime(140,now+0.36);
+ gain.gain.setValueAtTime(0.15,now);
+ gain.gain.exponentialRampToValueAtTime(0.001,now+0.38);
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.start(now);
+ osc.stop(now+0.4);
+}
+
 function playHurtSound(){
  const ctx=ensureAudioContext();
  if(!ctx)return;
@@ -461,6 +498,17 @@ let attackCooldown=0,hurtCooldown=0;
 let isGameOver=false;
 
 const gameOverOverlay=document.getElementById("gameOverOverlay");
+const spinButton=document.getElementById("spinAttack");
+
+function updateSpinButton(){
+ if(spinCooldown>0){
+  spinButton.classList.add("cooldown");
+  spinButton.innerHTML="⏳<br>"+Math.ceil(spinCooldown)+"s";
+ }else{
+  spinButton.classList.remove("cooldown");
+  spinButton.innerHTML="🌀<br>دوارة";
+ }
+}
 
 function saveProgress(){
  try{
@@ -517,6 +565,7 @@ function updateHUD(){
  document.getElementById("gold").textContent=gold;
  document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
  document.getElementById("armorButton").textContent=armorLevel>=25?"🪖 الدرع مكتمل":"🪖 تطوير "+(armorLevel*200)+" فضة";
+ updateSpinButton();
 }
 function addSilver(amount){
  silver+=amount;
@@ -817,12 +866,47 @@ function updatePlayer(dt){
   playerRig.position.y*=Math.max(0,1-dt*12);
  }
 
+ if(spinAnimTimer>0){
+  spinAnimTimer=Math.max(0,spinAnimTimer-dt);
+  playerRig.rotation.y+=dt*24;
+  sword.rotation.x=-1.35;
+ }else{
+  playerRig.rotation.y*=Math.max(0,1-dt*15);
+ }
+
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
  pushOutOfCastle(player.position,playerRadius);
 }
 
-// الهجوم
+function applyMonsterHit(target,hitDmg,isCrit){
+ flashMonster(target);
+ const mp=target.group.position;
+ spawnDamageNumber({x:mp.x,y:2.6*target.scale,z:mp.z},hitDmg,isCrit);
+ spawnParticles(mp.x,1.2*target.scale,mp.z,isCrit?0xe0aaff:0xffd166,7,4.8,0.85);
+
+ target.hp-=hitDmg;
+ updateMonsterHealthBar(target);
+
+ if(target.hp<=0){
+  spawnParticles(mp.x,1.3*target.scale,mp.z,target.color,14,6.5,1.25);
+  spawnParticles(mp.x,1.6*target.scale,mp.z,0xffd166,8,5.8,0.95);
+  target.alive=false;scene.remove(target.group);
+  addSilver(target.reward);gainXP(target.exp);
+  showMessage("هزمت "+target.name+"! حصلت على "+target.reward+" فضة");
+  const type=target.type;
+  const timerId=setTimeout(()=>{
+   if(isGameOver)return;
+   if(type==="boss")createMonster("boss",0,-57);
+   else spawnMonster(type);
+  },target.respawn);
+  respawnTimers.push(timerId);
+ }else{
+  showMessage("ضربت "+target.name+" — بقيت له "+Math.max(0,Math.ceil(target.hp))+" صحة");
+ }
+}
+
+// الهجوم العادي
 function attack(){
  if(isGameOver||attackCooldown>0)return;
  ensureAudioContext();
@@ -849,38 +933,53 @@ function attack(){
  }
 
  playAttackSound(true);
- flashMonster(target);
- const mp=target.group.position;
  const isCrit=Math.random()<0.18;
  const hitDmg=isCrit?Math.round(damage*1.5):damage;
- spawnDamageNumber({x:mp.x,y:2.6*target.scale,z:mp.z},hitDmg,isCrit);
- spawnParticles(mp.x,1.2*target.scale,mp.z,0xffd166,7,4.8,0.85);
-
- target.hp-=hitDmg;
- updateMonsterHealthBar(target);
+ applyMonsterHit(target,hitDmg,isCrit);
  sword.rotation.x=-1.1;
- setTimeout(()=>sword.rotation.x=0,180);
-
- if(target.hp<=0){
-  spawnParticles(mp.x,1.3*target.scale,mp.z,target.color,14,6.5,1.25);
-  spawnParticles(mp.x,1.6*target.scale,mp.z,0xffd166,8,5.8,0.95);
-  target.alive=false;scene.remove(target.group);
-  addSilver(target.reward);gainXP(target.exp);
-  showMessage("هزمت "+target.name+"! حصلت على "+target.reward+" فضة");
-  const type=target.type;
-  const timerId=setTimeout(()=>{
-   if(isGameOver)return;
-   if(type==="boss")createMonster("boss",0,-57);
-   else spawnMonster(type);
-  },target.respawn);
-  respawnTimers.push(timerId);
- }else{
-  showMessage("ضربت "+target.name+" — بقيت له "+Math.max(0,Math.ceil(target.hp))+" صحة");
- }
+ setTimeout(()=>{if(spinAnimTimer<=0)sword.rotation.x=0;},180);
  updateHUD();
 }
 document.getElementById("attack").addEventListener("pointerdown",e=>{
  e.preventDefault();e.stopPropagation();attack();
+});
+
+// هجوم خاص: ضربة دوارة بفترة انتظار
+function spinAttack(){
+ if(isGameOver||spinCooldown>0)return;
+ ensureAudioContext();
+ spinCooldown=SPIN_COOLDOWN_MAX;
+ spinAnimTimer=0.42;
+ attackCooldown=Math.max(attackCooldown,0.35);
+ playSpinAttackSound();
+
+ for(let i=0;i<18;i++){
+  const a=(i/18)*Math.PI*2;
+  const px=player.position.x+Math.cos(a)*3.4;
+  const pz=player.position.z+Math.sin(a)*3.4;
+  spawnParticles(px,1.2,pz,0xc77dff,2,4.2,0.9);
+ }
+
+ const spinRadius=7.5;
+ let hitCount=0;
+ const targets=monsters.filter(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=spinRadius+m.radius);
+
+ for(const target of targets){
+  hitCount++;
+  const isCrit=Math.random()<0.28;
+  const hitDmg=Math.round(damage*1.8*(isCrit?1.35:1));
+  applyMonsterHit(target,hitDmg,isCrit);
+ }
+
+ if(hitCount===0){
+  showMessage("نفّذت الضربة الدوارة — لا يوجد وحوش قريبة");
+ }else{
+  showMessage("ضربة دوارة أصابت "+hitCount+" من الوحوش!");
+ }
+ updateHUD();
+}
+spinButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();e.stopPropagation();spinAttack();
 });
 
 function triggerGameOver(){
@@ -900,6 +999,8 @@ function quickRestart(){
  isGameOver=false;
  attackCooldown=0;
  hurtCooldown=0;
+ spinCooldown=0;
+ spinAnimTimer=0;
  health=maxHealth;
  player.position.set(0,0,0);
  player.rotation.y=0;
@@ -1054,6 +1155,13 @@ function animate(){
 
  attackCooldown=Math.max(0,attackCooldown-dt);
  hurtCooldown=Math.max(0,hurtCooldown-dt);
+ if(spinCooldown>0){
+  const prevCeil=Math.ceil(spinCooldown);
+  spinCooldown=Math.max(0,spinCooldown-dt);
+  if(Math.ceil(spinCooldown)!==prevCeil||spinCooldown===0){
+   updateSpinButton();
+  }
+ }
 
  updatePlayer(dt);
 
