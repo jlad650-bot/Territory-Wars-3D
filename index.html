@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar">
 <head>
@@ -66,6 +67,7 @@ body{margin:0;overflow:hidden;background:#111;font-family:Arial}
  <div class="panel">
   <span id="level">⚔️ المستوى: 1</span><br>
   <span id="xp">⭐ الخبرة: 0 / 100</span><br>
+  <span id="damage">⚔️ قوة السيف: 10</span><br>
   🛡️ الجنود: 100
  </div>
 
@@ -278,10 +280,14 @@ function updateStats(){
  "<br>🟡 الذهب: "+gold;
 }
 
-// تحديث عرض المستوى والخبرة
+// تحديث عرض المستوى والخبرة وقوة السيف
 function updateExperience(){
  document.getElementById("level").innerHTML=
  "⚔️ المستوى: "+level;
+
+ // تحديث قوة السيف تلقائياً
+ document.getElementById("damage").innerHTML=
+ "⚔️ قوة السيف: "+(10+(level-1)*2);
 
  if(level>=maxLevel){
   document.getElementById("xp").innerHTML=
@@ -473,6 +479,9 @@ window.addEventListener("pointermove",e=>{
  }
 });
 
+// ساعة اللعبة
+const clock=new THREE.Clock();
+
 // زر الهجوم
 const attackButton=document.getElementById("attack");
 
@@ -487,9 +496,6 @@ attackButton.addEventListener("pointerdown",e=>{
  attackPending=true;
  attackUntil=now+.35;
 });
-
-// ساعة اللعبة
-const clock=new THREE.Clock();
 
 // إحياء المحارب
 let respawning=false;
@@ -601,11 +607,11 @@ function animate(){
   }
 
   if(closest){
-   
-// قوة السيف حسب مستوى المحارب
-const swordDamage=10+(level-1)*2;
 
-closest.health-=swordDamage;
+   // قوة السيف حسب مستوى المحارب
+   const swordDamage=10+(level-1)*2;
+
+   closest.health-=swordDamage;
    closest.mesh.scale.setScalar(.85);
 
    setTimeout(()=>{
