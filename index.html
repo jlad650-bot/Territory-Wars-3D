@@ -11,6 +11,10 @@ canvas{display:block;touch-action:none}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
 .panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:12px;line-height:1.8}
 #stats{max-width:60%}#resources{text-align:left}
+#bossBarWrap{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(320px,56vw);background:#1a090ce8;border:2px solid #ff4d6d;border-radius:10px;padding:5px 8px 6px;z-index:8;pointer-events:none;box-shadow:0 4px 16px #000000aa}
+#bossBarHeader{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#ffd6dc;margin-bottom:4px}
+#bossBarTrack{width:100%;height:11px;background:#2b1114;border-radius:6px;overflow:hidden;border:1px solid #ffffff44}
+#bossBarFill{width:100%;height:100%;background:linear-gradient(90deg,#ff2e63,#ff6b35);transition:width 0.12s ease-out}
 #healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid white;border-radius:8px;overflow:hidden;height:14px;z-index:5}
 #healthBar{height:100%;width:100%;background:#21c45b}
 #message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
@@ -50,6 +54,14 @@ canvas{display:block;touch-action:none}
   🥇 الذهب: <span id="gold">0</span><br>
   👥 الجنود: 100
  </div>
+</div>
+
+<div id="bossBarWrap" aria-live="polite">
+ <div id="bossBarHeader">
+  <span>👑 زعيم الوحوش</span>
+  <span id="bossHpText">1000/1000</span>
+ </div>
+ <div id="bossBarTrack"><div id="bossBarFill"></div></div>
 </div>
 
 <canvas id="minimap" width="96" height="96"></canvas>
@@ -140,19 +152,60 @@ for(let x of [-9,9]){
 castleBox(5,8,1,0x493020,0,4,-62.3);
 castleBox(3,1.8,.2,0xc92727,1.5,23,-65);
 
-// اللاعب
+// اللاعب مع أرجل وحركة مشي
 const player=new THREE.Group();scene.add(player);
+const playerRig=new THREE.Group();player.add(playerRig);
 const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),new THREE.MeshStandardMaterial({color:0x244f9a}));
-body.position.y=1.45;body.castShadow=true;player.add(body);
+body.position.y=1.45;body.castShadow=true;playerRig.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0xe5b98c}));
-head.position.y=2.55;player.add(head);
+head.position.y=2.55;playerRig.add(head);
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.52,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9da8b3,metalness:.7}));
-helmet.position.y=2.72;player.add(helmet);
+helmet.position.y=2.72;playerRig.add(helmet);
 const sword=new THREE.Mesh(new THREE.BoxGeometry(.13,1.5,.22),new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:.8}));
-sword.position.set(.75,1.7,-.15);player.add(sword);
+sword.position.set(.75,1.7,-.15);playerRig.add(sword);
 const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.35),new THREE.MeshStandardMaterial({color:0xd6a77e}));
-arm.position.set(.58,1.55,0);player.add(arm);
+arm.position.set(.58,1.55,0);playerRig.add(arm);
+
+const legMat=new THREE.MeshStandardMaterial({color:0x1b2f54});
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-0.26,0.72,0);
+const leftLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.75,0.32),legMat);
+leftLegMesh.position.y=-0.36;leftLegMesh.castShadow=true;
+leftLeg.add(leftLegMesh);
+playerRig.add(leftLeg);
+
+const rightLeg=new THREE.Group();
+rightLeg.position.set(0.26,0.72,0);
+const rightLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.75,0.32),legMat);
+rightLegMesh.position.y=-0.36;rightLegMesh.castShadow=true;
+rightLeg.add(rightLegMesh);
+playerRig.add(rightLeg);
+
 player.position.set(0,0,0);
+let playerWalkPhase=0;
+
+// شريط صحة الزعيم أعلى الشاشة
+const bossBarWrap=document.getElementById("bossBarWrap");
+const bossBarFill=document.getElementById("bossBarFill");
+const bossHpText=document.getElementById("bossHpText");
+
+function updateBossBar(){
+ const boss=monsters.find(m=>m.type==="boss"&&m.alive);
+ if(!boss||isGameOver){
+  bossBarWrap.style.display="none";
+  return;
+ }
+ const dist=Math.hypot(player.position.x-boss.group.position.x,player.position.z-boss.group.position.z);
+ if(dist<=38){
+  const cur=Math.max(0,Math.ceil(boss.hp));
+  const ratio=Math.max(0,Math.min(1,boss.hp/boss.maxHp));
+  bossBarWrap.style.display="block";
+  bossBarFill.style.width=(ratio*100)+"%";
+  bossHpText.textContent=cur+"/"+boss.maxHp;
+ }else{
+  bossBarWrap.style.display="none";
+ }
+}
 
 // أرقام الضرر الطائرة
 const floatingLayer=document.getElementById("floatingLayer");
@@ -220,15 +273,12 @@ function drawMinimap(){
  minimapCtx.fillStyle="#1f3a24";
  minimapCtx.fillRect(0,0,size,size);
 
- // الطريق
  minimapCtx.fillStyle="#6c5d47";
  minimapCtx.fillRect(center-4*scale,0,8*scale,size);
 
- // القلعة
  minimapCtx.fillStyle="#d8d0be";
  minimapCtx.fillRect(center-9*scale,center-65*scale-4,18*scale,8);
 
- // الوحوش
  for(const m of monsters){
   if(!m.alive)continue;
   const mx=center+m.group.position.x*scale;
@@ -239,7 +289,6 @@ function drawMinimap(){
   minimapCtx.fill();
  }
 
- // اللاعب
  const px=center+player.position.x*scale;
  const py=center+player.position.z*scale;
  minimapCtx.fillStyle="#4cc9f0";
@@ -247,7 +296,6 @@ function drawMinimap(){
  minimapCtx.arc(px,py,3.5,0,Math.PI*2);
  minimapCtx.fill();
 
- // اتجاه نظر اللاعب
  minimapCtx.strokeStyle="#ffffff";
  minimapCtx.lineWidth=1.6;
  minimapCtx.beginPath();
@@ -533,7 +581,7 @@ function updateMonsterHealthBar(m){
  m.healthBar.userData.texture.needsUpdate=true;
 }
 
-// الوحوش
+// الوحوش مع أرجل وحركة مشي
 const monsters=[];
 const respawnTimers=[];
 
@@ -552,6 +600,7 @@ function clearAllMonsters(){
 
 function createMonster(type,x,z){
  const group=new THREE.Group();
+ const rig=new THREE.Group();group.add(rig);
  let hp,dmg,reward,exp,color,name,scale,speed,aggroRange,radius;
  if(type==="wolf"){hp=100;dmg=8;reward=35;exp=50;color=0x777777;name="ذئب";scale=1;speed=5.2;aggroRange=22;radius=1.25;}
  if(type==="ogre"){hp=180;dmg=14;reward=65;exp=100;color=0x477d38;name="غول";scale=1.35;speed=3.7;aggroRange=24;radius=1.75;}
@@ -560,25 +609,51 @@ function createMonster(type,x,z){
 
  const torsoMat=new THREE.MeshStandardMaterial({color,emissive:0x000000,emissiveIntensity:0});
  const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),torsoMat);
- torso.position.y=1*scale;torso.castShadow=true;group.add(torso);
+ torso.position.y=1.18*scale;torso.castShadow=true;rig.add(torso);
  const headM=new THREE.Mesh(new THREE.SphereGeometry(.48*scale,10,8),new THREE.MeshStandardMaterial({color:0x44302a}));
- headM.position.set(0,1.85*scale,.35*scale);group.add(headM);
+ headM.position.set(0,1.98*scale,.35*scale);rig.add(headM);
  const eyeMat=new THREE.MeshStandardMaterial({color:0xff2222,emissive:0x770000});
  for(let s of [-1,1]){
   const eye=new THREE.Mesh(new THREE.SphereGeometry(.09*scale,8,8),eyeMat);
-  eye.position.set(s*.19*scale,1.9*scale,.76*scale);group.add(eye);
+  eye.position.set(s*.19*scale,2.03*scale,.76*scale);rig.add(eye);
  }
+
+ const wings=[];
  if(type==="dragon"||type==="boss"){
   for(let s of [-1,1]){
    const wing=new THREE.Mesh(new THREE.BoxGeometry(1.6*scale,.12*scale,1.1*scale),new THREE.MeshStandardMaterial({color}));
-   wing.position.set(s*1.1*scale,1.3*scale,0);wing.rotation.z=s*.35;group.add(wing);
+   wing.position.set(s*1.1*scale,1.45*scale,0);wing.rotation.z=s*.35;rig.add(wing);
+   wings.push({mesh:wing,side:s});
   }
  }
+
+ const legMat=new THREE.MeshStandardMaterial({color:0x2e2420});
+ const legs=[];
+ const legOffsets=[
+  [-0.42,0.42],
+  [0.42,0.42],
+  [-0.42,-0.32],
+  [0.42,-0.32]
+ ];
+ const legHeight=0.68*scale;
+ const legRadius=0.16*scale;
+ legOffsets.forEach(([lx,lz],idx)=>{
+  const pivot=new THREE.Group();
+  pivot.position.set(lx*scale,legHeight,lz*scale);
+  const legMesh=new THREE.Mesh(new THREE.BoxGeometry(legRadius*1.6,legHeight,legRadius*1.8),legMat);
+  legMesh.position.y=-legHeight*0.5;
+  legMesh.castShadow=true;
+  pivot.add(legMesh);
+  rig.add(pivot);
+  legs.push({pivot,phase:idx<2?0:Math.PI});
+ });
+
  group.position.set(x,0,z);scene.add(group);
  const healthBar=makeHealthBar();
- healthBar.position.set(0,3.5*scale,0);group.add(healthBar);
+ healthBar.position.set(0,3.6*scale,0);group.add(healthBar);
  const m={
-  group,type,hp,maxHp:hp,dmg,reward,exp,name,color,scale,
+  group,rig,legs,wings,walkPhase:Math.random()*Math.PI*2,
+  type,hp,maxHp:hp,dmg,reward,exp,name,color,scale,
   alive:true,respawn:type==="boss"?30000:8000,healthBar,
   torsoMat,flashTimer:0,
   speed,aggroRange,radius,homeX:x,homeZ:z,chasing:false
@@ -711,7 +786,8 @@ function pushOutOfCastle(pos,entityRadius){
 }
 
 function updatePlayer(dt){
- if(Math.hypot(moveX,moveY)>.08){
+ const isMoving=!isGameOver&&health>0&&Math.hypot(moveX,moveY)>.08;
+ if(isMoving){
   const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));
   const right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
 
@@ -727,6 +803,18 @@ function updatePlayer(dt){
 
   player.position.x+=direction.x*moveSpeed*dt;
   player.position.z+=direction.z*moveSpeed*dt;
+
+  playerWalkPhase+=dt*12;
+  const swing=Math.sin(playerWalkPhase)*0.65;
+  leftLeg.rotation.x=swing;
+  rightLeg.rotation.x=-swing;
+  arm.rotation.x=-swing*0.45;
+  playerRig.position.y=Math.abs(Math.cos(playerWalkPhase))*0.08;
+ }else{
+  leftLeg.rotation.x*=Math.max(0,1-dt*12);
+  rightLeg.rotation.x*=Math.max(0,1-dt*12);
+  arm.rotation.x*=Math.max(0,1-dt*12);
+  playerRig.position.y*=Math.max(0,1-dt*12);
  }
 
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
@@ -878,8 +966,21 @@ function updateMonsters(dt){
    let diff=desiredRot-m.group.rotation.y;
    diff=Math.atan2(Math.sin(diff),Math.cos(diff));
    m.group.rotation.y+=diff*Math.min(1,dt*8);
-  }else if(!isGameOver&&dist<=attackRange){
-   m.group.rotation.y=Math.atan2(dx,dz);
+
+   m.walkPhase+=dt*(5+moveSpd*1.1);
+   m.legs.forEach(leg=>{leg.pivot.rotation.x=Math.sin(m.walkPhase+leg.phase)*0.55;});
+   m.rig.position.y=Math.abs(Math.cos(m.walkPhase))*0.09*m.scale;
+  }else{
+   if(!isGameOver&&dist<=attackRange){
+    m.group.rotation.y=Math.atan2(dx,dz);
+   }
+   m.legs.forEach(leg=>{leg.pivot.rotation.x*=Math.max(0,1-dt*10);});
+   m.rig.position.y*=Math.max(0,1-dt*10);
+  }
+
+  if(m.wings.length){
+   const flap=Math.sin(clock.elapsedTime*(m.chasing?11:5))*0.28;
+   m.wings.forEach(w=>{w.mesh.rotation.z=w.side*(0.35+flap);});
   }
 
   for(const other of aliveMonsters){
@@ -954,9 +1055,10 @@ function animate(){
  attackCooldown=Math.max(0,attackCooldown-dt);
  hurtCooldown=Math.max(0,hurtCooldown-dt);
 
- if(!isGameOver&&health>0)updatePlayer(dt);
+ updatePlayer(dt);
 
  updateMonsters(dt);
+ updateBossBar();
  updateParticles(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
