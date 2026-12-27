@@ -10,18 +10,19 @@
 body{margin:0;overflow:hidden;background:#111;font-family:Arial;color:white;touch-action:none}
 canvas{display:block}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:5}
-.panel{background:#101820d9;border:1px solid #ffffff44;border-radius:10px;padding:8px;font-size:13px;line-height:1.8}
-#stats{max-width:58%}
+.panel{background:#101820e8;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:12px;line-height:1.8}
+#stats{max-width:60%}
 #resources{text-align:left}
 #healthWrap{position:absolute;top:112px;left:50%;transform:translateX(-50%);width:180px;background:#222;border:1px solid #fff;border-radius:8px;overflow:hidden;height:14px}
 #healthBar{height:100%;width:100%;background:#21c45b}
-#message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:14px;z-index:5;text-align:center;pointer-events:none}
-#controls{position:absolute;bottom:20px;left:0;right:0;height:160px;pointer-events:none;z-index:10}
-#joystick{position:absolute;left:22px;bottom:0;width:145px;height:145px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white;box-shadow:0 2px 12px #0008}
-#attack{position:absolute;right:25px;bottom:20px;width:100px;height:100px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:20px;font-weight:bold;pointer-events:auto;touch-action:none;box-shadow:0 4px 15px #0009}
-#attack:active{transform:scale(.93);background:#ff8b43}
-#hint{position:absolute;bottom:190px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#message{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:#111d;padding:9px 16px;border-radius:9px;font-size:13px;z-index:5;text-align:center;pointer-events:none;max-width:90%}
+#controls{position:absolute;bottom:18px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
+#joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
+#attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
+#attack:active,#armorButton:active{transform:scale(.94)}
+#armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:manipulation}
+#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@ canvas{display:block}
   ⚔️ المستوى: <span id="level">1</span><br>
   🗡️ قوة السيف: <span id="damage">10</span><br>
   🛡️ الدفاع: <span id="defense">0</span><br>
+  🪖 مستوى الدرع: <span id="armorLevel">1</span>/25<br>
   ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span><br>
   🏰 نقابة الصقر
  </div>
@@ -43,12 +45,13 @@ canvas{display:block}
 </div>
 
 <div id="healthWrap"><div id="healthBar"></div></div>
-<div id="message">تحرك بالعصا واقترب من الوحش ثم اضغط هجوم</div>
-<div id="hint">العصا للحركة — الهجوم عند الاقتراب من الوحش</div>
+<div id="message">اقترب من الوحش واضغط هجوم</div>
+<div id="hint">العصا للحركة — زر الهجوم للقتال</div>
 
 <div id="controls">
  <div id="joystick"><div id="knob"></div></div>
  <button id="attack">⚔️<br>هجوم</button>
+ <button id="armorButton">🪖 تطوير الدرع</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -95,17 +98,17 @@ function cylinder(rt,rb,h,color,x,y,z){
  m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
 }
 
-// أشجار الإقليم
+// الأشجار
 for(let i=0;i<85;i++){
  let x=(Math.random()-.5)*190;
  let z=(Math.random()-.5)*190;
  if(Math.abs(x)<12)continue;
  cylinder(.35,.55,3,0x654321,x,1.5,z);
  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,8,7),new THREE.MeshStandardMaterial({color:0x1c5729}));
- crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown);
+ crown.position.set(x,4,z);scene.add(crown);
 }
 
-// جبال بعيدة
+// الجبال
 for(let i=0;i<24;i++){
  let a=i/24*Math.PI*2;
  let x=Math.cos(a)*95,z=Math.sin(a)*95;
@@ -114,7 +117,7 @@ for(let i=0;i<24;i++){
 }
 
 // القلعة
-const castle= new THREE.Group();
+const castle=new THREE.Group();
 scene.add(castle);
 function castleBox(w,h,d,c,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
@@ -129,35 +132,41 @@ for(let x of [-9,9]){
  roof.position.set(x,21,-65);castle.add(roof);
 }
 castleBox(5,8,1,0x493020,0,4,-62.3);
-const flag=box(.2,5,.2,0xeeeeee,0,22,-65);
+box(.2,5,.2,0xeeeeee,0,22,-65);
 box(3,1.8,.2,0xc92727,1.5,23,-65);
 
 // اللاعب
 const player=new THREE.Group();
 scene.add(player);
-const body= new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),new THREE.MeshStandardMaterial({color:0x244f9a}));
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),new THREE.MeshStandardMaterial({color:0x244f9a}));
 body.position.y=1.45;body.castShadow=true;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0xe5b98c}));
-head.position.y=2.55;head.castShadow=true;player.add(head);
+head.position.y=2.55;player.add(head);
 const helmet=new THREE.Mesh(new THREE.SphereGeometry(.52,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9da8b3,metalness:.7}));
 helmet.position.y=2.72;player.add(helmet);
 const sword=new THREE.Mesh(new THREE.BoxGeometry(.13,1.5,.22),new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:.8}));
-sword.position.set(.75,1.7,-.15);sword.rotation.z=-.25;player.add(sword);
+sword.position.set(.75,1.7,-.15);player.add(sword);
 const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.35),new THREE.MeshStandardMaterial({color:0xd6a77e}));
 arm.position.set(.58,1.55,0);player.add(arm);
 player.position.set(0,0,0);
 
-// متغيرات اللاعب
+// بيانات اللاعب
 let level=1,xp=0,silver=0,gold=0;
-let maxHealth=100,health=100,defense=0;
+let maxHealth=100,health=100;
+let armorLevel=1;
 let damage=10;
-let attackCooldown=0;
-let hurtCooldown=0;
+let defense=0;
+let attackCooldown=0,hurtCooldown=0;
 
+function updateDefense(){
+ defense=(level-1)+(armorLevel-1);
+}
 function updateHUD(){
+ updateDefense();
  document.getElementById("level").textContent=level;
  document.getElementById("damage").textContent=damage;
  document.getElementById("defense").textContent=defense;
+ document.getElementById("armorLevel").textContent=armorLevel;
  document.getElementById("xp").textContent=xp;
  document.getElementById("needed").textContent=level*100;
  document.getElementById("health").textContent=Math.max(0,Math.floor(health));
@@ -165,30 +174,82 @@ function updateHUD(){
  document.getElementById("silver").textContent=silver;
  document.getElementById("gold").textContent=gold;
  document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
+ document.getElementById("armorButton").textContent=
+  armorLevel>=25?"🪖 الدرع مكتمل":"🪖 تطوير "+(armorLevel*200)+" فضة";
 }
 function addSilver(amount){
  silver+=amount;
  while(silver>=1000){silver-=1000;gold++;}
-}
-function gainXP(amount){
- xp+=amount;
- while(level<100 && xp>=level*100){
-  xp-=level*100;
-  level++;
-  damage=10+(level-1)*5;
-  defense=level-1;
-  maxHealth=100+(level-1)*50;
-  health=maxHealth;
-  showMessage("ارتقيت إلى المستوى "+level+"! قوة السيف "+damage);
- }
- updateHUD();
 }
 function showMessage(t){
  const el=document.getElementById("message");
  el.textContent=t;
  el.style.display="block";
  clearTimeout(showMessage.timer);
- showMessage.timer=setTimeout(()=>el.style.display="none",2400);
+ showMessage.timer=setTimeout(()=>el.style.display="none",2500);
+}
+
+// تطوير الدروع
+function upgradeArmor(){
+ if(armorLevel>=25){
+  showMessage("وصل الدرع إلى المستوى الأعلى 25");
+  return;
+ }
+ const cost=armorLevel*200;
+ if(silver<cost){
+  showMessage("تحتاج إلى "+cost+" فضة لتطوير الدرع");
+  return;
+ }
+ silver-=cost;
+ armorLevel++;
+ updateHUD();
+ showMessage("تم تطوير الدرع إلى المستوى "+armorLevel+"! دفاعك الآن "+defense);
+}
+document.getElementById("armorButton").addEventListener("click",upgradeArmor);
+
+function gainXP(amount){
+ xp+=amount;
+ while(level<100 && xp>=level*100){
+  xp-=level*100;
+  level++;
+  damage=10+(level-1)*5;
+  maxHealth=100+(level-1)*50;
+  health=maxHealth;
+  showMessage("ارتقيت إلى المستوى "+level+"! قوة السيف "+damage);
+ }
+ updateHUD();
+}
+
+// إنشاء شريط صحة فوق الوحش
+function makeHealthBar(){
+ const canvas=document.createElement("canvas");
+ canvas.width=256;
+ canvas.height=48;
+ const ctx=canvas.getContext("2d");
+ const texture=new THREE.CanvasTexture(canvas);
+ const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false});
+ const sprite=new THREE.Sprite(material);
+ sprite.scale.set(3.2,.6,1);
+ sprite.userData.canvas=canvas;
+ sprite.userData.ctx=ctx;
+ sprite.userData.texture=texture;
+ return sprite;
+}
+function updateMonsterHealthBar(m){
+ const ctx=m.healthBar.userData.ctx;
+ const canvas=m.healthBar.userData.canvas;
+ const ratio=Math.max(0,m.hp/m.maxHp);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#171717";
+ ctx.fillRect(0,4,256,40);
+ ctx.fillStyle="#555";
+ ctx.fillRect(5,9,246,30);
+ ctx.fillStyle=ratio>.5?"#27d34d":ratio>.25?"#ffbd24":"#ed2929";
+ ctx.fillRect(5,9,246*ratio,30);
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=4;
+ ctx.strokeRect(3,7,250,34);
+ m.healthBar.userData.texture.needsUpdate=true;
 }
 
 // إنشاء الوحوش
@@ -216,14 +277,25 @@ function createMonster(type,x,z){
    wing.position.set(s*1.1*scale,1.3*scale,0);wing.rotation.z=s*.35;group.add(wing);
   }
  }
+
  group.position.set(x,0,z);
  scene.add(group);
- const monster={group,type,hp,maxHp:hp,dmg,reward,exp,name,alive:true,lastAttack:0,respawn:type==="boss"?30000:8000};
+
+ const healthBar=makeHealthBar();
+ healthBar.position.set(0,3.5*scale,0);
+ group.add(healthBar);
+
+ const monster={
+  group,type,hp,maxHp:hp,dmg,reward,exp,name,
+  alive:true,respawn:type==="boss"?30000:8000,
+  healthBar
+ };
+ updateMonsterHealthBar(monster);
  monsters.push(monster);
  return monster;
 }
 
-// توزيع الوحوش بعيداً عن بعضها وعن اللاعب والقلعة
+// توزيع الوحوش
 function spawnMonster(type){
  for(let tries=0;tries<120;tries++){
   const a=Math.random()*Math.PI*2;
@@ -275,40 +347,29 @@ function releaseJoystick(e){
 joystick.addEventListener("pointerup",releaseJoystick);
 joystick.addEventListener("pointercancel",releaseJoystick);
 
-// الكاميرا خلف اللاعب دائماً
-const cameraOffset=new THREE.Vector3();
+// الكاميرا
 const cameraTarget=new THREE.Vector3();
 const cameraLook=new THREE.Vector3();
-const cameraDistance=8;
-const cameraHeight=4.3;
-let cameraAngle=0;
-
+const cameraDistance=8,cameraHeight=4.3;
 function updateCamera(dt){
- // اتجاه الكاميرا يتبع اتجاه اللاعب تلقائياً
- cameraAngle=player.rotation.y;
- cameraOffset.set(
-  -Math.sin(cameraAngle)*cameraDistance,
+ const angle=player.rotation.y;
+ cameraTarget.set(
+  player.position.x-Math.sin(angle)*cameraDistance,
   cameraHeight,
-  Math.cos(cameraAngle)*cameraDistance
+  player.position.z+Math.cos(angle)*cameraDistance
  );
- cameraTarget.copy(player.position).add(cameraOffset);
  camera.position.lerp(cameraTarget,1-Math.pow(.001,dt));
  cameraLook.set(player.position.x,player.position.y+1.8,player.position.z);
  camera.lookAt(cameraLook);
 }
 
-// حركة ناعمة مرتبطة باتجاه الكاميرا
+// حركة اللاعب
 const clock=new THREE.Clock();
 const moveSpeed=7.5;
 function updatePlayer(dt){
- const inputLength=Math.hypot(moveX,moveY);
- if(inputLength>.08){
-  const forward=new THREE.Vector3(0,0,-1);
-  forward.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  const right=new THREE.Vector3(1,0,0);
-  right.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-
-  // الحركة بالنسبة إلى اتجاه الكاميرا
+ if(Math.hypot(moveX,moveY)>.08){
+  const forward=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+  const right=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
   const direction=new THREE.Vector3()
    .addScaledVector(right,moveX)
    .addScaledVector(forward,moveY)
@@ -322,7 +383,6 @@ function updatePlayer(dt){
   player.position.x+=direction.x*moveSpeed*dt;
   player.position.z+=direction.z*moveSpeed*dt;
  }
- // حدود الإقليم
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
 }
@@ -347,8 +407,10 @@ function attack(){
   return;
  }
  target.hp-=damage;
+ updateMonsterHealthBar(target);
  sword.rotation.x=-1.1;
  setTimeout(()=>sword.rotation.x=0,180);
+
  if(target.hp<=0){
   target.alive=false;
   scene.remove(target.group);
@@ -369,7 +431,7 @@ document.getElementById("attack").addEventListener("pointerdown",e=>{
  e.preventDefault();attack();
 });
 
-// الوحوش ثابتة وتهاجم عند اقتراب اللاعب فقط
+// هجوم الوحوش
 function updateMonsters(dt){
  for(const m of monsters){
   if(!m.alive)continue;
@@ -386,7 +448,6 @@ function updateMonsters(dt){
     updateHUD();
     showMessage(m.name+" هاجمك!");
     if(health<=0){
-     health=0;updateHUD();
      showMessage("لقد هُزمت! أعد تحميل اللعبة للمحاولة من جديد");
     }
    }
@@ -394,7 +455,7 @@ function updateMonsters(dt){
  }
 }
 
-// الحلقة الرئيسية
+// تشغيل اللعبة
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
