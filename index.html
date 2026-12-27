@@ -1,147 +1,297 @@
 
-
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Territory Wars 3D</title>
 <style>
-body {
-    margin: 0;
-    overflow: hidden;
-    background: #101820;
-    font-family: Arial;
-    color: white;
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;font-family:Arial}
+#hud{
+ position:absolute;top:10px;left:10px;right:10px;
+ color:white;display:flex;justify-content:space-between;
+ pointer-events:none;z-index:2
 }
-#game {
-    width: 100vw;
-    height: 100vh;
-}
-#panel {
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    background: rgba(0,0,0,.85);
-    padding: 15px;
-    border-radius: 12px;
-    z-index: 10;
-}
-button {
-    background: #c58b25;
-    border: none;
-    padding: 10px;
-    color: white;
-    border-radius: 7px;
-    margin: 4px;
-}
+.panel{background:#17202ddd;padding:10px;border-radius:10px}
+#controls{position:absolute;bottom:25px;left:20px;right:20px;
+ display:flex;justify-content:space-between;align-items:end;z-index:3}
+#stick{width:115px;height:115px;border-radius:50%;
+ background:#ffffff33;border:2px solid #fff8;position:relative;
+ touch-action:none}
+#knob{width:48px;height:48px;border-radius:50%;
+ background:#ddd;position:absolute;left:31px;top:31px}
+#attack{width:80px;height:80px;border-radius:50%;
+ background:#a52b20;color:white;border:3px solid #fff;
+ font-size:17px;font-weight:bold}
+#help{position:absolute;top:85px;left:10px;color:white;
+ background:#0008;padding:8px;border-radius:8px;font-size:12px}
 </style>
 </head>
 <body>
 
-<div id="panel">
-<h3>⚔️ Territory Wars 3D</h3>
-<p>المستوى: 1</p>
-<p>النقابة: الصقر</p>
-<p>الجنود: 100</p>
-<button onclick="alert('قريباً: تطوير الأسلحة')">
-تطوير الأسلحة
-</button>
-<button onclick="alert('قريباً: احتلال القلعة')">
-احتلال القلعة
-</button>
+<div id="hud">
+ <div class="panel">⚔️ المستوى: 1<br>🛡️ الجنود: 100</div>
+ <div class="panel">🏰 Territory Wars<br>النقابة: الصقر</div>
 </div>
 
-<div id="game"></div>
+<div id="help">حرّك العصا للحركة واسحب الشاشة لتدوير الكاميرا</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <button id="attack">هجوم ⚔️</button>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x182b35);
+scene.background = new THREE.Color(0x8bc7e8);
+scene.fog = new THREE.Fog(0x8bc7e8, 35, 130);
 
 const camera = new THREE.PerspectiveCamera(
-60, window.innerWidth/window.innerHeight, 0.1, 1000
+ 65, innerWidth/innerHeight, 0.1, 300
 );
-camera.position.set(0, 18, 25);
-camera.lookAt(0,0,0);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-document.getElementById("game").appendChild(renderer.domElement);
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
 
-const light = new THREE.DirectionalLight(0xffffff,1.5);
-light.position.set(10,20,10);
-scene.add(light);
-scene.add(new THREE.AmbientLight(0xffffff,0.5));
+scene.add(new THREE.HemisphereLight(0xffffff,0x52613b,2));
 
+const sun = new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(30,50,20);
+sun.castShadow=true;
+scene.add(sun);
+
+// الأرض
 const ground = new THREE.Mesh(
-new THREE.PlaneGeometry(50,50),
-new THREE.MeshStandardMaterial({color:0x315b38})
+ new THREE.PlaneGeometry(220,220),
+ new THREE.MeshStandardMaterial({color:0x477b36})
 );
-ground.rotation.x = -Math.PI/2;
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
 scene.add(ground);
 
-function createCastle(x,z,color) {
-    const castle = new THREE.Group();
+// طريق إلى القلعة
+const road = new THREE.Mesh(
+ new THREE.PlaneGeometry(9,100),
+ new THREE.MeshStandardMaterial({color:0x9b895e})
+);
+road.rotation.x=-Math.PI/2;
+road.position.set(0,0.015,-40);
+scene.add(road);
 
-    const base = new THREE.Mesh(
-        new THREE.BoxGeometry(5,3,5),
-        new THREE.MeshStandardMaterial({color:color})
-    );
-    base.position.y = 1.5;
-    castle.add(base);
-
-    for(let i=0;i<4;i++){
-        const tower = new THREE.Mesh(
-            new THREE.BoxGeometry(1.3,5,1.3),
-            new THREE.MeshStandardMaterial({color:0x999999})
-        );
-        tower.position.set(
-            i<2 ? -2 : 2,
-            2.5,
-            i%2===0 ? -2 : 2
-        );
-        castle.add(tower);
-    }
-
-    castle.position.set(x,0,z);
-    scene.add(castle);
+// الجبال
+for(let i=0;i<28;i++){
+ const h=8+Math.random()*15;
+ const mountain=new THREE.Mesh(
+  new THREE.ConeGeometry(7+Math.random()*6,h,5),
+  new THREE.MeshStandardMaterial({color:0x66735b})
+ );
+ mountain.position.set(
+  (Math.random()>.5?1:-1)*(18+Math.random()*65),
+  h/2-0.5,
+  -Math.random()*100
+ );
+ mountain.castShadow=true;
+ scene.add(mountain);
 }
 
-createCastle(0,0,0xb58a45);
-createCastle(-12,-8,0x993333);
-createCastle(12,8,0x334499);
+// الأشجار
+for(let i=0;i<65;i++){
+ const x=(Math.random()-.5)*150;
+ const z=(Math.random()-.5)*150;
+ if(Math.abs(x)<9)continue;
 
-let soldiers = [];
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25,.4,2.5,7),
+  new THREE.MeshStandardMaterial({color:0x654321})
+ );
+ trunk.position.set(x,1.25,z);
+ scene.add(trunk);
 
-function createSoldier(x,z){
-    const soldier = new THREE.Mesh(
-        new THREE.BoxGeometry(0.7,1.8,0.7),
-        new THREE.MeshStandardMaterial({color:0xdddddd})
-    );
-    soldier.position.set(x,0.9,z);
-    scene.add(soldier);
-    soldiers.push(soldier);
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(1.8,4,7),
+  new THREE.MeshStandardMaterial({color:0x205c27})
+ );
+ leaves.position.set(x,4,z);
+ leaves.castShadow=true;
+ scene.add(leaves);
 }
 
-for(let i=0;i<10;i++){
-    createSoldier(
-        Math.random()*12-6,
-        Math.random()*12-6
-    );
+// القلعة
+const castle=new THREE.Group();
+const stone=new THREE.MeshStandardMaterial({color:0xaaa18d});
+const wall=new THREE.Mesh(
+ new THREE.BoxGeometry(18,7,3),stone
+);
+wall.position.set(0,3.5,-65);
+castle.add(wall);
+
+const back=new THREE.Mesh(
+ new THREE.BoxGeometry(18,7,3),stone
+);
+back.position.set(0,3.5,-78);
+castle.add(back);
+
+for(const x of [-8,8]){
+ for(const z of [-65,-78]){
+  const tower=new THREE.Mesh(
+   new THREE.CylinderGeometry(2,2,11,8),stone
+  );
+  tower.position.set(x,5.5,z);
+  castle.add(tower);
+
+  const roof=new THREE.Mesh(
+   new THREE.ConeGeometry(2.5,3,8),
+   new THREE.MeshStandardMaterial({color:0x8d2820})
+  );
+  roof.position.set(x,12,z);
+  castle.add(roof);
+ }
 }
+scene.add(castle);
+
+// شخصية المحارب
+const player=new THREE.Group();
+const armor=new THREE.MeshStandardMaterial({color:0x263b68});
+const skin=new THREE.MeshStandardMaterial({color:0xd5a078});
+const gold=new THREE.MeshStandardMaterial({color:0xc69b32});
+
+function part(geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ player.add(m);
+ return m;
+}
+
+part(new THREE.CylinderGeometry(.55,.65,1.5,10),armor,0,2,0);
+part(new THREE.SphereGeometry(.43,12,12),skin,0,3.05,0);
+part(new THREE.BoxGeometry(.8,.18,.3),gold,0,3.45,0);
+
+const leftArm=part(new THREE.BoxGeometry(.3,1,.35),armor,-.8,2,0);
+const rightArm=part(new THREE.BoxGeometry(.3,1,.35),armor,.8,2,0);
+
+const leftLeg=part(new THREE.BoxGeometry(.4,1,.45),armor,-.3,.75,0);
+const rightLeg=part(new THREE.BoxGeometry(.4,1,.45),armor,.3,.75,0);
+
+// سيف
+const sword=part(new THREE.BoxGeometry(.12,1.5,.18),gold,1,2,.1);
+sword.rotation.z=-.3;
+
+player.position.set(0,0,0);
+scene.add(player);
+
+// حركة اللاعب والكاميرا
+let moveX=0,moveY=0;
+let angle=0;
+let cameraAngle=0;
+let attacking=false;
+
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+
+function joystick(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const max=35;
+ const len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max}
+ moveX=x/max;
+ moveY=y/max;
+ knob.style.left=(31+x)+"px";
+ knob.style.top=(31+y)+"px";
+}
+
+stick.addEventListener("pointerdown",e=>{
+ stick.setPointerCapture(e.pointerId);
+ joystick(e);
+});
+stick.addEventListener("pointermove",e=>{
+ if(e.buttons)joystick(e);
+});
+function stopMove(){
+ moveX=0;moveY=0;
+ knob.style.left="31px";
+ knob.style.top="31px";
+}
+stick.addEventListener("pointerup",stopMove);
+stick.addEventListener("pointercancel",stopMove);
+
+// تدوير الكاميرا بالسحب
+let dragging=false,lastX=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.clientY>innerHeight-155)return;
+ dragging=true;
+ lastX=e.clientX;
+});
+window.addEventListener("pointerup",()=>dragging=false);
+window.addEventListener("pointermove",e=>{
+ if(dragging){
+  cameraAngle-=(e.clientX-lastX)*.006;
+  lastX=e.clientX;
+ }
+});
+
+document.getElementById("attack").onclick=()=>{
+ attacking=true;
+ setTimeout(()=>attacking=false,300);
+};
+
+const clock=new THREE.Clock();
 
 function animate(){
-    requestAnimationFrame(animate);
-    renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+
+ const moving=Math.abs(moveX)+Math.abs(moveY)>.1;
+
+ if(moving){
+  angle=Math.atan2(moveX,moveY)+cameraAngle;
+  player.rotation.y=angle;
+
+  const speed=7;
+  player.position.x+=Math.sin(angle)*speed*dt;
+  player.position.z+=Math.cos(angle)*speed*dt;
+
+  player.position.x=Math.max(-95,Math.min(95,player.position.x));
+  player.position.z=Math.max(-95,Math.min(95,player.position.z));
+ }
+
+ const target=new THREE.Vector3(
+  player.position.x-Math.sin(cameraAngle)*9,
+  6,
+  player.position.z+Math.cos(cameraAngle)*9
+ );
+
+ camera.position.lerp(target,.12);
+ camera.lookAt(
+  player.position.x,
+  player.position.y+2,
+  player.position.z
+ );
+
+ if(attacking){
+  sword.rotation.z=Math.sin(clock.elapsedTime*25)*1.1;
+ }else{
+  sword.rotation.z=-.3;
+ }
+
+ renderer.render(scene,camera);
 }
+
+camera.position.set(0,6,10);
 animate();
 
 window.addEventListener("resize",()=>{
-    camera.aspect=window.innerWidth/window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth,window.innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>
