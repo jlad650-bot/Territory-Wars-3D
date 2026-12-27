@@ -205,28 +205,38 @@ const nightSky=new THREE.Color(0x0c162b);
 scene.background=daySky.clone();
 scene.fog=new THREE.FogExp2(0x9bc7e2,0.0068);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.08;
+renderer.toneMappingExposure=1.14;
 document.body.appendChild(renderer.domElement);
 
-const hemiLight=new THREE.HemisphereLight(0xdff3ff,0x496133,1.9);
+// بيئة انعكاس واقعية للمعادن والدروع
+const pmremGenerator=new THREE.PMREMGenerator(renderer);
+const envScene=new THREE.Scene();
+envScene.background=new THREE.Color(0x88a8c4);
+const envTop=new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:0xfff4d6,side:THREE.BackSide}));
+envScene.add(envTop);
+const envGlow=new THREE.Mesh(new THREE.RingGeometry(4,9,24),new THREE.MeshBasicMaterial({color:0xffd27d,side:THREE.DoubleSide}));
+envGlow.position.set(-8,10,8);envGlow.lookAt(0,0,0);envScene.add(envGlow);
+const envMap=pmremGenerator.fromScene(envScene,0.04).texture;
+scene.environment=envMap;
+
+const hemiLight=new THREE.HemisphereLight(0xe6f4ff,0x496133,1.95);
 scene.add(hemiLight);
-const sun=new THREE.DirectionalLight(0xfff2d6,2.25);
+const sun=new THREE.DirectionalLight(0xfff2d6,2.35);
 sun.position.set(-36,62,34);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
-const rimLight=new THREE.DirectionalLight(0xffe09e,0.95);
+const rimLight=new THREE.DirectionalLight(0xffe4a8,1.15);
 rimLight.position.set(28,24,-32);
 scene.add(rimLight);
 
-// خامات أرضية وطريق ولحاء ونقوش درع
 function makeGrassTexture(){
  const c=document.createElement("canvas");c.width=256;c.height=256;
  const ctx=c.getContext("2d");
@@ -255,16 +265,31 @@ function makeBarkTexture(){
 }
 
 function makeArmorFiligreeTexture(){
- const c=document.createElement("canvas");c.width=256;c.height=256;
+ const c=document.createElement("canvas");c.width=512;c.height=512;
  const ctx=c.getContext("2d");
- ctx.fillStyle="#c99325";ctx.fillRect(0,0,256,256);
- ctx.strokeStyle="#fff2b2";ctx.lineWidth=3;
- for(let y=24;y<240;y+=36){
-  ctx.beginPath();ctx.moveTo(16,y);ctx.bezierCurveTo(72,y-14,184,y+14,240,y);ctx.stroke();
+ ctx.fillStyle="#c99325";ctx.fillRect(0,0,512,512);
+ ctx.strokeStyle="#fff5c0";ctx.lineWidth=4;
+ for(let y=36;y<500;y+=54){
+  ctx.beginPath();ctx.moveTo(16,y);ctx.bezierCurveTo(140,y-24,372,y+24,496,y);ctx.stroke();
  }
- ctx.strokeStyle="#7a4e09";ctx.lineWidth=2;
- for(let i=0;i<16;i++){
-  ctx.beginPath();ctx.arc((i*47)%256,(i*71)%256,14,0,Math.PI*1.3);ctx.stroke();
+ ctx.strokeStyle="#6d4307";ctx.lineWidth=3;
+ for(let i=0;i<26;i++){
+  ctx.beginPath();ctx.arc((i*97)%512,(i*139)%512,24,0,Math.PI*1.35);ctx.stroke();
+ }
+ return new THREE.CanvasTexture(c);
+}
+
+function makeArmorBumpTexture(){
+ const c=document.createElement("canvas");c.width=512;c.height=512;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#707070";ctx.fillRect(0,0,512,512);
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=5;
+ for(let y=36;y<500;y+=54){
+  ctx.beginPath();ctx.moveTo(16,y);ctx.bezierCurveTo(140,y-24,372,y+24,496,y);ctx.stroke();
+ }
+ ctx.strokeStyle="#222222";ctx.lineWidth=3;
+ for(let i=0;i<26;i++){
+  ctx.beginPath();ctx.arc((i*97)%512,(i*139)%512,24,0,Math.PI*1.35);ctx.stroke();
  }
  return new THREE.CanvasTexture(c);
 }
@@ -290,7 +315,6 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13.5,154),new THREE.MeshStandardMaterial({map:makeRoadTexture(),roughness:0.9}));
 road.rotation.x=-Math.PI/2;road.position.set(0,.03,-35);road.receiveShadow=true;scene.add(road);
 
-// أشجار طبيعية محسّنة
 const animatedTrees=[];
 const barkTex=makeBarkTexture();
 const trunkMat=new THREE.MeshStandardMaterial({map:barkTex,roughness:0.94});
@@ -303,17 +327,14 @@ function createStyledTree(x,z,kind="pine"){
  const tree=new THREE.Group();
  const s=0.72+Math.random()*0.72;
  const trunkH=2.5*s;
-
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18*s,0.44*s,trunkH,9),trunkMat);
  trunk.position.y=trunkH*0.5;trunk.castShadow=true;trunk.receiveShadow=true;tree.add(trunk);
-
  for(let r=0;r<4;r++){
   const ang=(r/4)*Math.PI*2+Math.random()*0.4;
   const root=new THREE.Mesh(new THREE.BoxGeometry(0.18*s,0.55*s,0.72*s),trunkMat);
   root.position.set(Math.cos(ang)*0.34*s,0.22*s,Math.sin(ang)*0.34*s);
   root.rotation.y=-ang;root.rotation.x=0.55;tree.add(root);
  }
-
  if(kind==="pine"){
   for(let t=0;t<4;t++){
    const mat=new THREE.MeshStandardMaterial({color:pinePalette[t%pinePalette.length],roughness:0.86,flatShading:true});
@@ -337,7 +358,6 @@ function createStyledTree(x,z,kind="pine"){
    leaf.position.set(px,py,pz);leaf.scale.set(1.12,0.88,1.08);leaf.castShadow=true;leaf.receiveShadow=true;tree.add(leaf);
   }
  }
-
  if(Math.random()>0.35){
   const bushCount=2+Math.floor(Math.random()*2);
   for(let b=0;b<bushCount;b++){
@@ -350,7 +370,6 @@ function createStyledTree(x,z,kind="pine"){
    }
   }
  }
-
  tree.position.set(x,0,z);tree.rotation.y=Math.random()*Math.PI*2;scene.add(tree);
  animatedTrees.push({group:tree,phase:Math.random()*Math.PI*2,amp:0.015+Math.random()*0.012});
 }
@@ -361,7 +380,6 @@ for(let i=0;i<98;i++){
  createStyledTree(x,z,i%3===0?"oak":"pine");
 }
 
-// صخور وفوانيس وجبال والقلعة
 const rockMat=new THREE.MeshStandardMaterial({color:0x767c78,roughness:0.95,flatShading:true});
 for(let i=0;i<36;i++){
  const x=(Math.random()-.5)*175,z=(Math.random()-.5)*175;
@@ -428,15 +446,14 @@ function updateDayNightCycle(dt){
  }
  scene.background.copy(tempColor);scene.fog.color.copy(tempColor);
  hemiLight.intensity=THREE.MathUtils.lerp(1.95,0.55,nightFactor);
- sun.intensity=THREE.MathUtils.lerp(2.25,0.25,nightFactor);
- rimLight.intensity=THREE.MathUtils.lerp(0.95,0.4,nightFactor);
+ sun.intensity=THREE.MathUtils.lerp(2.35,0.25,nightFactor);
+ rimLight.intensity=THREE.MathUtils.lerp(1.15,0.45,nightFactor);
  for(const l of roadLanterns){
   l.bulbMat.emissiveIntensity=THREE.MathUtils.lerp(0.25,2.4,nightFactor);
   l.haloMat.opacity=nightFactor*0.24;l.light.intensity=nightFactor*3.2;
  }
 }
 
-// كتالوج الأسلحة والدروع
 const WEAPONS=[
  {id:"knight_sword",name:"سيف الفرسان",bonusDmg:0,price:0,color:0xdde5ee,scale:1,desc:"سيف متوازن للمبتدئين."},
  {id:"flame_blade",name:"نصل اللهب",bonusDmg:14,price:450,color:0xff6b35,scale:1.12,desc:"يضرب بقوة نارية إضافية."},
@@ -451,95 +468,118 @@ const ARMORS=[
  {id:"royal_aegis",name:"درع الإمبراطور الذهبي",bonusDef:22,bonusHp:170,price:2600,color:0xd49b27,helmetColor:0xe6b84c,trimColor:0xfff3b0,plumeColor:0x8b1e1e,desc:"درع ذهبي مجنّح بخوذة ملكية وعرف قرمزي."}
 ];
 
-// شخصية محسّنة بتفاصيل تشريحية وزخارف
+// شخصية أنيميشن ثلاثية الأبعاد واقعية مستوحاة من الصورة المرجعية
 const player=new THREE.Group();scene.add(player);
 const playerRig=new THREE.Group();player.add(playerRig);
 
 const filigreeTex=makeArmorFiligreeTexture();
-const bodyMat=new THREE.MeshStandardMaterial({color:0xd49b27,map:filigreeTex,metalness:0.86,roughness:0.22});
-const trimMat=new THREE.MeshStandardMaterial({color:0xfff3b0,metalness:0.92,roughness:0.16});
-const darkSteelMat=new THREE.MeshStandardMaterial({color:0x2b303a,metalness:0.75,roughness:0.45});
-const capeMat=new THREE.MeshStandardMaterial({color:0x6e1218,roughness:0.88,side:THREE.DoubleSide});
+const armorBumpTex=makeArmorBumpTexture();
+const bodyMat=new THREE.MeshStandardMaterial({color:0xd49b27,map:filigreeTex,bumpMap:armorBumpTex,bumpScale:0.045,metalness:0.9,roughness:0.2});
+const trimMat=new THREE.MeshStandardMaterial({color:0xfff3b0,metalness:0.95,roughness:0.14});
+const darkSteelMat=new THREE.MeshStandardMaterial({color:0x242830,metalness:0.78,roughness:0.42});
+const chainMat=new THREE.MeshStandardMaterial({color:0x57524a,roughness:0.75,metalness:0.65});
+const capeMat=new THREE.MeshStandardMaterial({color:0x661016,roughness:0.86,side:THREE.DoubleSide});
 
-// عباءة خلفية تنساب مع الحركة
-const cape=new THREE.Mesh(new THREE.PlaneGeometry(1.18,1.58,4,4),capeMat);
-cape.position.set(0,1.42,-0.52);cape.rotation.x=0.14;cape.castShadow=true;playerRig.add(cape);
+// عباءة خلفية متعددة القطع لانسياب واقعي
+const cape=new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.98,1.72,12,1,true,Math.PI*0.65,Math.PI*0.7),capeMat);
+cape.position.set(0,1.25,-0.16);cape.rotation.x=0.18;cape.castShadow=true;playerRig.add(cape);
 
-// الجذع والحزام الذهبي
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.52,.64,1.38,14),bodyMat);
-body.position.y=1.48;body.castShadow=true;playerRig.add(body);
+// الجذع المنحوت ودرع البطن المزخرف
+const torsoGroup=new THREE.Group();playerRig.add(torsoGroup);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.54,.62,1.34,16),bodyMat);
+body.position.y=1.52;body.castShadow=true;torsoGroup.add(body);
 
-const belt=new THREE.Mesh(new THREE.CylinderGeometry(.66,.68,0.22,14),darkSteelMat);
-belt.position.y=0.92;playerRig.add(belt);
-const beltMedallion=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.08,14),trimMat);
-beltMedallion.rotation.x=Math.PI/2;beltMedallion.position.set(0,0.92,0.65);playerRig.add(beltMedallion);
+const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(1.06,0.68,0.42),bodyMat);
+chestPlate.position.set(0,1.82,0.34);chestPlate.rotation.x=-0.12;torsoGroup.add(chestPlate);
 
-// أجنحة الصدر المزخرفة
-const chestWingL=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.12,0.12),trimMat);
-chestWingL.position.set(-0.25,1.92,0.52);chestWingL.rotation.z=0.26;playerRig.add(chestWingL);
-const chestWingR=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.12,0.12),trimMat);
-chestWingR.position.set(0.25,1.92,0.52);chestWingR.rotation.z=-0.26;playerRig.add(chestWingR);
+// أجنحة الصدر المنحوتة
+const wingGeo=new THREE.BoxGeometry(0.52,0.13,0.12);
+const chestWingL1=new THREE.Mesh(wingGeo,trimMat);chestWingL1.position.set(-0.28,1.95,0.55);chestWingL1.rotation.z=0.28;torsoGroup.add(chestWingL1);
+const chestWingL2=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.09,0.1),trimMat);chestWingL2.position.set(-0.24,1.81,0.56);chestWingL2.rotation.z=0.18;torsoGroup.add(chestWingL2);
+const chestWingR1=new THREE.Mesh(wingGeo,trimMat);chestWingR1.position.set(0.28,1.95,0.55);chestWingR1.rotation.z=-0.28;torsoGroup.add(chestWingR1);
+const chestWingR2=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.09,0.1),trimMat);chestWingR2.position.set(0.24,1.81,0.56);chestWingR2.rotation.z=-0.18;torsoGroup.add(chestWingR2);
 
-// واقيات الكتف متعددة الطبقات
-const pauldronGroupL=new THREE.Group();pauldronGroupL.position.set(-0.78,2.04,0);
-const pL1=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10,0,Math.PI*2,0,Math.PI*0.65),bodyMat);
-const pL2=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.52,6),trimMat);pL2.position.set(-0.18,0.22,0);pL2.rotation.z=0.68;
-pauldronGroupL.add(pL1,pL2);pauldronGroupL.castShadow=true;playerRig.add(pauldronGroupL);
+// حزام وميدالية أمامية وتنانير درعية
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.66,.7,0.24,16),darkSteelMat);
+belt.position.y=0.96;torsoGroup.add(belt);
+const beltMedallion=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.1,16),trimMat);
+beltMedallion.rotation.x=Math.PI/2;beltMedallion.position.set(0,0.96,0.68);torsoGroup.add(beltMedallion);
 
-const pauldronGroupR=new THREE.Group();pauldronGroupR.position.set(0.78,2.04,0);
-const pR1=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10,0,Math.PI*2,0,Math.PI*0.65),bodyMat);
-const pR2=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.52,6),trimMat);pR2.position.set(0.18,0.22,0);pR2.rotation.z=-0.68;
-pauldronGroupR.add(pR1,pR2);pauldronGroupR.castShadow=true;playerRig.add(pauldronGroupR);
+for(const sx of [-0.46,0,0.46]){
+ const tasset=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.58,0.12),bodyMat);
+ tasset.position.set(sx,0.66,0.56);tasset.rotation.x=-0.24;tasset.castShadow=true;torsoGroup.add(tasset);
+}
 
-// الرأس والخوذة الملكية مع العرف
-const head=new THREE.Mesh(new THREE.SphereGeometry(.44,14,12),new THREE.MeshStandardMaterial({color:0x8d5b3b,roughness:0.72}));
-head.position.y=2.52;playerRig.add(head);
+// واقيات الكتف متعددة الطبقات + زرد سفلي
+function makePauldron(side){
+ const g=new THREE.Group();g.position.set(side*0.82,2.08,0);
+ const shell1=new THREE.Mesh(new THREE.SphereGeometry(0.46,14,12,0,Math.PI*2,0,Math.PI*0.62),bodyMat);
+ const shell2=new THREE.Mesh(new THREE.SphereGeometry(0.4,12,10,0,Math.PI*2,Math.PI*0.35,Math.PI*0.45),trimMat);
+ shell2.position.set(side*0.06,-0.16,0);
+ const spike=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.56,7),trimMat);
+ spike.position.set(side*0.24,0.28,0);spike.rotation.z=-side*0.72;
+ const mail=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.32,0.46,10),chainMat);
+ mail.position.set(0,-0.48,0);
+ g.add(shell1,shell2,spike,mail);g.castShadow=true;return g;
+}
+const pauldronGroupL=makePauldron(-1),pauldronGroupR=makePauldron(1);
+torsoGroup.add(pauldronGroupL,pauldronGroupR);
 
-const helmetMat=new THREE.MeshStandardMaterial({color:0xe6b84c,map:filigreeTex,metalness:0.9,roughness:0.2});
-const helmet=new THREE.Mesh(new THREE.SphereGeometry(.54,16,12,0,Math.PI*2,0,Math.PI*0.64),helmetMat);
-helmet.position.y=2.66;helmet.castShadow=true;playerRig.add(helmet);
+// الرأس والخوذة الملكية مع العرف الريشي
+const headGroup=new THREE.Group();headGroup.position.set(0,2.54,0);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.42,14,12),new THREE.MeshStandardMaterial({color:0x8a5838,roughness:0.68}));
+headGroup.add(head);
 
-const cheekL=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.44,0.34),helmetMat);
-cheekL.position.set(-0.34,2.42,0.22);cheekL.rotation.z=-0.22;playerRig.add(cheekL);
-const cheekR=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.44,0.34),helmetMat);
-cheekR.position.set(0.34,2.42,0.22);cheekR.rotation.z=0.22;playerRig.add(cheekR);
+const helmetMat=new THREE.MeshStandardMaterial({color:0xe6b84c,map:filigreeTex,bumpMap:armorBumpTex,bumpScale:0.04,metalness:0.92,roughness:0.18});
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.55,18,14,0,Math.PI*2,0,Math.PI*0.64),helmetMat);
+helmet.position.y=0.14;helmet.castShadow=true;headGroup.add(helmet);
 
-const visorGuard=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.56,0.16),trimMat);
-visorGuard.position.set(0,2.48,0.53);playerRig.add(visorGuard);
+const cheekL=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.48,0.34),helmetMat);
+cheekL.position.set(-0.34,-0.1,0.22);cheekL.rotation.z=-0.22;headGroup.add(cheekL);
+const cheekR=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.48,0.34),helmetMat);
+cheekR.position.set(0.34,-0.1,0.22);cheekR.rotation.z=0.22;headGroup.add(cheekR);
 
-const crest=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.52,0.62),trimMat);
-crest.position.set(0,3.04,0.06);playerRig.add(crest);
+const visorGuard=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.58,0.16),trimMat);
+visorGuard.position.set(0,-0.04,0.54);headGroup.add(visorGuard);
 
-const plumeMat=new THREE.MeshStandardMaterial({color:0x8b1e1e,roughness:0.86});
-const plume=new THREE.Mesh(new THREE.ConeGeometry(0.28,1.25,10),plumeMat);
-plume.position.set(0,2.94,-0.56);plume.rotation.x=-0.98;plume.castShadow=true;playerRig.add(plume);
+const crest=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.52,0.68),trimMat);
+crest.position.set(0,0.54,0.06);headGroup.add(crest);
 
-// الذراع والسيف بتفاصيل المقبض والواقي
-const arm=new THREE.Group();arm.position.set(0.68,1.62,0);
-const armMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.14,0.88,10),bodyMat);
+const plumeMat=new THREE.MeshStandardMaterial({color:0x8b1e1e,roughness:0.84});
+const plumeLayers=[];
+for(let i=0;i<3;i++){
+ const p=new THREE.Mesh(new THREE.ConeGeometry(0.26-i*0.04,1.25-i*0.14,10),plumeMat);
+ p.position.set(0,0.44-i*0.08,-0.56-i*0.08);p.rotation.x=-0.96-i*0.08;p.castShadow=true;
+ headGroup.add(p);plumeLayers.push(p);
+}
+torsoGroup.add(headGroup);
+
+// الذراع والسيف المفصّل
+const arm=new THREE.Group();arm.position.set(0.7,1.66,0);
+const armMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.14,0.88,12),bodyMat);
 armMesh.position.y=-0.22;armMesh.castShadow=true;arm.add(armMesh);
-const gauntlet=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.12,0.34,10),trimMat);
+const gauntlet=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.13,0.36,12),trimMat);
 gauntlet.position.y=-0.56;arm.add(gauntlet);
 
 const swordGroup=new THREE.Group();swordGroup.position.set(0.08,-0.55,-0.25);
-const swordMat=new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:0.88,roughness:0.22});
-const blade=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.52,0.22),swordMat);blade.position.y=-0.52;blade.castShadow=true;
-const guard=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.1,0.56),trimMat);guard.position.y=0.22;
-const hilt=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.34,8),darkSteelMat);hilt.position.y=0.38;
+const swordMat=new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:0.92,roughness:0.18});
+const blade=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.56,0.23),swordMat);blade.position.y=-0.54;blade.castShadow=true;
+const guard=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.11,0.62),trimMat);guard.position.y=0.23;
+const hilt=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.065,0.36,10),darkSteelMat);hilt.position.y=0.4;
 swordGroup.add(blade,guard,hilt);arm.add(swordGroup);
-playerRig.add(arm);
+torsoGroup.add(arm);
 const sword=swordGroup;
 
 // الأرجل مع واقيات الركبة
-const legMat=new THREE.MeshStandardMaterial({color:0xb9821c,map:filigreeTex,metalness:0.76,roughness:0.32});
+const legMat=new THREE.MeshStandardMaterial({color:0xb9821c,map:filigreeTex,bumpMap:armorBumpTex,bumpScale:0.03,metalness:0.82,roughness:0.28});
 function makeLeg(xPos){
- const leg=new THREE.Group();leg.position.set(xPos,0.82,0);
- const thigh=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.17,0.44,10),legMat);thigh.position.y=-0.22;thigh.castShadow=true;
- const knee=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),trimMat);knee.position.set(0,-0.44,0.06);
- const shin=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.13,0.44,10),legMat);shin.position.y=-0.64;shin.castShadow=true;
+ const leg=new THREE.Group();leg.position.set(xPos,0.84,0);
+ const thigh=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.17,0.44,12),legMat);thigh.position.y=-0.22;thigh.castShadow=true;
+ const knee=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,10),trimMat);knee.position.set(0,-0.44,0.06);
+ const shin=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.13,0.44,12),legMat);shin.position.y=-0.64;shin.castShadow=true;
  leg.add(thigh,knee,shin);return leg;
 }
-const leftLeg=makeLeg(-0.27),rightLeg=makeLeg(0.27);
+const leftLeg=makeLeg(-0.28),rightLeg=makeLeg(0.28);
 playerRig.add(leftLeg,rightLeg);
 
 const shieldBubbleMat=new THREE.MeshBasicMaterial({color:0x4cc9f0,transparent:true,opacity:0.0,depthWrite:false,side:THREE.DoubleSide});
@@ -978,7 +1018,7 @@ function endCamTouch(e){if(e.pointerId===camTouchId)camTouchId=null;}
 renderer.domElement.addEventListener("pointerup",endCamTouch);renderer.domElement.addEventListener("pointercancel",endCamTouch);
 
 function updateCamera(dt){
- const dist=9.5;
+ const dist=9.2;
  const targetPos=new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,player.position.y+Math.sin(camPitch)*dist+1.8,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*dist);
  camera.position.lerp(targetPos,1-Math.exp(-10*dt));camera.lookAt(player.position.x,player.position.y+1.8,player.position.z);
 }
@@ -993,6 +1033,7 @@ function pushOutOfCastle(pos,entityRadius){
 }
 
 function updatePlayer(dt){
+ const t=clock.elapsedTime;
  const isMoving=!isGameOver&&health>0&&Math.hypot(moveX,moveY)>.08;
  if(isMoving){
   const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
@@ -1002,13 +1043,16 @@ function updatePlayer(dt){
   player.position.x+=dir.x*moveSpeed*dt;player.position.z+=dir.z*moveSpeed*dt;
   playerWalkPhase+=dt*12;const swing=Math.sin(playerWalkPhase)*0.65;
   leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;arm.rotation.x=-swing*0.45;
-  cape.rotation.x=0.38+Math.abs(swing)*0.22;
+  cape.rotation.x=0.42+Math.abs(swing)*0.22;
+  torsoGroup.rotation.z=Math.sin(playerWalkPhase)*0.04;
   playerRig.position.y=Math.abs(Math.cos(playerWalkPhase))*0.08;
  }else{
   leftLeg.rotation.x*=Math.max(0,1-dt*12);rightLeg.rotation.x*=Math.max(0,1-dt*12);arm.rotation.x*=Math.max(0,1-dt*12);
-  cape.rotation.x+=(0.14+Math.sin(clock.elapsedTime*2.6)*0.04-cape.rotation.x)*Math.min(1,dt*6);
-  playerRig.position.y*=Math.max(0,1-dt*12);
+  cape.rotation.x+=(0.18+Math.sin(t*2.6)*0.05-cape.rotation.x)*Math.min(1,dt*6);
+  torsoGroup.rotation.z*=Math.max(0,1-dt*10);
+  playerRig.position.y=(Math.sin(t*2.4)*0.025);
  }
+ plumeLayers.forEach((p,i)=>{p.rotation.z=Math.sin(t*3.2+i*0.6)*(isMoving?0.09:0.04);});
  if(spinAnimTimer>0){spinAnimTimer=Math.max(0,spinAnimTimer-dt);playerRig.rotation.y+=dt*24;sword.rotation.x=-1.35;}else playerRig.rotation.y*=Math.max(0,1-dt*15);
  player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-100,95);
  pushOutOfCastle(player.position,playerRadius);
@@ -1019,7 +1063,7 @@ function updatePlayer(dt){
   if(castleHealTick>=1.0){castleHealTick=0;const regen=Math.max(8,Math.round(maxHealth*0.12));health=Math.min(maxHealth,health+regen);spawnFloatingNumber({x:player.position.x,y:2.8,z:player.position.z},"+"+regen,"heal");updateHUD();}
  }else{healPadMat.opacity=0.32;castleHealTick=0;}
 
- if(shieldTimer>0){shieldBubble.visible=true;shieldBubbleMat.opacity=0.22+Math.sin(clock.elapsedTime*9)*0.08;shieldBubble.rotation.y+=dt*1.8;}else shieldBubble.visible=false;
+ if(shieldTimer>0){shieldBubble.visible=true;shieldBubbleMat.opacity=0.22+Math.sin(t*9)*0.08;shieldBubble.rotation.y+=dt*1.8;}else shieldBubble.visible=false;
 }
 
 function applyMonsterHit(target,hitDmg,isCrit){
