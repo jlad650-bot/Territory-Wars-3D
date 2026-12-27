@@ -22,7 +22,8 @@ canvas{display:block;touch-action:none}
 #floatingLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
 .dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#ffe66d;text-shadow:0 2px 0 #7a1c0b,0 0 8px #000;white-space:nowrap;will-change:transform,opacity}
 .dmg-pop.crit{color:#ff595e;font-size:21px}
-#controls{position:absolute;bottom:18px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
+.levelup-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:19px;color:#fff3b0;background:linear-gradient(90deg,#1d3557cc,#5e2ca5cc);border:1.5px solid #ffd166;border-radius:999px;padding:3px 12px;text-shadow:0 2px 4px #000,0 0 12px #ffd166;box-shadow:0 4px 16px #00000088;white-space:nowrap;will-change:transform,opacity}
+#controls{position:absolute;bottom:44px;left:0;right:0;height:155px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff70;pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffffb8;border:3px solid white}
 #attack{position:absolute;right:20px;bottom:15px;width:95px;height:95px;border-radius:50%;background:linear-gradient(#ed6b28,#a72a12);border:4px solid #ffc08a;color:white;font-size:19px;font-weight:bold;pointer-events:auto;touch-action:none}
@@ -30,7 +31,10 @@ canvas{display:block;touch-action:none}
 #spinAttack.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
 #armorButton{position:absolute;right:27px;bottom:125px;width:90px;height:48px;border-radius:12px;background:#245b91;border:2px solid #a8d9ff;color:white;font-weight:bold;font-size:13px;pointer-events:auto;touch-action:none}
 #soundButton{position:absolute;right:126px;bottom:125px;width:48px;height:48px;border-radius:12px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:18px;pointer-events:auto;touch-action:none}
-#hint{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
+#hint{position:absolute;bottom:206px;left:50%;transform:translateX(-50%);font-size:11px;background:#0008;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
+#xpBarWrap{position:fixed;bottom:8px;left:10px;right:10px;height:24px;background:#0e1722eb;border:1px solid #8ecae688;border-radius:999px;overflow:hidden;z-index:15;pointer-events:none;box-shadow:0 3px 12px #00000099}
+#xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec);transition:width 0.18s ease-out}
+#xpBarText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;gap:6px}
 #gameOverOverlay{display:none;position:fixed;inset:0;background:#000000b8;z-index:30;align-items:center;justify-content:center;padding:20px}
 #gameOverCard{background:#121b24f2;border:2px solid #ffffff55;border-radius:16px;padding:22px 20px;width:min(340px,92vw);text-align:center;box-shadow:0 12px 35px #00000099}
 #gameOverCard h2{margin:0 0 8px;font-size:24px;color:#ff6b6b}
@@ -48,7 +52,11 @@ canvas{display:block;touch-action:none}
  #healthWrap{top:186px;width:168px;height:12px}
  #message{top:206px;font-size:11.5px;padding:6px 11px}
  #minimap{top:234px;left:8px;width:82px;height:82px}
- #hint{bottom:178px;font-size:10px;padding:5px 8px}
+ #controls{bottom:38px}
+ #hint{bottom:200px;font-size:10px;padding:5px 8px}
+ #xpBarWrap{height:22px;bottom:6px;left:8px;right:8px}
+ #xpBarText{font-size:10.5px}
+ .levelup-pop{font-size:15px;padding:3px 10px}
 }
 </style>
 </head>
@@ -92,6 +100,11 @@ canvas{display:block;touch-action:none}
  <button id="attack">⚔️<br>هجوم</button>
  <button id="armorButton">🪖 تطوير الدرع</button>
  <button id="soundButton" title="تشغيل/كتم الصوت" aria-label="تشغيل أو كتم الصوت">🔊</button>
+</div>
+
+<div id="xpBarWrap" aria-label="شريط الخبرة">
+ <div id="xpBarFill"></div>
+ <div id="xpBarText">⭐ الخبرة: <span id="xpBottom">0</span> / <span id="neededBottom">100</span> (<span id="xpPercent">0%</span>)</div>
 </div>
 
 <div id="gameOverOverlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
@@ -203,6 +216,76 @@ let spinAnimTimer=0;
 let spinCooldown=0;
 const SPIN_COOLDOWN_MAX=6;
 
+// مؤثر ارتقاء المستوى البصري حول اللاعب
+const levelUpEffects=[];
+const ringGeo=new THREE.TorusGeometry(1.15,0.08,10,36);
+const beamGeo=new THREE.CylinderGeometry(1.05,1.35,5.2,24,1,true);
+
+function spawnLevelUpEffect(){
+ const ringMat=new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.95,side:THREE.DoubleSide});
+ const ring=new THREE.Mesh(ringGeo,ringMat);
+ ring.rotation.x=Math.PI/2;
+ ring.position.set(player.position.x,0.35,player.position.z);
+ scene.add(ring);
+
+ const beamMat=new THREE.MeshBasicMaterial({color:0x64dfdf,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false});
+ const beam=new THREE.Mesh(beamGeo,beamMat);
+ beam.position.set(player.position.x,2.6,player.position.z);
+ scene.add(beam);
+
+ levelUpEffects.push({
+  ring,ringMat,
+  beam,beamMat,
+  life:1.15,
+  maxLife:1.15
+ });
+
+ for(let i=0;i<24;i++){
+  const a=(i/24)*Math.PI*2;
+  const px=player.position.x+Math.cos(a)*1.4;
+  const pz=player.position.z+Math.sin(a)*1.4;
+  spawnParticles(px,0.7+(i%4)*0.45,pz,i%2===0?0xffd166:0x64dfdf,1,5.2,1.1);
+ }
+}
+
+function updateLevelUpEffects(dt){
+ for(let i=levelUpEffects.length-1;i>=0;i--){
+  const fx=levelUpEffects[i];
+  fx.life-=dt;
+  if(fx.life<=0){
+   scene.remove(fx.ring);
+   scene.remove(fx.beam);
+   fx.ringMat.dispose();
+   fx.beamMat.dispose();
+   levelUpEffects.splice(i,1);
+   continue;
+  }
+  const progress=1-(fx.life/fx.maxLife);
+  fx.ring.position.x=player.position.x;
+  fx.ring.position.z=player.position.z;
+  fx.ring.position.y=0.35+progress*2.4;
+  const rScale=1+progress*2.1;
+  fx.ring.scale.set(rScale,rScale,1);
+  fx.ringMat.opacity=Math.max(0,(1-progress)*0.95);
+
+  fx.beam.position.x=player.position.x;
+  fx.beam.position.z=player.position.z;
+  fx.beam.rotation.y+=dt*3.5;
+  fx.beam.scale.set(1+progress*0.55,1,1+progress*0.55);
+  fx.beamMat.opacity=Math.max(0,(1-progress)*0.36);
+ }
+}
+
+function clearLevelUpEffects(){
+ for(const fx of levelUpEffects){
+  scene.remove(fx.ring);
+  scene.remove(fx.beam);
+  fx.ringMat.dispose();
+  fx.beamMat.dispose();
+ }
+ levelUpEffects.length=0;
+}
+
 // شريط صحة الزعيم أعلى الشاشة
 const bossBarWrap=document.getElementById("bossBarWrap");
 const bossBarFill=document.getElementById("bossBarFill");
@@ -226,9 +309,10 @@ function updateBossBar(){
  }
 }
 
-// أرقام الضرر الطائرة
+// أرقام الضرر والنصوص الطائرة
 const floatingLayer=document.getElementById("floatingLayer");
 const floatingNumbers=[];
+const floatingTexts=[];
 const projVec=new THREE.Vector3();
 
 function spawnDamageNumber(worldPos,amount,isCrit=false){
@@ -245,6 +329,29 @@ function spawnDamageNumber(worldPos,amount,isCrit=false){
   life:0.85,
   maxLife:0.85
  });
+}
+
+function spawnLevelUpText(newLevel){
+ const el=document.createElement("div");
+ el.className="levelup-pop";
+ el.textContent="⭐ LEVEL UP! • المستوى "+newLevel;
+ floatingLayer.appendChild(el);
+ floatingTexts.push({
+  el,
+  x:player.position.x,
+  y:3.55,
+  z:player.position.z,
+  rise:0,
+  life:1.45,
+  maxLife:1.45
+ });
+}
+
+function clearFloatingTexts(){
+ for(const item of floatingTexts){
+  item.el.remove();
+ }
+ floatingTexts.length=0;
 }
 
 function updateDamageNumbers(dt){
@@ -270,6 +377,31 @@ function updateDamageNumbers(dt){
   item.el.style.top=sy+"px";
   item.el.style.opacity=String(Math.min(1,ratio*1.4));
   item.el.style.transform=`translate(-50%,-50%) scale(${0.85+(1-ratio)*0.35})`;
+ }
+
+ for(let i=floatingTexts.length-1;i>=0;i--){
+  const item=floatingTexts[i];
+  item.life-=dt;
+  item.rise+=1.75*dt;
+  item.x=player.position.x;
+  item.z=player.position.z;
+  if(item.life<=0){
+   item.el.remove();
+   floatingTexts.splice(i,1);
+   continue;
+  }
+  projVec.set(item.x,item.y+item.rise,item.z).project(camera);
+  if(projVec.z>1){
+   item.el.style.opacity="0";
+   continue;
+  }
+  const sx=(projVec.x*0.5+0.5)*w;
+  const sy=(-projVec.y*0.5+0.5)*h;
+  const ratio=item.life/item.maxLife;
+  item.el.style.left=sx+"px";
+  item.el.style.top=sy+"px";
+  item.el.style.opacity=String(Math.min(1,ratio*1.5));
+  item.el.style.transform=`translate(-50%,-50%) scale(${0.9+(1-ratio)*0.28})`;
  }
 }
 
@@ -582,12 +714,18 @@ function updateDefense(){defense=(level-1)+(armorLevel-1);}
 function updateHUD(){
  normalizeCurrency();
  updateDefense();
+ const needed=level*100;
+ const ratio=level>=100?1:Math.max(0,Math.min(1,xp/needed));
  document.getElementById("level").textContent=level;
  document.getElementById("damage").textContent=damage;
  document.getElementById("defense").textContent=defense;
  document.getElementById("armorLevel").textContent=armorLevel;
  document.getElementById("xp").textContent=xp;
- document.getElementById("needed").textContent=level*100;
+ document.getElementById("needed").textContent=needed;
+ document.getElementById("xpBottom").textContent=xp;
+ document.getElementById("neededBottom").textContent=needed;
+ document.getElementById("xpPercent").textContent=Math.round(ratio*100)+"%";
+ document.getElementById("xpBarFill").style.width=(ratio*100)+"%";
  document.getElementById("health").textContent=Math.max(0,Math.floor(health));
  document.getElementById("maxHealth").textContent=maxHealth;
  document.getElementById("silver").textContent=silver;
@@ -628,6 +766,8 @@ function gainXP(amount){
   maxHealth=100+(level-1)*50;
   health=maxHealth;
   leveledUp=true;
+  spawnLevelUpEffect();
+  spawnLevelUpText(level);
   showMessage("ارتقيت إلى المستوى "+level+"! قوة السيف "+damage);
  }
  if(leveledUp)playLevelUpSound();
@@ -1036,6 +1176,8 @@ function quickRestart(){
  camYaw=0;
  camPitch=0.35;
  clearAllParticles();
+ clearLevelUpEffects();
+ clearFloatingTexts();
  populateMonsters();
  gameOverOverlay.style.display="none";
  updateHUD();
@@ -1197,6 +1339,7 @@ function animate(){
  updateMonsters(dt);
  updateBossBar();
  updateParticles(dt);
+ updateLevelUpEffects(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
  updateDamageNumbers(dt);
