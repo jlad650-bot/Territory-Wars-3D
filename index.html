@@ -43,7 +43,6 @@ canvas{display:block;touch-action:none}
 #xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec);transition:width 0.18s ease-out}
 #xpBarText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;gap:6px}
 
-/* لوحة العتاد (الأسلحة والدروع) */
 #gearModal{display:none;position:fixed;inset:0;background:#000000b8;z-index:28;align-items:center;justify-content:center;padding:16px;touch-action:auto}
 #gearCard{width:min(480px,95vw);max-height:86vh;overflow:auto;background:#101923f7;border:2px solid #ffd16688;border-radius:18px;padding:18px 16px;box-shadow:0 18px 45px #000000cc}
 .gear-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff26;padding-bottom:10px;margin-bottom:14px}
@@ -165,7 +164,6 @@ canvas{display:block;touch-action:none}
  <div id="xpBarText">⭐ الخبرة: <span id="xpBottom">0</span> / <span id="neededBottom">100</span> (<span id="xpPercent">0%</span>)</div>
 </div>
 
-<!-- لوحة العتاد التفاعلية -->
 <div id="gearModal" role="dialog" aria-modal="true" aria-labelledby="gearTitle">
  <div id="gearCard">
   <div class="gear-header">
@@ -223,7 +221,7 @@ sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-// خامات أرضية وطريق محسّنة
+// خامات أرضية وطريق ولحاء
 function makeGrassTexture(){
  const c=document.createElement("canvas");c.width=256;c.height=256;
  const ctx=c.getContext("2d");
@@ -272,7 +270,7 @@ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13.5,154),new THREE.MeshStandardMaterial({map:makeRoadTexture(),roughness:0.9}));
 road.rotation.x=-Math.PI/2;road.position.set(0,.03,-35);road.receiveShadow=true;scene.add(road);
 
-// أشجار طبيعية محسّنة: جذور، لحاء محزز، أغصان، تاج كثيف، وشجيرات/أزهار عند القاعدة
+// أشجار طبيعية محسّنة
 const animatedTrees=[];
 const barkTex=makeBarkTexture();
 const trunkMat=new THREE.MeshStandardMaterial({map:barkTex,roughness:0.94});
@@ -286,82 +284,54 @@ function createStyledTree(x,z,kind="pine"){
  const s=0.72+Math.random()*0.72;
  const trunkH=2.5*s;
 
- // جذع متدرج مع جذور بارزة
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18*s,0.44*s,trunkH,9),trunkMat);
- trunk.position.y=trunkH*0.5;trunk.castShadow=true;trunk.receiveShadow=true;
- tree.add(trunk);
+ trunk.position.y=trunkH*0.5;trunk.castShadow=true;trunk.receiveShadow=true;tree.add(trunk);
 
  for(let r=0;r<4;r++){
   const ang=(r/4)*Math.PI*2+Math.random()*0.4;
   const root=new THREE.Mesh(new THREE.BoxGeometry(0.18*s,0.55*s,0.72*s),trunkMat);
   root.position.set(Math.cos(ang)*0.34*s,0.22*s,Math.sin(ang)*0.34*s);
-  root.rotation.y=-ang;root.rotation.x=0.55;
-  tree.add(root);
+  root.rotation.y=-ang;root.rotation.x=0.55;tree.add(root);
  }
 
  if(kind==="pine"){
-  const tiers=4;
-  for(let t=0;t<tiers;t++){
+  for(let t=0;t<4;t++){
    const mat=new THREE.MeshStandardMaterial({color:pinePalette[t%pinePalette.length],roughness:0.86,flatShading:true});
-   const r=(2.25-t*0.42)*s;
-   const h=(2.15-t*0.2)*s;
-   const cone=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mat);
-   cone.position.y=trunkH+t*0.96*s+0.45*s;
-   cone.rotation.y=t*0.4;
-   cone.castShadow=true;cone.receiveShadow=true;
-   tree.add(cone);
+   const cone=new THREE.Mesh(new THREE.ConeGeometry((2.25-t*0.42)*s,(2.15-t*0.2)*s,8),mat);
+   cone.position.y=trunkH+t*0.96*s+0.45*s;cone.rotation.y=t*0.4;cone.castShadow=true;cone.receiveShadow=true;tree.add(cone);
   }
  }else{
-  // أغصان جانبية تربط التاج بالجذع
-  const branchAngles=[0.6,2.3,4.1];
-  for(const ba of branchAngles){
+  for(const ba of [0.6,2.3,4.1]){
    const br=new THREE.Mesh(new THREE.CylinderGeometry(0.08*s,0.15*s,1.35*s,6),trunkMat);
    br.position.set(Math.cos(ba)*0.45*s,trunkH*0.86,Math.sin(ba)*0.45*s);
-   br.rotation.z=-Math.cos(ba)*0.75;br.rotation.x=Math.sin(ba)*0.75;
-   tree.add(br);
+   br.rotation.z=-Math.cos(ba)*0.75;br.rotation.x=Math.sin(ba)*0.75;tree.add(br);
   }
   const puffs=[
-   [0,trunkH+1.25*s,0,1.65*s,0],
-   [-0.95*s,trunkH+0.92*s,0.38*s,1.18*s,1],
-   [0.92*s,trunkH+0.88*s,-0.34*s,1.12*s,2],
-   [0.12*s,trunkH+2.15*s,-0.18*s,1.25*s,3],
+   [0,trunkH+1.25*s,0,1.65*s,0],[-0.95*s,trunkH+0.92*s,0.38*s,1.18*s,1],
+   [0.92*s,trunkH+0.88*s,-0.34*s,1.12*s,2],[0.12*s,trunkH+2.15*s,-0.18*s,1.25*s,3],
    [-0.28*s,trunkH+1.45*s,-0.88*s,1.02*s,1]
   ];
   for(const [px,py,pz,pr,ci] of puffs){
    const mat=new THREE.MeshStandardMaterial({color:oakPalette[ci%oakPalette.length],roughness:0.85,flatShading:true});
    const leaf=new THREE.Mesh(new THREE.DodecahedronGeometry(pr,1),mat);
-   leaf.position.set(px,py,pz);leaf.scale.set(1.12,0.88,1.08);
-   leaf.castShadow=true;leaf.receiveShadow=true;
-   tree.add(leaf);
+   leaf.position.set(px,py,pz);leaf.scale.set(1.12,0.88,1.08);leaf.castShadow=true;leaf.receiveShadow=true;tree.add(leaf);
   }
  }
 
- // شجيرات وأزهار برية حول قاعدة الشجرة
  if(Math.random()>0.35){
   const bushCount=2+Math.floor(Math.random()*2);
   for(let b=0;b<bushCount;b++){
-   const ang=Math.random()*Math.PI*2;
-   const dist=(1.05+Math.random()*0.65)*s;
-   const bush=new THREE.Mesh(
-    new THREE.DodecahedronGeometry((0.42+Math.random()*0.28)*s,0),
-    new THREE.MeshStandardMaterial({color:bushColors[b%bushColors.length],roughness:0.9,flatShading:true})
-   );
-   bush.position.set(Math.cos(ang)*dist,0.34*s,Math.sin(ang)*dist);
-   bush.scale.set(1.2,0.75,1.1);
-   tree.add(bush);
+   const ang=Math.random()*Math.PI*2,dist=(1.05+Math.random()*0.65)*s;
+   const bush=new THREE.Mesh(new THREE.DodecahedronGeometry((0.42+Math.random()*0.28)*s,0),new THREE.MeshStandardMaterial({color:bushColors[b%bushColors.length],roughness:0.9,flatShading:true}));
+   bush.position.set(Math.cos(ang)*dist,0.34*s,Math.sin(ang)*dist);bush.scale.set(1.2,0.75,1.1);tree.add(bush);
    if(Math.random()>0.45){
-    const flower=new THREE.Mesh(
-     new THREE.SphereGeometry(0.11*s,6,6),
-     new THREE.MeshBasicMaterial({color:flowerColors[Math.floor(Math.random()*flowerColors.length)]})
-    );
-    flower.position.set(bush.position.x,bush.position.y+0.26*s,bush.position.z);
-    tree.add(flower);
+    const flower=new THREE.Mesh(new THREE.SphereGeometry(0.11*s,6,6),new THREE.MeshBasicMaterial({color:flowerColors[Math.floor(Math.random()*flowerColors.length)]}));
+    flower.position.set(bush.position.x,bush.position.y+0.26*s,bush.position.z);tree.add(flower);
    }
   }
  }
 
- tree.position.set(x,0,z);tree.rotation.y=Math.random()*Math.PI*2;
- scene.add(tree);
+ tree.position.set(x,0,z);tree.rotation.y=Math.random()*Math.PI*2;scene.add(tree);
  animatedTrees.push({group:tree,phase:Math.random()*Math.PI*2,amp:0.015+Math.random()*0.012});
 }
 
@@ -371,18 +341,16 @@ for(let i=0;i<98;i++){
  createStyledTree(x,z,i%3===0?"oak":"pine");
 }
 
-// صخور بيئية متناثرة
+// صخور وفوانيس وجبال والقلعة
 const rockMat=new THREE.MeshStandardMaterial({color:0x767c78,roughness:0.95,flatShading:true});
 for(let i=0;i<36;i++){
  const x=(Math.random()-.5)*175,z=(Math.random()-.5)*175;
  if(Math.abs(x)<9.5||Math.hypot(x,z+65)<19)continue;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.65+Math.random()*1.25,0),rockMat);
- rock.scale.set(1.25,0.68,1.05);rock.position.set(x,0.35,z);
- rock.rotation.set(Math.random()*0.5,Math.random()*Math.PI,0);
+ rock.scale.set(1.25,0.68,1.05);rock.position.set(x,0.35,z);rock.rotation.set(Math.random()*0.5,Math.random()*Math.PI,0);
  rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
 }
 
-// فوانيس حجرية مضيئة
 const roadLanterns=[];
 for(let z=-54;z<=12;z+=22){
  for(const side of [-8.2,8.2]){
@@ -397,14 +365,12 @@ for(let z=-54;z<=12;z+=22){
  }
 }
 
-// جبال محيطية
 for(let i=0;i<28;i++){
  const a=i/28*Math.PI*2,h=20+Math.random()*22;
  const mountain=new THREE.Mesh(new THREE.ConeGeometry(11+Math.random()*9,h,7),new THREE.MeshStandardMaterial({color:i%2===0?0x5c6e63:0x6d7d72,roughness:0.95,flatShading:true}));
  mountain.position.set(Math.cos(a)*102,h*0.45,Math.sin(a)*102);scene.add(mountain);
 }
 
-// القلعة + منطقة شفاء
 const castle=new THREE.Group();scene.add(castle);
 function castleBox(w,h,d,c,x,y,z){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));
@@ -418,7 +384,6 @@ const healPadMat=new THREE.MeshBasicMaterial({color:0x52b788,transparent:true,op
 const healPad=new THREE.Mesh(new THREE.RingGeometry(2.6,4.4,32),healPadMat);
 healPad.rotation.x=-Math.PI/2;healPad.position.set(0,0.08,-57.5);scene.add(healPad);
 
-// دورة الليل والنهار
 const DAY_CYCLE_SECONDS=140;
 let dayTime=0.22;
 const timeLabelEl=document.getElementById("timeLabel");
@@ -450,7 +415,7 @@ function updateDayNightCycle(dt){
  }
 }
 
-// كتالوج الأسلحة والدروع
+// كتالوج الأسلحة والدروع (الدرع الملكي مستوحى من الصورة الذهبية المزخرفة)
 const WEAPONS=[
  {id:"knight_sword",name:"سيف الفرسان",bonusDmg:0,price:0,color:0xdde5ee,scale:1,desc:"سيف متوازن للمبتدئين."},
  {id:"flame_blade",name:"نصل اللهب",bonusDmg:14,price:450,color:0xff6b35,scale:1.12,desc:"يضرب بقوة نارية إضافية."},
@@ -459,36 +424,61 @@ const WEAPONS=[
 ];
 
 const ARMORS=[
- {id:"leather_armor",name:"درع الجلد",bonusDef:0,bonusHp:0,price:0,color:0x244f9a,helmetColor:0x9da8b3,desc:"حماية أساسية خفيفة."},
- {id:"steel_plate",name:"درع الفولاذ",bonusDef:5,bonusHp:40,price:400,color:0x457b9d,helmetColor:0xcad2c5,desc:"يزيد الدفاع والصحة القصوى."},
- {id:"falcon_mail",name:"درع الصقر",bonusDef:12,bonusHp:90,price:1150,color:0x3a0ca3,helmetColor:0x90e0ef,desc:"درع النقابة المصقول."},
- {id:"royal_aegis",name:"درع الملكي",bonusDef:22,bonusHp:170,price:2600,color:0xb58300,helmetColor:0xffd166,desc:"أقصى صلابة ضد الوحوش."}
+ {id:"leather_armor",name:"درع الجلد",bonusDef:0,bonusHp:0,price:0,color:0x244f9a,helmetColor:0x9da8b3,trimColor:0xcad2c5,plumeColor:0x9b2226,desc:"حماية أساسية خفيفة."},
+ {id:"steel_plate",name:"درع الفولاذ",bonusDef:5,bonusHp:40,price:400,color:0x457b9d,helmetColor:0xcad2c5,trimColor:0xe9ecef,plumeColor:0xd62828,desc:"يزيد الدفاع والصحة القصوى."},
+ {id:"falcon_mail",name:"درع الصقر",bonusDef:12,bonusHp:90,price:1150,color:0x3a0ca3,helmetColor:0x90e0ef,trimColor:0xffd166,plumeColor:0xe63946,desc:"درع النقابة المصقول."},
+ {id:"royal_aegis",name:"درع الإمبراطور الذهبي",bonusDef:22,bonusHp:170,price:2600,color:0xd49b27,helmetColor:0xe6b84c,trimColor:0xfff3b0,plumeColor:0x8b1e1e,desc:"درع ذهبي مجنّح بخوذة ملكية وعرف قرمزي."}
 ];
 
-// اللاعب
+// اللاعب مع ملامح الدرع الذهبي المجنّح والخوذة القرمزية
 const player=new THREE.Group();scene.add(player);
 const playerRig=new THREE.Group();player.add(playerRig);
-const bodyMat=new THREE.MeshStandardMaterial({color:0x244f9a,roughness:0.6});
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,1.5,10),bodyMat);
+
+const bodyMat=new THREE.MeshStandardMaterial({color:0xd49b27,metalness:0.82,roughness:0.26});
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.56,.72,1.52,12),bodyMat);
 body.position.y=1.45;body.castShadow=true;playerRig.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0xe5b98c}));
-head.position.y=2.55;playerRig.add(head);
-const helmetMat=new THREE.MeshStandardMaterial({color:0x9da8b3,metalness:.75,roughness:0.3});
-const helmet=new THREE.Mesh(new THREE.SphereGeometry(.52,12,8,0,Math.PI*2,0,Math.PI/2),helmetMat);
-helmet.position.y=2.72;playerRig.add(helmet);
+
+const trimMat=new THREE.MeshStandardMaterial({color:0xfff3b0,metalness:0.9,roughness:0.2});
+const chestWingL=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.12),trimMat);
+chestWingL.position.set(-0.24,1.88,0.52);chestWingL.rotation.z=0.22;playerRig.add(chestWingL);
+const chestWingR=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.12),trimMat);
+chestWingR.position.set(0.24,1.88,0.52);chestWingR.rotation.z=-0.22;playerRig.add(chestWingR);
+
+const pauldronL=new THREE.Mesh(new THREE.ConeGeometry(0.48,0.62,6),bodyMat);
+pauldronL.position.set(-0.82,2.02,0);pauldronL.rotation.z=0.52;pauldronL.castShadow=true;playerRig.add(pauldronL);
+const pauldronR=new THREE.Mesh(new THREE.ConeGeometry(0.48,0.62,6),bodyMat);
+pauldronR.position.set(0.82,2.02,0);pauldronR.rotation.z=-0.52;pauldronR.castShadow=true;playerRig.add(pauldronR);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.46,12,10),new THREE.MeshStandardMaterial({color:0x8d5b3b,roughness:0.7}));
+head.position.y=2.54;playerRig.add(head);
+
+const helmetMat=new THREE.MeshStandardMaterial({color:0xe6b84c,metalness:0.88,roughness:0.22});
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.53,14,10,0,Math.PI*2,0,Math.PI*0.62),helmetMat);
+helmet.position.y=2.66;helmet.castShadow=true;playerRig.add(helmet);
+
+const crest=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.58,0.68),trimMat);
+crest.position.set(0,3.04,0.06);playerRig.add(crest);
+
+const visorGuard=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.58,0.18),helmetMat);
+visorGuard.position.set(0,2.48,0.52);playerRig.add(visorGuard);
+
+const plumeMat=new THREE.MeshStandardMaterial({color:0x8b1e1e,roughness:0.85});
+const plume=new THREE.Mesh(new THREE.ConeGeometry(0.26,1.15,8),plumeMat);
+plume.position.set(0,2.95,-0.52);plume.rotation.x=-0.95;plume.castShadow=true;playerRig.add(plume);
+
 const swordMat=new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:.85,roughness:0.25});
 const sword=new THREE.Mesh(new THREE.BoxGeometry(.14,1.55,.24),swordMat);
-sword.position.set(.75,1.7,-.15);playerRig.add(sword);
-const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.9,.35),new THREE.MeshStandardMaterial({color:0xd6a77e}));
-arm.position.set(.58,1.55,0);playerRig.add(arm);
+sword.position.set(.82,1.7,-.15);playerRig.add(sword);
+const arm=new THREE.Mesh(new THREE.BoxGeometry(.32,.92,.36),bodyMat);
+arm.position.set(.68,1.56,0);playerRig.add(arm);
 
-const legMat=new THREE.MeshStandardMaterial({color:0x1b2f54});
+const legMat=new THREE.MeshStandardMaterial({color:0x6e4e15,metalness:0.65,roughness:0.38});
 const leftLeg=new THREE.Group();leftLeg.position.set(-0.26,0.72,0);
-const leftLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.75,0.32),legMat);
+const leftLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.29,0.75,0.33),legMat);
 leftLegMesh.position.y=-0.36;leftLegMesh.castShadow=true;leftLeg.add(leftLegMesh);playerRig.add(leftLeg);
 
 const rightLeg=new THREE.Group();rightLeg.position.set(0.26,0.72,0);
-const rightLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.75,0.32),legMat);
+const rightLegMesh=new THREE.Mesh(new THREE.BoxGeometry(0.29,0.75,0.33),legMat);
 rightLegMesh.position.y=-0.36;rightLegMesh.castShadow=true;rightLeg.add(rightLegMesh);playerRig.add(rightLeg);
 
 const shieldBubbleMat=new THREE.MeshBasicMaterial({color:0x4cc9f0,transparent:true,opacity:0.0,depthWrite:false,side:THREE.DoubleSide});
@@ -504,11 +494,10 @@ const arrowMat=new THREE.MeshBasicMaterial({color:0xffe66d});
 let shieldTimer=0;const SHIELD_DURATION=5;let shieldCooldown=0;const SHIELD_COOLDOWN_MAX=11;
 let potions=2,castleHealTick=0,monsterWaveTier=1;
 
-// حالة العتاد
 let ownedWeapons=["knight_sword"];
-let ownedArmors=["leather_armor"];
+let ownedArmors=["leather_armor","royal_aegis"];
 let equippedWeapon="knight_sword";
-let equippedArmor="leather_armor";
+let equippedArmor="royal_aegis";
 let activeGearTab="weapons";
 
 function getWeaponById(id){return WEAPONS.find(w=>w.id===id)||WEAPONS[0];}
@@ -520,12 +509,14 @@ function applyGearVisuals(){
  swordMat.color.setHex(w.color);
  sword.scale.set(w.scale,w.scale,w.scale);
  bodyMat.color.setHex(a.color);
+ legMat.color.setHex(a.color);
  helmetMat.color.setHex(a.helmetColor);
+ trimMat.color.setHex(a.trimColor);
+ plumeMat.color.setHex(a.plumeColor);
  document.getElementById("equippedWeaponName").textContent=w.name;
  document.getElementById("equippedArmorName").textContent=a.name;
 }
 
-// مؤثر ارتقاء المستوى
 const levelUpEffects=[];
 const ringGeo=new THREE.TorusGeometry(1.15,0.08,10,36);
 const beamGeo=new THREE.CylinderGeometry(1.05,1.35,5.2,24,1,true);
@@ -556,7 +547,6 @@ function clearLevelUpEffects(){
  levelUpEffects.length=0;
 }
 
-// شريط الزعيم
 const bossBarWrap=document.getElementById("bossBarWrap"),bossBarFill=document.getElementById("bossBarFill"),bossHpText=document.getElementById("bossHpText"),bossLevelTag=document.getElementById("bossLevelTag");
 function updateBossBar(){
  const boss=monsters.find(m=>m.type==="boss"&&m.alive);
@@ -569,7 +559,6 @@ function updateBossBar(){
  }else bossBarWrap.style.display="none";
 }
 
-// أرقام طائرة
 const floatingLayer=document.getElementById("floatingLayer"),floatingNumbers=[],floatingTexts=[],projVec=new THREE.Vector3();
 function spawnFloatingNumber(worldPos,text,kind="dmg"){
  const el=document.createElement("div");el.className="dmg-pop"+(kind==="crit"?" crit":kind==="heal"?" heal":"");el.textContent=text;floatingLayer.appendChild(el);
@@ -602,7 +591,6 @@ function updateDamageNumbers(dt){
  }
 }
 
-// خريطة مصغرة
 const minimapCanvas=document.getElementById("minimap"),minimapCtx=minimapCanvas.getContext("2d");
 const aliveCountEl=document.getElementById("aliveCount"),bossDistEl=document.getElementById("bossDist"),nearestDistEl=document.getElementById("nearestDist");
 function drawEdgePointer(center,radius,worldDx,worldDz,color,size=6.5){
@@ -657,7 +645,6 @@ function drawMinimap(){
  minimapCtx.fillText("N",center,7);minimapCtx.fillText("S",center,size-7);minimapCtx.fillText("W",7,center);minimapCtx.fillText("E",size-7,center);
 }
 
-// جسيمات وأصوات
 const particles=[],particleGeo=new THREE.BoxGeometry(0.22,0.22,0.22);
 function spawnParticles(x,y,z,color,count=8,speed=5.5,size=1){
  for(let i=0;i<count;i++){
@@ -704,8 +691,7 @@ function playHealSound(){playTone("sine",440,880,0.24,0.13);}
 function playHurtSound(){playTone("sawtooth",170,62,0.2,0.14);}
 function playLevelUpSound(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>playTone("triangle",f,f*1.02,0.2,0.13),i*90));}
 
-// الحفظ والتقدم
-const SAVE_KEY="territory_wars_3d_save_v2";
+const SAVE_KEY="territory_wars_3d_save_v3";
 let level=1,xp=0,silver=0,gold=0,maxHealth=100,health=100,armorLevel=1,swordLevel=1,damage=10,defense=0;
 let attackCooldown=0,hurtCooldown=0,isGameOver=false;
 
@@ -748,9 +734,9 @@ function loadProgress(){
   swordLevel=THREE.MathUtils.clamp(Number(d.swordLevel)||1,1,25);
   potions=THREE.MathUtils.clamp(Number(d.potions ?? 2),0,10);
   if(Array.isArray(d.ownedWeapons)&&d.ownedWeapons.length)ownedWeapons=[...new Set(["knight_sword",...d.ownedWeapons])];
-  if(Array.isArray(d.ownedArmors)&&d.ownedArmors.length)ownedArmors=[...new Set(["leather_armor",...d.ownedArmors])];
+  if(Array.isArray(d.ownedArmors)&&d.ownedArmors.length)ownedArmors=[...new Set(["leather_armor","royal_aegis",...d.ownedArmors])];
   equippedWeapon=ownedWeapons.includes(d.equippedWeapon)?d.equippedWeapon:"knight_sword";
-  equippedArmor=ownedArmors.includes(d.equippedArmor)?d.equippedArmor:"leather_armor";
+  equippedArmor=ownedArmors.includes(d.equippedArmor)?d.equippedArmor:"royal_aegis";
   maxHealth=computeMaxHealth();damage=computeDamage();defense=computeDefense();
   health=THREE.MathUtils.clamp(Number(d.health)||maxHealth,1,maxHealth);
   return true;
@@ -770,12 +756,10 @@ applyGearVisuals();
 
 function updateHUD(){
  normalizeCurrency();
- const prevMax=maxHealth;
- maxHealth=computeMaxHealth();
+ const prevMax=maxHealth;maxHealth=computeMaxHealth();
  if(maxHealth>prevMax)health=Math.min(maxHealth,health+(maxHealth-prevMax));
  health=Math.min(health,maxHealth);
- defense=computeDefense();damage=computeDamage();
- applyGearVisuals();
+ defense=computeDefense();damage=computeDamage();applyGearVisuals();
 
  const needed=level*100,ratio=level>=100?1:Math.max(0,Math.min(1,xp/needed));
  document.getElementById("level").textContent=level;
@@ -801,7 +785,6 @@ function updateHUD(){
  if(gearModal.style.display==="flex")renderGearGrid();
 }
 
-// لوحة العتاد التفاعلية
 const gearModal=document.getElementById("gearModal"),gearGrid=document.getElementById("gearGrid");
 function openGearModal(){if(isGameOver)return;ensureAudioContext();renderGearGrid();gearModal.style.display="flex";}
 function closeGearModal(){gearModal.style.display="none";}
@@ -818,68 +801,31 @@ document.querySelectorAll(".gear-tab").forEach(tab=>{
 
 function renderGearGrid(){
  const isWeapons=activeGearTab==="weapons";
- const list=isWeapons?WEAPONS:ARMORS;
- const owned=isWeapons?ownedWeapons:ownedArmors;
- const equippedId=isWeapons?equippedWeapon:equippedArmor;
+ const list=isWeapons?WEAPONS:ARMORS,owned=isWeapons?ownedWeapons:ownedArmors,equippedId=isWeapons?equippedWeapon:equippedArmor;
  gearGrid.innerHTML="";
-
  for(const item of list){
   const isOwned=owned.includes(item.id),isEq=equippedId===item.id;
   const card=document.createElement("div");
   card.className="gear-item"+(isEq?" equipped":!isOwned?" locked":"");
   const statText=isWeapons?`+${item.bonusDmg} هجوم`:`+${item.bonusDef} دفاع • +${item.bonusHp} صحة`;
-  card.innerHTML=`
-   <div class="gear-top"><span class="gear-name">${item.name}</span><span class="gear-badge">${statText}</span></div>
-   <div class="gear-desc">${item.desc}</div>
-   <div class="gear-actions"></div>
-  `;
-  const actions=card.querySelector(".gear-actions");
-  const btn=document.createElement("button");
-  if(isEq){
-   btn.className="gear-btn btn-equipped";btn.textContent="✓ مجهّز";btn.disabled=true;
-  }else if(isOwned){
-   btn.className="gear-btn btn-equip";btn.textContent="تجهيز";
-   btn.onclick=()=>{
-    if(isWeapons)equippedWeapon=item.id;else equippedArmor=item.id;
-    updateHUD();saveProgress();showMessage(`تم تجهيز ${item.name}`);
-   };
-  }else{
-   btn.className="gear-btn btn-buy";btn.textContent=`شراء (${formatCost(item.price)})`;
-   btn.disabled=getTotalSilver()<item.price;
-   btn.onclick=()=>{
-    if(!spendSilver(item.price))return;
-    owned.push(item.id);
-    if(isWeapons)equippedWeapon=item.id;else equippedArmor=item.id;
-    playLevelUpSound();updateHUD();saveProgress();showMessage(`تم شراء وتجهيز ${item.name}!`);
-   };
-  }
+  card.innerHTML=`<div class="gear-top"><span class="gear-name">${item.name}</span><span class="gear-badge">${statText}</span></div><div class="gear-desc">${item.desc}</div><div class="gear-actions"></div>`;
+  const actions=card.querySelector(".gear-actions"),btn=document.createElement("button");
+  if(isEq){btn.className="gear-btn btn-equipped";btn.textContent="✓ مجهّز";btn.disabled=true;}
+  else if(isOwned){btn.className="gear-btn btn-equip";btn.textContent="تجهيز";btn.onclick=()=>{if(isWeapons)equippedWeapon=item.id;else equippedArmor=item.id;updateHUD();saveProgress();showMessage(`تم تجهيز ${item.name}`);};}
+  else{btn.className="gear-btn btn-buy";btn.textContent=`شراء (${formatCost(item.price)})`;btn.disabled=getTotalSilver()<item.price;btn.onclick=()=>{if(!spendSilver(item.price))return;owned.push(item.id);if(isWeapons)equippedWeapon=item.id;else equippedArmor=item.id;playLevelUpSound();updateHUD();saveProgress();showMessage(`تم شراء وتجهيز ${item.name}!`);};}
   actions.appendChild(btn);gearGrid.appendChild(card);
  }
 }
 
-document.getElementById("modalSwordUpgrade").addEventListener("click",()=>{
- if(swordLevel>=25)return;const cost=swordLevel*250;
- if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost));return;}
- swordLevel++;updateHUD();saveProgress();playLevelUpSound();spawnLevelUpEffect();
-});
-document.getElementById("modalArmorUpgrade").addEventListener("click",()=>{
- if(armorLevel>=25)return;const cost=armorLevel*200;
- if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost));return;}
- armorLevel++;updateHUD();saveProgress();playLevelUpSound();
-});
+document.getElementById("modalSwordUpgrade").addEventListener("click",()=>{if(swordLevel>=25)return;const cost=swordLevel*250;if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost));return;}swordLevel++;updateHUD();saveProgress();playLevelUpSound();spawnLevelUpEffect();});
+document.getElementById("modalArmorUpgrade").addEventListener("click",()=>{if(armorLevel>=25)return;const cost=armorLevel*200;if(!spendSilver(cost)){showMessage("تحتاج إلى "+formatCost(cost));return;}armorLevel++;updateHUD();saveProgress();playLevelUpSound();});
 
 function addSilver(amount){silver+=amount;normalizeCurrency();saveProgress();}
-function showMessage(t){
- const el=document.getElementById("message");el.textContent=t;el.style.display="block";
- clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.display="none",2500);
-}
+function showMessage(t){const el=document.getElementById("message");el.textContent=t;el.style.display="block";clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.display="none",2500);}
 
 function useOrBuyPotion(){
  if(isGameOver)return;ensureAudioContext();
- if(potions<=0){
-  if(!spendSilver(60)){showMessage("تحتاج إلى 60 فضة لشراء جرعة شفاء");return;}
-  potions++;showMessage("اشتريت جرعة شفاء!");updateHUD();saveProgress();return;
- }
+ if(potions<=0){if(!spendSilver(60)){showMessage("تحتاج إلى 60 فضة لشراء جرعة شفاء");return;}potions++;showMessage("اشتريت جرعة شفاء!");updateHUD();saveProgress();return;}
  if(health>=maxHealth){showMessage("صحتك مكتملة بالفعل");return;}
  potions--;const healAmt=Math.round(maxHealth*0.45);health=Math.min(maxHealth,health+healAmt);
  playHealSound();spawnParticles(player.position.x,1.4,player.position.z,0x52b788,12,4.5,0.9);
@@ -890,10 +836,7 @@ potionButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropaga
 
 function gainXP(amount){
  xp+=amount;let leveledUp=false;
- while(level<100&&xp>=level*100){
-  xp-=level*100;level++;maxHealth=computeMaxHealth();health=maxHealth;leveledUp=true;
-  spawnLevelUpEffect();spawnLevelUpText(level);showMessage("ارتقيت إلى المستوى "+level+"!");
- }
+ while(level<100&&xp>=level*100){xp-=level*100;level++;maxHealth=computeMaxHealth();health=maxHealth;leveledUp=true;spawnLevelUpEffect();spawnLevelUpText(level);showMessage("ارتقيت إلى المستوى "+level+"!");}
  if(leveledUp)playLevelUpSound();updateHUD();saveProgress();
 }
 
@@ -917,10 +860,7 @@ function updateMonsterHealthBar(m){
 const monsters=[],respawnTimers=[];
 function clearRespawnTimers(){while(respawnTimers.length)clearTimeout(respawnTimers.pop());}
 function clearAllMonsters(){for(const m of monsters){scene.remove(m.group);if(m.healthBar.material.map)m.healthBar.material.map.dispose();m.healthBar.material.dispose();}monsters.length=0;}
-function computeMonsterLevel(type){
- const offset=type==="boss"?3:type==="dragon"?2:type==="ogre"?1:0;
- return Math.max(1,level+offset+monsterWaveTier-1+Math.floor(Math.random()*2));
-}
+function computeMonsterLevel(type){const offset=type==="boss"?3:type==="dragon"?2:type==="ogre"?1:0;return Math.max(1,level+offset+monsterWaveTier-1+Math.floor(Math.random()*2));}
 function createMonster(type,x,z){
  const group=new THREE.Group(),rig=new THREE.Group();group.add(rig);
  const mLevel=computeMonsterLevel(type),mult=1+(mLevel-1)*0.24;
@@ -936,9 +876,7 @@ function createMonster(type,x,z){
  const eyeMat=new THREE.MeshStandardMaterial({color:0xff2222,emissive:0x770000});
  for(let s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.09*scale,8,8),eyeMat);eye.position.set(s*.19*scale,2.03*scale,.76*scale);rig.add(eye);}
  const wings=[];
- if(type==="dragon"||type==="boss"){
-  for(let s of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.6*scale,.12*scale,1.1*scale),new THREE.MeshStandardMaterial({color}));wing.position.set(s*1.1*scale,1.45*scale,0);wing.rotation.z=s*.35;rig.add(wing);wings.push({mesh:wing,side:s});}
- }
+ if(type==="dragon"||type==="boss"){for(let s of [-1,1]){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.6*scale,.12*scale,1.1*scale),new THREE.MeshStandardMaterial({color}));wing.position.set(s*1.1*scale,1.45*scale,0);wing.rotation.z=s*.35;rig.add(wing);wings.push({mesh:wing,side:s});}}
  const legMat=new THREE.MeshStandardMaterial({color:0x2e2420}),legs=[];
  [[-0.42,0.42],[0.42,0.42],[-0.42,-0.32],[0.42,-0.32]].forEach(([lx,lz],idx)=>{
   const pivot=new THREE.Group();pivot.position.set(lx*scale,0.68*scale,lz*scale);
