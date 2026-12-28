@@ -3,812 +3,287 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Territory Wars 3D — Four Realms & Cities</title>
+<title>Desert Dominion 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1118;font-family:Arial,sans-serif;color:white;touch-action:none;user-select:none}
-canvas{display:block;touch-action:none}
-#damageFlash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(circle,transparent 52%,#ff1e4288 100%);transition:opacity .14s ease-out}
-#lightningFlash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:#e8f4ff;transition:opacity .08s ease-out}
-#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;z-index:5}
-.panel{background:linear-gradient(145deg,#101a24e8,#0a121be0);border:1px solid #8ecae644;border-radius:12px;padding:7px 10px;font-size:12px;line-height:1.72;backdrop-filter:blur(6px);box-shadow:0 4px 16px #00000066}
-#stats{max-width:62%}#resources{text-align:left;min-width:136px}
-#realmBanner{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;background:#1d3557cc;border:1px solid #90e0ef88;color:#caf0f8;font-weight:bold;font-size:11px}
-#bossBarWrap{display:none;position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(340px,44vw);background:#1a090ce8;border:2px solid #ff4d6d;border-radius:10px;padding:5px 9px 6px;z-index:8;pointer-events:none;box-shadow:0 4px 20px #ff2e6355}
-#bossBarHeader{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;color:#ffd6dc;margin-bottom:4px;gap:6px}
-#bossBarTrack{width:100%;height:11px;background:#2b1114;border-radius:6px;overflow:hidden;border:1px solid #ffffff44}
-#bossBarFill{width:100%;height:100%;background:linear-gradient(90deg,#ff2e63,#ff6b35,#ffd166);transition:width 0.12s ease-out}
-#healthWrap{position:absolute;top:124px;left:50%;transform:translateX(-50%);width:186px;background:#161c22;border:1.5px solid #e9f5ff;border-radius:999px;overflow:hidden;height:14px;z-index:5;box-shadow:0 2px 10px #00000088}
-#healthBar{height:100%;width:100%;background:linear-gradient(90deg,#1ea853,#4be382);transition:width .12s ease-out}
-#message{position:absolute;top:148px;left:50%;transform:translateX(-50%);background:#0b131ce6;border:1px solid #ffd16655;padding:7px 14px;border-radius:999px;font-size:12.5px;z-index:5;text-align:center;pointer-events:none;max-width:90%;box-shadow:0 4px 14px #00000077}
-#minimapWrap{position:absolute;top:174px;left:10px;width:112px;pointer-events:none;z-index:6}
-#minimap{width:112px;height:112px;border-radius:50%;background:#0c171fe8;border:2px solid #9ec5e5cc;box-shadow:0 4px 16px #00000099;display:block}
-#minimapBadge{position:absolute;top:99px;left:50%;transform:translateX(-50%);background:#101820f2;border:1px solid #ffffff66;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:bold;color:#ffd166;white-space:nowrap}
-#radarPointers{margin-top:11px;background:#101820e6;border:1px solid #ffffff44;border-radius:8px;padding:4px 6px;font-size:10px;line-height:1.45;color:#e9f5ff;text-align:right;white-space:nowrap}
-#controls{position:absolute;bottom:44px;left:0;right:0;height:165px;pointer-events:none;z-index:10}
-#joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff1a;border:2.5px solid #ffffff66;pointer-events:auto;touch-action:none;backdrop-filter:blur(3px)}
-#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b9d1e6);border:2px solid #fff;box-shadow:0 4px 12px #00000066}
-#attack{position:absolute;right:20px;bottom:14px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8b4a,#b52d14);border:4px solid #ffd6a5;color:white;font-size:18px;font-weight:bold;pointer-events:auto;touch-action:none;box-shadow:0 6px 18px #b52d1466}
-#spinAttack{position:absolute;right:122px;bottom:20px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9d4edd,#3c096c);border:3px solid #e0aaff;color:white;font-size:11px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
-#spinAttack.cooldown,#bowSkill.cooldown,#shieldSkill.cooldown,#healSkillBtn.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
-#bowSkill{position:absolute;right:198px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#38b2a3,#14534c);border:3px solid #9ef0e6;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
-#shieldSkill{position:absolute;right:270px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5ca0ff,#1d3557);border:3px solid #a8d9ff;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
-#healSkillBtn{position:absolute;right:342px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#52b788,#1b4332);border:3px solid #b7e4c7;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
-#potionButton{position:absolute;right:20px;bottom:116px;width:92px;height:44px;border-radius:11px;background:linear-gradient(135deg,#25965c,#145736);border:2px solid #8cf0b1;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
-#gearButton{position:absolute;right:120px;bottom:116px;width:116px;height:44px;border-radius:11px;background:linear-gradient(135deg,#2b4c7e,#6a388c);border:2px solid #ffd166;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.15;box-shadow:0 3px 12px #00000066}
-#cityButton{position:absolute;right:244px;bottom:116px;width:96px;height:44px;border-radius:11px;background:linear-gradient(135deg,#1d5c96,#14746f);border:2px solid #90e0ef;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
-#soundButton{position:absolute;right:346px;bottom:116px;width:42px;height:44px;border-radius:11px;background:#1f3547;border:2px solid #9ec5e5;color:white;font-weight:bold;font-size:17px;pointer-events:auto;touch-action:none}
-#blacksmithPromptBtn{display:none;position:fixed;bottom:248px;left:50%;transform:translateX(-50%);z-index:22;padding:10px 18px;border-radius:999px;border:2px solid #ffbe0b;background:linear-gradient(135deg,#8b3a12,#c85a17);color:#fff;font-weight:bold;font-size:13px;box-shadow:0 6px 18px #00000099;cursor:pointer}
-#hint{position:absolute;bottom:214px;left:50%;transform:translateX(-50%);font-size:11px;background:#0009;padding:6px 11px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:5}
-#xpBarWrap{position:fixed;bottom:8px;left:10px;right:10px;height:24px;background:#0e1722eb;border:1px solid #8ecae688;border-radius:999px;overflow:hidden;z-index:15;pointer-events:none;box-shadow:0 3px 12px #00000099}
-#xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec,#ffbe0b);transition:width 0.18s ease-out}
-#xpBarText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;gap:6px}
-.modal-bg{display:none;position:fixed;inset:0;background:#000000b8;z-index:28;align-items:center;justify-content:center;padding:16px;touch-action:auto}
-.modal-card{width:min(520px,95vw);max-height:86vh;overflow:auto;background:#101923f7;border:2px solid #ffd16688;border-radius:18px;padding:18px 16px;box-shadow:0 18px 45px #000000cc}
-.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff26;padding-bottom:10px;margin-bottom:14px}
-.modal-header h2{margin:0;font-size:18px;color:#ffd166}
-.close-btn{background:#3a1d24;border:1.5px solid #ff758f;color:#fff;border-radius:10px;padding:6px 12px;font-weight:bold;cursor:pointer}
-.gear-tabs,.ws-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.gear-tab,.ws-tab{flex:1;min-width:88px;padding:8px 8px;border-radius:10px;border:1.5px solid #ffffff33;background:#182636;color:#dcefff;font-weight:bold;cursor:pointer;font-size:11.5px}
-.gear-tab.active,.ws-tab.active{background:linear-gradient(135deg,#2a6f97,#5e2ca5);border-color:#ffd166;color:#fff}
-.gear-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:14px}
-.gear-item,.ws-box{background:#182433;border:1.5px solid #ffffff29;border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px}
-.gear-item.equipped{border-color:#52b788}
-.gear-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.gear-name{font-weight:bold;font-size:14px;color:#fff}
-.gear-badge{font-size:10.5px;padding:2px 7px;border-radius:999px;background:#26394d;color:#ffd166;white-space:nowrap}
-.gear-desc{font-size:11.5px;color:#c3d4e3;line-height:1.45}
-.gear-btn,.ws-btn{padding:8px 10px;border:none;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;color:#fff;background:#2d6a4f;border:1px solid #74c69d}
-.ws-btn.gold{background:#b5651d;border-color:#ffbe0b}
-.ws-btn.duel{background:#9e2a2b;border-color:#ff758f}
-.travel-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.travel-btn{flex:1;min-width:100px;padding:7px 8px;border-radius:9px;border:1px solid #90e0ef88;background:#16283a;color:#caf0f8;font-weight:bold;font-size:11px;cursor:pointer}
-#gameOverOverlay{display:none;position:fixed;inset:0;background:#000000b8;z-index:30;align-items:center;justify-content:center;padding:20px}
-#gameOverCard{background:#121b24f2;border:2px solid #ffffff55;border-radius:16px;padding:22px 20px;width:min(340px,92vw);text-align:center}
-#respawnBtn{width:100%;padding:12px 14px;border-radius:11px;border:2px solid #8cf0b1;background:linear-gradient(#27b85e,#177b3d);font-size:15px;font-weight:bold;color:white;cursor:pointer}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b20;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:linear-gradient(145deg,#243342eF,#101923eF);border:2px solid #d5b16c;border-radius:12px;box-shadow:0 3px 0 #634b2c,0 5px 15px #0008;padding:7px 10px;text-shadow:1px 2px 2px #000}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+#teams{position:absolute;top:64px;left:50%;transform:translateX(-50%);min-width:180px;text-align:center}
+#timer{font-size:19px;font-weight:bold;color:#ffe49a}
+#score{font-size:19px;font-weight:900;direction:ltr}
+.blue{color:#62c9ff}.red{color:#ff7770}
+#resources{font-size:13px;line-height:1.7}
+#baseStatus{position:absolute;top:115px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:12px}
+.health{height:7px;background:#451c1c;border:1px solid #111;border-radius:8px;overflow:hidden;margin-top:4px;width:100px}
+.health i{display:block;height:100%;background:linear-gradient(90deg,#65e36e,#b9f56c)}
+#bottom{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+#build{pointer-events:auto;border:2px solid #f1d39b;border-radius:12px;background:linear-gradient(#f6dca5,#a76a35);color:#38200d;font-weight:900;padding:12px 15px;font-size:16px;box-shadow:0 4px 0 #57351c}
+#skills{display:flex;gap:7px;pointer-events:auto}
+.skill{width:54px;height:58px;border:2px solid #d7e8ff;border-radius:12px;background:linear-gradient(145deg,#4a8eb7,#172b50);box-shadow:0 4px 0 #10182b;color:#fff;font-size:23px;position:relative}
+.skill small{display:block;font-size:10px}
+#joystick{position:absolute;bottom:90px;left:18px;width:112px;height:112px;border-radius:50%;border:2px solid #ffffff66;background:#18212b55;pointer-events:auto;display:none}
+#stick{position:absolute;width:44px;height:44px;border-radius:50%;background:#e7d2a0cc;border:2px solid white;left:32px;top:32px}
+#toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:bold;font-size:20px;text-align:center;text-shadow:2px 3px 4px #000;display:none}
+#modal{position:absolute;inset:0;background:#070b11c9;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto}
+.dialog{width:min(440px,100%);max-height:90%;overflow:auto;background:linear-gradient(145deg,#31475b,#121d2b);border:3px solid #e2bd75;border-radius:20px;padding:18px;text-align:center;box-shadow:0 15px 40px #000b}
+.dialog h1{margin:2px 0 8px;color:#ffdc91;font-size:26px}
+.dialog p{line-height:1.6;color:#e7eaf0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{border:2px solid #ffe0a3;border-radius:11px;padding:12px 8px;background:linear-gradient(#f6d38b,#a96b30);font-weight:900;color:#34200e;font-size:15px}
+.btn.secondary{background:linear-gradient(#6ca9d1,#285078);color:white;border-color:#b9e4ff}
+#notice{font-size:12px;color:#b8c8d8;margin-top:12px}
+#buildMenu{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);display:none;gap:6px;pointer-events:auto;background:#111d2aee;padding:8px;border:2px solid #d8b776;border-radius:12px}
+.buildItem{background:#d8b776;color:#24170c;border:0;border-radius:8px;padding:9px;font-weight:bold}
+#mini{position:absolute;right:10px;bottom:92px;font-size:11px;color:#fff;background:#101923bb;padding:5px 8px;border-radius:8px}
+@media(min-width:700px){#joystick{display:none}#bottom{left:24px;right:24px;bottom:18px}#top{left:20px;right:20px}}
 </style>
 </head>
 <body>
-
-<div id="damageFlash"></div>
-<div id="lightningFlash"></div>
-
+<div id="game"></div>
 <div id="hud">
- <div class="panel" id="stats">
-  <span id="realmBanner">🏰 إقليم البشر • مدينة أوريون</span><br>
-  ⚔️ المستوى: <span id="level">1</span> | 🗡️ <span id="damage">10</span> | 🛡️ <span id="defense">5</span> | 🏅 نقابة م<span id="guildRank">1</span><br>
-  🎒 <span id="equippedWeaponName">سيف الفرسان</span> • <span id="equippedArmorName">درع الجلد</span><br>
-  ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span> | ✨ نقاط: <span id="skillPointsHud">0</span> <span id="buffStatus"></span>
+ <div id="top">
+  <div class="panel"><div id="resources">🪙 <b id="gold">300</b><br>💎 <b id="gems">5</b><br>⚔️ <b id="troops">0</b></div></div>
+  <div class="panel" style="text-align:center"><div style="font-weight:bold;color:#ffe09a">DESERT DOMINION</div><div style="font-size:11px">ساحة الرمال</div></div>
+  <div class="panel" style="text-align:left"><div>🏆 <b id="rank">المبتدئ</b></div><div style="font-size:11px">المستوى <b id="level">1</b></div></div>
  </div>
- <div class="panel" id="resources">
-  ❤️ <span id="health">100</span>/<span id="maxHealth">100</span><br>
-  🧪 جرع: <span id="potions">2</span> | ⚔️ انتصارات: <span id="duelWins">0</span><br>
-  🪙 الفضة: <span id="silver">0</span> | 🥇 <span id="gold">0</span><br>
-  <span id="timeLabel">☀️ نهار</span> • <span id="weatherLabel">🌤️ صحو</span>
+ <div id="teams" class="panel"><div id="timer">03:00</div><div id="score"><span class="blue" id="blueCount">0</span> VS <span class="red" id="redCount">0</span></div></div>
+ <div id="baseStatus">
+  <div class="panel"><span class="blue">🏰 قاعدتك</span><div class="health"><i id="blueHP" style="width:100%"></i></div></div>
+  <div class="panel"><span class="red">🏰 قاعدة العدو</span><div class="health"><i id="redHP" style="width:100%"></i></div></div>
  </div>
-</div>
-
-<div id="bossBarWrap" aria-live="polite">
- <div id="bossBarHeader"><span>👑 زعيم الوحوش <span id="bossLevelTag">Lv.1</span></span><span id="bossHpText">1000/1000</span></div>
- <div id="bossBarTrack"><div id="bossBarFill"></div></div>
-</div>
-
-<div id="minimapWrap">
- <canvas id="minimap" width="112" height="112"></canvas>
- <div id="minimapBadge">👾 <span id="aliveCount">0</span></div>
- <div id="radarPointers">👑 الزعيم: <span id="bossDist">--</span><br>👾 الأقرب: <span id="nearestDist">--</span></div>
-</div>
-
-<div id="healthWrap"><div id="healthBar"></div></div>
-<div id="message">تجول بين المدن الأربع وزر الورش والحلقة</div>
-<div id="hint">العصا للحركة — 🏛️ الورش لفتح خدمات المدينة — 🎒 العتاد للأسلحة والدروع</div>
-
-<button id="blacksmithPromptBtn">🔨 الحداد</button>
-
-<div id="controls">
- <div id="joystick"><div id="knob"></div></div>
- <button id="healSkillBtn">💚<br>علاج</button>
- <button id="shieldSkill">🛡️<br>درع</button>
- <button id="bowSkill">🏹<br>قوية</button>
- <button id="spinAttack">🌀<br>دائرية</button>
- <button id="attack">⚔️<br>هجوم</button>
- <button id="soundButton">🔊</button>
- <button id="cityButton">🏛️ الورش<br>والمدينة</button>
- <button id="gearButton">🎒 العتاد<br>أسلحة ودروع</button>
- <button id="potionButton">🧪 جرعة</button>
-</div>
-
-<div id="xpBarWrap"><div id="xpBarFill"></div><div id="xpBarText">⭐ الخبرة: <span id="xpBottom">0</span> / <span id="neededBottom">100</span> (<span id="xpPercent">0%</span>)</div></div>
-
-<div id="cityModal" class="modal-bg" role="dialog" aria-modal="true">
- <div class="modal-card">
-  <div class="modal-header">
-   <h2 id="cityModalTitle">🏛️ ورش المدينة</h2>
-   <button id="closeCityBtn" class="close-btn">✕ إغلاق</button>
+ <div id="joystick"><div id="stick"></div></div>
+ <div id="mini">اسحب لتحريك الكاميرا • اضغط بناء لإنشاء الوحدات</div>
+ <div id="bottom">
+  <button id="build">🔨 بناء / تدريب</button>
+  <div id="skills">
+   <button class="skill" id="skill1">🔥<small>قصف</small></button>
+   <button class="skill" id="skill2">🛡️<small>درع</small></button>
+   <button class="skill" id="skill3">⚡<small>اندفاع</small></button>
   </div>
-  <div class="ws-tabs">
-   <button class="ws-tab active" data-ws="forge">🔨 الحدادة والتطوير</button>
-   <button class="ws-tab" data-ws="craft">🛡️ تصنيع العتاد</button>
-   <button class="ws-tab" data-ws="alchemy">🧪 صناعة الجرعات</button>
-   <button class="ws-tab" data-ws="guild">🏛️ مركز النقابة</button>
-   <button class="ws-tab" data-ws="duel">⚔️ حلبة المبارزة</button>
-   <button class="ws-tab" data-ws="altar">✨ مذبح وترحال</button>
+ </div>
+ <div id="buildMenu">
+  <button class="buildItem" data-type="warrior">⚔️ محارب<br>80🪙</button>
+  <button class="buildItem" data-type="archer">🏹 رامٍ<br>100🪙</button>
+  <button class="buildItem" data-type="tank">🛡️ مدرّع<br>150🪙</button>
+  <button class="buildItem" data-type="tower">🏯 برج<br>180🪙</button>
+ </div>
+ <div id="toast"></div>
+ <div id="modal">
+  <div class="dialog">
+   <h1>🏜️ DESERT DOMINION 3D</h1>
+   <p>قد جيشك، ابنِ دفاعاتك، واهزم قاعدة الخصم في معركة استراتيجية ثلاثية الأبعاد.</p>
+   <div style="display:flex;justify-content:space-around;font-size:13px;margin:12px 0">
+    <span>🔵 فريقك</span><span>⚔️ قتال تلقائي</span><span>🔴 الخصم</span>
+   </div>
+   <div class="actions">
+    <button class="btn" id="start">ابدأ المعركة</button>
+    <button class="btn secondary" id="deck">🃏 الجيش والبطاقات</button>
+    <button class="btn secondary" id="shop">🛒 المتجر</button>
+    <button class="btn secondary" id="how">❔ طريقة اللعب</button>
+   </div>
+   <div id="notice">نسخة متصفح تجريبية قابلة للعب • احفظ الملف باسم index.html</div>
   </div>
-  <div id="cityWsContent" class="ws-box"></div>
  </div>
 </div>
-
-<div id="gearModal" class="modal-bg" role="dialog" aria-modal="true">
- <div class="modal-card">
-  <div class="modal-header">
-   <h2>🎒 لوحة الأسلحة والدروع</h2>
-   <button id="closeGearBtn" class="close-btn">✕ إغلاق</button>
-  </div>
-  <div class="gear-tabs">
-   <button class="gear-tab active" data-tab="weapons">🗡️ الأسلحة</button>
-   <button class="gear-tab" data-tab="armors">🛡️ الدروع</button>
-  </div>
-  <div id="gearGrid" class="gear-grid"></div>
- </div>
-</div>
-
-<div id="gameOverOverlay" role="dialog" aria-modal="true">
- <div id="gameOverCard">
-  <h2>💀 لقد هُزمت</h2>
-  <p>سيتم إحياءك مع الاحتفاظ بكامل تقدمك المحفوظ.</p>
-  <button id="respawnBtn">🔄 إعادة تشغيل سريع</button>
- </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-// ==================================
-// نظام الشخصية والمستويات
-// ==================================
-const heroSystem = {
-    level: 1,
-    maxLevel: 100,
-    xp: 0,
-    silver: 0,
-    gold: 0,
-    baseHealth: 100,
-    baseAttack: 10,
-    baseDefense: 5,
-    health: 100,
-    maxHealth: 100,
-    attack: 10,
-    defense: 5,
-    skillPoints: 0,
-
-    getStats() {
-        return {
-            maxHealth: this.baseHealth + (this.level - 1) * 50,
-            attack: this.baseAttack + (this.level - 1) * 5,
-            defense: this.baseDefense + (this.level - 1)
-        };
-    },
-
-    updateStats() {
-        const stats = this.getStats();
-        this.maxHealth = stats.maxHealth;
-        this.attack = stats.attack;
-        this.defense = stats.defense;
-        this.health = Math.min(this.health, this.maxHealth);
-    },
-
-    requiredXP() {
-        return this.level * 100;
-    },
-
-    gainXP(amount) {
-        if (this.level >= this.maxLevel) return;
-        this.xp += amount;
-        while (this.level < this.maxLevel && this.xp >= this.requiredXP()) {
-            this.xp -= this.requiredXP();
-            this.level++;
-            this.skillPoints++;
-            this.updateStats();
-            this.health = this.maxHealth;
-            showMessage("ارتفع مستواك إلى: " + this.level);
-        }
-    }
-};
-heroSystem.updateStats();
-
-// ==================================
-// مهارات الشخصية
-// ==================================
-const heroSkills = {
-    powerStrike: {
-        name: "ضربة قوية",
-        level: 1,
-        damageMultiplier: 2,
-        cooldown: 5000,
-        lastUse: 0
-    },
-    whirlwind: {
-        name: "الضربة الدائرية",
-        level: 1,
-        damageMultiplier: 1.5,
-        cooldown: 10000,
-        lastUse: 0
-    },
-    ironShield: {
-        name: "الدرع الحديدي",
-        level: 1,
-        defenseBonus: 20,
-        duration: 5000,
-        cooldown: 15000,
-        lastUse: 0
-    },
-    healing: {
-        name: "العلاج",
-        level: 1,
-        healAmount: 100,
-        cooldown: 20000,
-        lastUse: 0
-    }
-};
-
-// ==================================
-// تشغيل المهارات
-// ==================================
-function useHeroSkill(skillName) {
-    const skill = heroSkills[skillName];
-    if (!skill) return false;
-    const now = Date.now();
-    if (now - skill.lastUse < skill.cooldown) {
-        return false;
-    }
-    skill.lastUse = now;
-
-    if (skillName === "powerStrike") {
-        return {
-            type: "damage",
-            damage: Math.floor(computeDamage() * skill.damageMultiplier)
-        };
-    }
-    if (skillName === "whirlwind") {
-        return {
-            type: "areaDamage",
-            damage: Math.floor(computeDamage() * skill.damageMultiplier)
-        };
-    }
-    if (skillName === "ironShield") {
-        return {
-            type: "defense",
-            bonus: skill.defenseBonus,
-            duration: skill.duration
-        };
-    }
-    if (skillName === "healing") {
-        const maxHp = computeMaxHealth();
-        const amount = Math.min(skill.healAmount, maxHp - heroSystem.health);
-        heroSystem.health += amount;
-        return { type: "heal", amount };
-    }
-    return false;
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,ground,blueBase,redBase;
+let units=[],buildings=[],effects=[],rocks=[],running=false,gameOver=false;
+let gold=300,gems=5,level=1,blueHP=100,redHP=100,timeLeft=180;
+let cooldown={bomb:0,shield:0,dash:0},shieldTime=0,spawnClock=0,enemyClock=0,uiClock=0;
+let cameraTarget=new THREE.Vector3(0,0,0),drag=null,lastPointer=null,camYaw=0,camPitch=0.85;
+const ARENA=27;
+const mat=(c,rough=1,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const mats={sand:mat('#c99e61'),sand2:mat('#d8b77d'),rock:mat('#76604b'),rock2:mat('#a58a6a'),blue:mat('#238fd0'),blue2:mat('#8bdcff'),red:mat('#bd3b35'),red2:mat('#ff9a72'),gold:mat('#e6b74d'),dark:mat('#30343a'),green:mat('#657b43'),white:mat('#eee0bf')};
+function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(rt,rb,h,material,x,y,z,parent=scene,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function makeTower(team,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const color=team==='blue'?mats.blue:mats.red;
+ cylinder(1.15,1.3,.5,mats.dark,0,.25,0,g,8);
+ box(1.5,1.5,1.5,color,0,1.1,0,g);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(1.25,.9,4),team==='blue'?mats.blue2:mats.red2);roof.position.y=2.25;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);
+ box(.16,.8,.16,mats.gold,0,2.9,0,g);
+ return g;
 }
-
-const MAP_SIZE=460,WORLD_BOUND=205,WATCHTOWER_POS={x:-155,z:-150},CAMP_POS={x:155,z:145};
-const CITIES=[
- {id:"humans",name:"أوريون",realm:"إقليم البشر",icon:"🏰",x:-102,z:-102,color:"#90e0ef",bg:"#1d3557cc",roof:0x2b6cb0,wall:0xd8d2c5,glow:0x90e0ef},
- {id:"elves",name:"سيلفان",realm:"إقليم الإيلف",icon:"✨",x:102,z:-102,color:"#c77dff",bg:"#3c1654cc",roof:0x7b2cbf,wall:0x9ad1d4,glow:0xe0aaff},
- {id:"amphibians",name:"ثالاسا",realm:"إقليم البرمائيين",icon:"🌊",x:-102,z:102,color:"#48cae4",bg:"#0b4f6ccc",roof:0x0096c7,wall:0x74a8a4,glow:0x48cae4},
- {id:"beasts",name:"كراغ",realm:"إقليم الوحوش",icon:"🔥",x:102,z:102,color:"#ffb703",bg:"#5a1818cc",roof:0x9b2226,wall:0x5c3c28,glow:0xff9f1c}
-];
-function getRealmAt(x,z){
- if(x<0&&z<0)return CITIES[0];
- if(x>=0&&z<0)return CITIES[1];
- if(x<0&&z>=0)return CITIES[2];
- return CITIES[3];
+function makeBase(team,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const color=team==='blue'?mats.blue:mats.red, light=team==='blue'?mats.blue2:mats.red2;
+ box(4.2,.7,4,color,0,.35,0,g);
+ box(3.1,1.8,3,mats.dark,0,1.3,0,g);
+ box(3.3,.35,3.2,light,0,2.35,0,g);
+ for(let i=-1;i<=1;i+=2)for(let j=-1;j<=1;j+=2){
+  box(.65,2.6,.65,color,i*1.7,1.3,j*1.7,g);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.52,.7,4),mats.gold);cap.position.set(i*1.7,2.95,j*1.7);cap.rotation.y=Math.PI/4;g.add(cap);
+ }
+ box(.8,1.2,.18,mats.gold,0,.9,1.62,g);
+ return g;
 }
-
-const scene=new THREE.Scene();
-const daySky=new THREE.Color(0x88bce0),sunsetSky=new THREE.Color(0xdf7b54),nightSky=new THREE.Color(0x0a1324),fogSky=new THREE.Color(0x9fb0ba),stormSky=new THREE.Color(0x3a4a59);
-scene.background=daySky.clone();scene.fog=new THREE.FogExp2(0x88bce0,0.0027);
-
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,560);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
-document.body.appendChild(renderer.domElement);
-
-const starGeo=new THREE.BufferGeometry(),starCount=650,starPos=new Float32Array(starCount*3);
-for(let i=0;i<starCount;i++){const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI*0.48+0.08,r=380;starPos[i*3]=Math.cos(a)*Math.cos(b)*r;starPos[i*3+1]=Math.sin(b)*r;starPos[i*3+2]=Math.sin(a)*Math.cos(b)*r;}
-starGeo.setAttribute("position",new THREE.BufferAttribute(starPos,3));
-const starMat=new THREE.PointsMaterial({color:0xfff7dd,size:2.4,transparent:true,opacity:0,depthWrite:false});
-scene.add(new THREE.Points(starGeo,starMat));
-
-const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(9.2,18,14),new THREE.MeshBasicMaterial({color:0xfff3b8}));scene.add(sunDisc);
-const hemiLight=new THREE.HemisphereLight(0xf2f9ff,0x3c5828,2.15);scene.add(hemiLight);
-const sun=new THREE.DirectionalLight(0xfff2d2,2.7);sun.position.set(-48,74,42);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-
-const RAIN_COUNT=1200,rainPositions=new Float32Array(RAIN_COUNT*3),rainSpeeds=new Float32Array(RAIN_COUNT);
-for(let i=0;i<RAIN_COUNT;i++){rainPositions[i*3]=(Math.random()-0.5)*92;rainPositions[i*3+1]=Math.random()*42;rainPositions[i*3+2]=(Math.random()-0.5)*92;rainSpeeds[i]=26+Math.random()*14;}
-const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPositions,3));
-const rainMat=new THREE.PointsMaterial({color:0xb8dcff,size:0.34,transparent:true,opacity:0,depthWrite:false});
-const rainPoints=new THREE.Points(rainGeo,rainMat);scene.add(rainPoints);
-
-function makeGroundTex(base,a,b){const c=document.createElement("canvas");c.width=256;c.height=256;const ctx=c.getContext("2d");ctx.fillStyle=base;ctx.fillRect(0,0,256,256);for(let i=0;i<2000;i++){ctx.fillStyle=Math.random()>0.5?a:b;ctx.fillRect(Math.random()*256,Math.random()*256,2,3);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(22,22);return t;}
-function makeSignTex(title,accent){const c=document.createElement("canvas");c.width=512;c.height=150;const ctx=c.getContext("2d");ctx.fillStyle="#101824";ctx.fillRect(0,0,512,150);ctx.strokeStyle=accent;ctx.lineWidth=10;ctx.strokeRect(8,8,496,134);ctx.fillStyle=accent;ctx.font="bold 42px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(title,256,77);return new THREE.CanvasTexture(c);}
-
-const half=MAP_SIZE/2;
-function addRealmTile(hex,a1,a2,x,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(half,half),new THREE.MeshStandardMaterial({map:makeGroundTex(hex,a1,a2),roughness:0.94}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.receiveShadow=true;scene.add(m);}
-addRealmTile("#427a34","#5fa149","#2c5c22",-half/2,-half/2);
-addRealmTile("#3b6e5c","#64b59b","#254b3e",half/2,-half/2);
-addRealmTile("#2c6f7a","#4da8b5","#1c4d57",-half/2,half/2);
-addRealmTile("#754d35","#9e6b48","#4d3121",half/2,half/2);
-
-const roadMat=new THREE.MeshStandardMaterial({color:0x8a795d,roughness:0.88});
-const roadNS=new THREE.Mesh(new THREE.PlaneGeometry(13,MAP_SIZE-20),roadMat);roadNS.rotation.x=-Math.PI/2;roadNS.position.set(0,0.03,0);scene.add(roadNS);
-const roadEW=new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE-20,13),roadMat);roadEW.rotation.x=-Math.PI/2;roadEW.position.set(0,0.028,0);scene.add(roadEW);
-
-const gateLanterns=[];
-function createBorderArch(x,z,rotY,label,accent,glow){
- const arch=new THREE.Group();arch.position.set(x,0,z);arch.rotation.y=rotY;
- const st=new THREE.MeshStandardMaterial({color:0x9f9584,roughness:0.88});
- const pL=new THREE.Mesh(new THREE.BoxGeometry(2,10.5,2),st);pL.position.set(-6.4,5.25,0);
- const pR=new THREE.Mesh(new THREE.BoxGeometry(2,10.5,2),st);pR.position.set(6.4,5.25,0);
- const top=new THREE.Mesh(new THREE.BoxGeometry(15.2,1.7,2.4),st);top.position.set(0,11.1,0);
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.6,2.6),new THREE.MeshBasicMaterial({map:makeSignTex(label,accent),side:THREE.DoubleSide}));sign.position.set(0,13.0,0);
- const gm=new THREE.MeshBasicMaterial({color:glow});
- const orbL=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),gm);orbL.position.set(-6.4,13.2,0);
- const orbR=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),gm);orbR.position.set(6.4,13.2,0);
- arch.add(pL,pR,top,sign,orbL,orbR);scene.add(arch);gateLanterns.push({orbL,orbR,baseY:13.2,phase:x*0.03+z*0.03});
+function makeUnit(team,type,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const color=team==='blue'?mats.blue:mats.red, light=team==='blue'?mats.blue2:mats.red2;
+ const scale=type==='tank'?1.25:type==='archer'?.85:1;
+ const body=box(.65*scale,.85*scale,.48*scale,color,0,.8*scale,0,g);
+ cylinder(.29*scale,.32*scale,.35*scale,light,0,1.4*scale,0,g,10);
+ // helmet
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.34*scale,10,7,0,Math.PI*2,0,Math.PI/2),team==='blue'?mats.blue2:mats.red2);
+ helmet.position.y=1.58*scale;helmet.castShadow=true;g.add(helmet);
+ box(.12*scale,.65*scale,.13*scale,mats.dark,.42*scale,.8*scale,0,g);
+ if(type==='archer'){box(.12,.9,.12,mats.gold,-.48,.95,0,g);cylinder(.05,.05,.65,mats.dark,-.48,1.2,0,g,8)}
+ else {box(.12,.9,.12,mats.white,-.48,.95,0,g);box(.5,.12,.12,mats.white,-.48,1.3,0,g)}
+ const hp=box(.9,.09,.08,team==='blue'?mats.blue2:mats.red2,0,2.05*scale,0,g);
+ return {g,team,type,hp,max:type==='tank'?180:type==='archer'?75:100,health:type==='tank'?180:type==='archer'?75:100,damage:type==='tank'?18:type==='archer'?15:12,range:type==='archer'?7:1.6,speed:type==='tank'?1.5:type==='archer'?2.1:2.5,attack:0,target:null,alive:true};
 }
-createBorderArch(0,-38,0,"🏰 البشر | ✨ الإيلف","#ffd166",0x90e0ef);
-createBorderArch(0,38,0,"🌊 البرمائيين | 🔥 الوحوش","#ffbe0b",0xff9f1c);
-createBorderArch(-38,0,Math.PI/2,"🏰 البشر | 🌊 البرمائيين","#48cae4",0x48cae4);
-createBorderArch(38,0,Math.PI/2,"✨ الإيلف | 🔥 الوحوش","#c77dff",0xc77dff);
-
-const workshopZones=[];
-const blacksmithNPCs=[];
-function createBlacksmithMesh(city){
- const npc=new THREE.Group();
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.72,1.55,12),new THREE.MeshStandardMaterial({color:0x4a2c18,roughness:0.85}));
- torso.position.y=1.15;torso.castShadow=true;npc.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshStandardMaterial({color:0x9b6743,roughness:0.7}));
- head.position.y=2.22;npc.add(head);
- const helm=new THREE.Mesh(new THREE.SphereGeometry(0.48,12,10,0,Math.PI*2,0,Math.PI*0.58),new THREE.MeshStandardMaterial({color:city.roof,metalness:0.6,roughness:0.35}));
- helm.position.y=2.34;npc.add(helm);
- const hammerPivot=new THREE.Group();hammerPivot.position.set(0.68,1.68,0);
- const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,1.15,8),new THREE.MeshStandardMaterial({color:0x6f4518,roughness:0.9}));
- handle.position.set(0,-0.25,-0.45);handle.rotation.x=Math.PI/2.4;
- const headHammer=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.24,0.24),new THREE.MeshStandardMaterial({color:0xadb5bd,metalness:0.85,roughness:0.25}));
- headHammer.position.set(0,-0.35,-0.95);
- hammerPivot.add(handle,headHammer);npc.add(hammerPivot);
- const anvil=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.68,0.58),new THREE.MeshStandardMaterial({color:0x2b2d42,metalness:0.85,roughness:0.3}));
- anvil.position.set(0,0.34,-1.75);npc.add(anvil);
- const marker=new THREE.Mesh(new THREE.OctahedronGeometry(0.36,0),new THREE.MeshBasicMaterial({color:city.glow}));
- marker.position.y=3.25;npc.add(marker);
- return {group:npc,hammerPivot,marker,baseY:3.25};
+function addRock(x,z,s=1){
+ const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),Math.random()>.5?mats.rock:mats.rock2);
+ r.position.set(x,s*.55,z);r.scale.set(1.3,.85,1);r.rotation.y=Math.random()*3;r.castShadow=true;r.receiveShadow=true;scene.add(r);rocks.push(r);
 }
-function buildCity(city){
- const g=new THREE.Group();g.position.set(city.x,0,city.z);
- const plaza=new THREE.Mesh(new THREE.CircleGeometry(36,36),new THREE.MeshStandardMaterial({color:city.wall,roughness:0.85}));
- plaza.rotation.x=-Math.PI/2;plaza.position.y=0.04;plaza.receiveShadow=true;g.add(plaza);
- const wallMat=new THREE.MeshStandardMaterial({color:city.wall,roughness:0.82});
- const roofMat=new THREE.MeshStandardMaterial({color:city.roof,roughness:0.62});
- const glowMat=new THREE.MeshStandardMaterial({color:city.glow,emissive:city.glow,emissiveIntensity:0.9});
- const workshops=[
-  {id:"forge",label:"🔨 ورشة الحدادة",dx:-16,dz:-14,color:0xff6b35},
-  {id:"craft",label:"🛡️ تصنيع العتاد",dx:16,dz:-14,color:0x4cc9f0},
-  {id:"alchemy",label:"🧪 صناعة الجرعات",dx:-16,dz:14,color:0x52b788},
-  {id:"guild",label:"🏛️ مركز النقابة",dx:16,dz:14,color:0xffd166},
-  {id:"duel",label:"⚔️ حلبة المبارزة",dx:0,dz:0,color:0xff4d6d}
- ];
- for(const ws of workshops){
-  const isArena=ws.id==="duel";
-  if(isArena){
-   const arenaRing=new THREE.Mesh(new THREE.RingGeometry(7.2,8.4,32),new THREE.MeshBasicMaterial({color:0xff4d6d,side:THREE.DoubleSide}));
-   arenaRing.rotation.x=-Math.PI/2;arenaRing.position.set(ws.dx,0.08,ws.dz);g.add(arenaRing);
+function makeTree(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cylinder(.12,.18,1,mats.rock,.0,.5,0,g,6);
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,0),mats.green);crown.position.y=1.25;crown.scale.y=1.4;crown.castShadow=true;g.add(crown);
+}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#d7bd8d');scene.fog=new THREE.Fog('#d7bd8d',35,75);
+ camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ $('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffe8c6,0x70543a,2));
+ const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-15,25,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+ ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mats.sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ // arena path and edges
+ const path=box(14,.04,58,mats.sand2,0,.03,0);path.material=new THREE.MeshStandardMaterial({color:'#d6b47b',roughness:1});
+ for(let i=0;i<34;i++){
+  let side=Math.random()>.5?-1:1;addRock(side*(8+Math.random()*7),(Math.random()-.5)*55,.6+Math.random()*1.5);
+ }
+ for(let i=0;i<16;i++)makeTree((Math.random()-.5)*26,(Math.random()-.5)*48);
+ blueBase=makeBase('blue',0,21);redBase=makeBase('red',0,-21);
+ makeTower('blue',-4,17);makeTower('blue',4,17);makeTower('red',-4,-17);makeTower('red',4,-17);
+ // decorative supply camps
+ for(let z of [-8,8]){cylinder(1.1,1.2,.5,mats.gold,0,.25,z,scene,8);cylinder(.65,.65,.8,mats.dark,0,.8,z,scene,8)}
+ camera.position.set(0,30,34);camera.lookAt(0,0,0);
+ clock=new THREE.Clock();
+ window.addEventListener('resize',resize);
+ renderer.domElement.addEventListener('pointerdown',onDown);
+ renderer.domElement.addEventListener('pointermove',onMove);
+ renderer.domElement.addEventListener('pointerup',onUp);
+ animate();
+}
+function resize(){if(!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function onDown(e){if(e.target.closest&&e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY};lastPointer={x:e.clientX,y:e.clientY}}
+function onMove(e){if(!drag)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};camYaw-=dx*.004;cameraTarget.x=Math.max(-9,Math.min(9,cameraTarget.x-dx*.025));cameraTarget.z=Math.max(-8,Math.min(8,cameraTarget.z+dy*.025))}
+function onUp(){drag=null}
+function spawn(team,type='warrior'){
+ const z=team==='blue'?16:-16,x=(Math.random()-.5)*5;
+ const u=makeUnit(team,type,x,z);units.push(u);return u;
+}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',1800)}
+function updateUI(){
+ $('gold').textContent=gold;$('gems').textContent=gems;$('level').textContent=level;
+ $('troops').textContent=units.filter(u=>u.team==='blue'&&u.alive).length;
+ $('blueCount').textContent=units.filter(u=>u.team==='blue'&&u.alive).length;
+ $('redCount').textContent=units.filter(u=>u.team==='red'&&u.alive).length;
+ $('blueHP').style.width=blueHP+'%';$('redHP').style.width=redHP+'%';
+ $('timer').textContent=String(Math.floor(timeLeft/60)).padStart(2,'0')+':'+String(Math.floor(timeLeft%60)).padStart(2,'0');
+}
+function nearestEnemy(u){
+ let best=null,dist=1e9;
+ for(const v of units){if(!v.alive||v.team===u.team)continue;const d=u.g.position.distanceTo(v.g.position);if(d<dist){dist=d;best=v}}
+ const base=u.team==='blue'?redBase:blueBase;
+ const bd=u.g.position.distanceTo(base.position);
+ if(!best||bd<dist*.85)return {base:true,obj:base,dist:bd};
+ return {base:false,obj:best,dist};
+}
+function damageUnit(u,n){
+ if(!u.alive)return;u.health-=n;u.hp.scale.x=Math.max(.01,u.health/u.max);u.hp.position.x=-(1-u.health/u.max)*.45;
+ if(u.health<=0){u.alive=false;scene.remove(u.g);if(u.team==='red'){gold+=12}}
+}
+function combat(dt){
+ for(const u of units){
+  if(!u.alive)continue;
+  const t=nearestEnemy(u);if(!t)continue;
+  const p=u.g.position,q=t.obj.position;const dx=q.x-p.x,dz=q.z-p.z;
+  const d=Math.hypot(dx,dz);u.g.rotation.y=Math.atan2(dx,dz);
+  if(d>u.range+(t.base?2:0)){
+   const step=u.speed*dt;u.g.position.x+=dx/(d||1)*step;u.g.position.z+=dz/(d||1)*step;
   }else{
-   const b=new THREE.Mesh(new THREE.BoxGeometry(7.5,6.2,7.5),wallMat);b.position.set(ws.dx,3.1,ws.dz);b.castShadow=true;b.receiveShadow=true;g.add(b);
-   const r=new THREE.Mesh(new THREE.ConeGeometry(6.2,3.4,4),roofMat);r.position.set(ws.dx,7.9,ws.dz);r.rotation.y=Math.PI/4;g.add(r);
-   const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(0.9,0),glowMat);beacon.position.set(ws.dx,10.6,ws.dz);g.add(beacon);
+   u.attack-=dt;if(u.attack<=0){
+    u.attack=u.type==='archer'?1.25:.85;
+    if(t.base){if(u.team==='blue')redHP=Math.max(0,redHP-u.damage*.22);else blueHP=Math.max(0,blueHP-u.damage*.22)}
+    else damageUnit(t.obj,u.damage);
+    if(u.type==='archer'||d>2){
+     const orb=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),u.team==='blue'?mats.blue2:mats.red2);
+     orb.position.set(p.x,.9,p.z);scene.add(orb);effects.push({mesh:orb,target:q.clone().add(new THREE.Vector3(0,.8,0)),life:.35});
+    }
+   }
   }
-  const pad=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,24),new THREE.MeshBasicMaterial({color:ws.color,transparent:true,opacity:0.65,side:THREE.DoubleSide}));
-  pad.rotation.x=-Math.PI/2;pad.position.set(ws.dx,0.09,ws.dz);g.add(pad);
-  workshopZones.push({cityId:city.id,cityName:city.name,wsId:ws.id,label:ws.label,x:city.x+ws.dx,z:city.z+ws.dz,radius:isArena?8.5:7.5});
-  if(ws.id==="forge"){
-   const bs=createBlacksmithMesh(city);bs.group.position.set(ws.dx+4.8,0,ws.dz+4.8);g.add(bs.group);
-   blacksmithNPCs.push({...bs,worldX:city.x+ws.dx+4.8,worldZ:city.z+ws.dz+4.8,phase:city.x*0.05+city.z*0.05});
-  }
- }
- const citySign=new THREE.Mesh(new THREE.PlaneGeometry(13,3.8),new THREE.MeshBasicMaterial({map:makeSignTex(`${city.icon} مدينة ${city.name}`,city.color),side:THREE.DoubleSide}));
- citySign.position.set(0,15.5,-24);g.add(citySign);
- scene.add(g);
-}
-for(const c of CITIES)buildCity(c);
-
-const animatedTrees=[];
-const trunkMat=new THREE.MeshStandardMaterial({color:0x5a3b24,roughness:0.94});
-const pineMats=[0x194d26,0x226330,0x2d783b].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,flatShading:true}));
-const elfMats=[0x5a189a,0x3c91e6,0x48cae4].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:0x240046,emissiveIntensity:0.25,roughness:0.7,flatShading:true}));
-function createStyledTree(x,z,isElf){
- const tree=new THREE.Group(),s=0.78+Math.random()*0.75,trunkH=2.6*s;
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18*s,0.42*s,trunkH,8),trunkMat);trunk.position.y=trunkH*0.5;tree.add(trunk);
- const mats=isElf?elfMats:pineMats;
- for(let t=0;t<3;t++){const cone=new THREE.Mesh(new THREE.ConeGeometry((2.2-t*0.4)*s,(2.2-t*0.2)*s,7),mats[t%mats.length]);cone.position.y=trunkH+t*0.95*s+0.4*s;tree.add(cone);}
- tree.position.set(x,0,z);scene.add(tree);animatedTrees.push({group:tree,phase:Math.random()*Math.PI*2,amp:0.014});
-}
-for(let i=0;i<180;i++){
- const x=(Math.random()-.5)*390,z=(Math.random()-.5)*390;
- if(Math.abs(x)<14||Math.abs(z)<14||CITIES.some(c=>Math.hypot(x-c.x,z-c.z)<42)||Math.hypot(x-WATCHTOWER_POS.x,z-WATCHTOWER_POS.z)<16||Math.hypot(x-CAMP_POS.x,z-CAMP_POS.z)<24)continue;
- createStyledTree(x,z,x>=0&&z<0);
-}
-for(let i=0;i<52;i++){const a=i/52*Math.PI*2,h=28+Math.random()*38,dist=218+(i%2)*14;const m=new THREE.Mesh(new THREE.ConeGeometry(19+Math.random()*14,h,8),new THREE.MeshStandardMaterial({color:0x4b5e54,roughness:0.95,flatShading:true}));m.position.set(Math.cos(a)*dist,h*0.44,Math.sin(a)*dist);scene.add(m);}
-
-const SOUND_KEY="territory_wars_3d_sound_enabled_v1";
-let audioCtx=null,soundEnabled=(()=>{try{const s=localStorage.getItem(SOUND_KEY);return s===null?true:s==="true";}catch(_){return true;}})();
-const soundButton=document.getElementById("soundButton");
-function updateSoundButton(){soundButton.textContent=soundEnabled?"🔊":"🔇";}updateSoundButton();
-function ensureAudioContext(){if(!soundEnabled)return null;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx;}
-soundButton.addEventListener("click",e=>{e.stopPropagation();soundEnabled=!soundEnabled;try{localStorage.setItem(SOUND_KEY,String(soundEnabled));}catch(_){}updateSoundButton();});
-function playTone(type,f1,f2,dur,vol=0.14){const ctx=ensureAudioContext();if(!ctx)return;const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(f1,now);osc.frequency.exponentialRampToValueAtTime(Math.max(30,f2),now+dur);gain.gain.setValueAtTime(vol,now);gain.gain.exponentialRampToValueAtTime(0.001,now+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+dur+0.02);}
-function playAttackSound(h){playTone(h?"triangle":"sine",h?340:260,h?95:110,0.13,0.16);}
-function playSpinAttackSound(){playTone("sawtooth",190,640,0.18,0.14);}
-function playBowSound(){playTone("triangle",520,180,0.16,0.14);}
-function playShieldSound(){playTone("sine",280,620,0.28,0.15);}
-function playHealSound(){playTone("sine",440,880,0.24,0.13);}
-function playHurtSound(){playTone("sawtooth",170,62,0.2,0.14);}
-function playLevelUpSound(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>playTone("triangle",f,f*1.02,0.2,0.13),i*90));}
-
-const WEATHERS=["clear","fog","rain","storm"],WEATHER_LABELS={clear:"🌤️ صحو",fog:"🌫️ ضباب",rain:"🌧️ ممطر",storm:"⛈️ عاصف"};
-const weatherLabelEl=document.getElementById("weatherLabel"),lightningFlashEl=document.getElementById("lightningFlash");
-let weatherIndex=0,weatherTimer=0,rainIntensity=0,fogDensityTarget=0.0027,lightningTimer=0;
-function updateWeatherSystem(dt){
- weatherTimer+=dt;if(weatherTimer>=42){weatherTimer=0;weatherIndex=(weatherIndex+1)%WEATHERS.length;weatherLabelEl.textContent=WEATHER_LABELS[WEATHERS[weatherIndex]];}
- const w=WEATHERS[weatherIndex],targetRain=w==="rain"?0.68:w==="storm"?1.0:0.0,targetFog=w==="clear"?0.0027:w==="fog"?0.01:w==="rain"?0.0065:0.0085;
- rainIntensity+=(targetRain-rainIntensity)*Math.min(1,dt*1.5);fogDensityTarget+=(targetFog-fogDensityTarget)*Math.min(1,dt*1.2);
- scene.fog.density=fogDensityTarget;rainMat.opacity=rainIntensity*0.58;rainPoints.position.set(player.position.x,0,player.position.z);
- if(rainIntensity>0.02){const posAttr=rainGeo.getAttribute("position");for(let i=0;i<RAIN_COUNT;i++){let y=posAttr.array[i*3+1]-rainSpeeds[i]*dt*(0.65+rainIntensity*0.6);if(y<0){y=36+Math.random()*8;posAttr.array[i*3]=(Math.random()-0.5)*92;posAttr.array[i*3+2]=(Math.random()-0.5)*92;}posAttr.array[i*3+1]=y;}posAttr.needsUpdate=true;}
- if(lightningTimer>0){lightningTimer=Math.max(0,lightningTimer-dt);lightningFlashEl.style.opacity=String(lightningTimer*3.2);}
-}
-const DAY_CYCLE_SECONDS=140;let dayTime=0.22;const timeLabelEl=document.getElementById("timeLabel"),tempColor=new THREE.Color();
-function updateDayNightCycle(dt){
- dayTime=(dayTime+dt/DAY_CYCLE_SECONDS)%1;const sunAngle=dayTime*Math.PI*2-Math.PI/2,sunElevation=Math.sin(sunAngle);
- sun.position.set(Math.cos(sunAngle)*85,Math.max(8,sunElevation*88+22),42);sunDisc.position.set(Math.cos(sunAngle)*290,Math.max(-25,sunElevation*210+20),-90);
- let nightFactor=sunElevation<0.15?THREE.MathUtils.clamp((0.15-sunElevation)/0.45,0,1):0;
- if(sunElevation>=0.2){tempColor.copy(daySky);timeLabelEl.textContent="☀️ نهار";}
- else if(sunElevation>=-0.05){tempColor.copy(sunsetSky).lerp(daySky,(sunElevation+0.05)/0.25);timeLabelEl.textContent=dayTime<0.5?"🌄 فجر":"🌅 غروب";}
- else{tempColor.copy(sunsetSky).lerp(nightSky,THREE.MathUtils.clamp((-sunElevation-0.05)/0.2,0,1));timeLabelEl.textContent="🌙 ليل";}
- const w=WEATHERS[weatherIndex];if(w==="fog")tempColor.lerp(fogSky,0.58);else if(w==="rain"||w==="storm")tempColor.lerp(stormSky,0.65);
- scene.background.copy(tempColor);scene.fog.color.copy(tempColor);starMat.opacity=nightFactor*0.95;hemiLight.intensity=THREE.MathUtils.lerp(2.15,0.62,nightFactor);sun.intensity=THREE.MathUtils.lerp(2.7,0.3,nightFactor);
-}
-
-const WEAPONS=[
- {id:"knight_sword",name:"سيف الفرسان",bonusDmg:0,price:0,color:0xdde5ee,scale:1,desc:"سيف متوازن للمبتدئين."},
- {id:"flame_blade",name:"نصل اللهب",bonusDmg:14,price:450,color:0xff6b35,scale:1.12,desc:"يضرب بقوة نارية إضافية."},
- {id:"falcon_greatsword",name:"سيف الصقر",bonusDmg:30,price:1200,color:0x4cc9f0,scale:1.25,desc:"نصل ثقيل بمدى وهيبة عالية."},
- {id:"dragon_bane",name:"قاتل التنانين",bonusDmg:55,price:2800,color:0xffd166,scale:1.35,desc:"سلاح أسطوري للزعماء."}
-];
-const ARMORS=[
- {id:"leather_armor",name:"درع الجلد",bonusDef:0,bonusHp:0,price:0,color:0x244f9a,helmetColor:0x9da8b3,plumeColor:0x9b2226,desc:"حماية أساسية خفيفة."},
- {id:"steel_plate",name:"درع الفولاذ",bonusDef:5,bonusHp:40,price:400,color:0x457b9d,helmetColor:0xcad2c5,plumeColor:0xd62828,desc:"يزيد الدفاع والصحة القصوى."},
- {id:"falcon_mail",name:"درع الصقر",bonusDef:12,bonusHp:90,price:1150,color:0x3a0ca3,helmetColor:0x90e0ef,plumeColor:0xe63946,desc:"درع النقابة المصقول."},
- {id:"royal_aegis",name:"درع الإمبراطور الذهبي",bonusDef:22,bonusHp:170,price:2600,color:0xd49b27,helmetColor:0xe6b84c,plumeColor:0x8b1e1e,desc:"درع ذهبي مجنّح بخوذة ملكية."}
-];
-
-const player=new THREE.Group();scene.add(player);
-const playerRig=new THREE.Group();player.add(playerRig);
-const bodyMat=new THREE.MeshStandardMaterial({color:0xd49b27,metalness:0.9,roughness:0.2});
-const helmetMat=new THREE.MeshStandardMaterial({color:0xe6b84c,metalness:0.9,roughness:0.2});
-const plumeMat=new THREE.MeshStandardMaterial({color:0x8b1e1e,roughness:0.84});
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.54,.62,1.34,14),bodyMat);body.position.y=1.52;body.castShadow=true;playerRig.add(body);
-const headGroup=new THREE.Group();headGroup.position.set(0,2.54,0);
-headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshStandardMaterial({color:0x8a5838,roughness:0.68})));
-const helmet=new THREE.Mesh(new THREE.SphereGeometry(.55,14,12,0,Math.PI*2,0,Math.PI*0.64),helmetMat);helmet.position.y=0.14;headGroup.add(helmet);
-const plume=new THREE.Mesh(new THREE.ConeGeometry(0.24,1.15,8),plumeMat);plume.position.set(0,0.44,-0.54);plume.rotation.x=-0.96;headGroup.add(plume);
-playerRig.add(headGroup);
-const swordMat=new THREE.MeshStandardMaterial({color:0xdde5ee,metalness:0.95,roughness:0.12});
-const sword=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.65,0.25),swordMat);sword.position.set(0.75,1.25,-0.35);playerRig.add(sword);
-const legMat=new THREE.MeshStandardMaterial({color:0xb9821c,metalness:0.86,roughness:0.24});
-const leftLeg=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.14,0.86,10),legMat);leftLeg.position.set(-0.28,0.43,0);
-const rightLeg=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.14,0.86,10),legMat);rightLeg.position.set(0.28,0.43,0);
-playerRig.add(leftLeg,rightLeg);
-const shieldBubbleMat=new THREE.MeshBasicMaterial({color:0x4cc9f0,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-const shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.75,16,12),shieldBubbleMat);shieldBubble.position.y=1.55;shieldBubble.visible=false;player.add(shieldBubble);
-
-player.position.set(-102,0,-102);
-let currentRealmId="humans",activeWorkshopTab="forge";
-const realmBannerEl=document.getElementById("realmBanner");
-function updateRealmIndicator(announce=false){
- const r=getRealmAt(player.position.x,player.position.z);
- realmBannerEl.textContent=`${r.icon} ${r.realm} • مدينة ${r.name}`;
- realmBannerEl.style.background=r.bg;realmBannerEl.style.borderColor=r.color+"88";realmBannerEl.style.color=r.color;
- if(announce&&r.id!==currentRealmId){currentRealmId=r.id;showMessage(`دخلت ${r.icon} ${r.realm} — مدينة ${r.name}`);}
-}
-
-const SAVE_KEY="territory_wars_3d_hero_v1";
-let armorLevel=1,swordLevel=1,helmetLevel=1,bootsLevel=1,potions=2,guildRank=1,guildClaimTimer=0,duelWins=0,strengthBuffTimer=0;
-let ownedWeapons=["knight_sword"],ownedArmors=["leather_armor","royal_aegis"],equippedWeapon="knight_sword",equippedArmor="royal_aegis",activeGearTab="weapons";
-let attackCooldown=0,hurtCooldown=0,spinAnimTimer=0,shieldTimer=0,shieldBonusTimer=0,isGameOver=false,monsterWaveTier=1;
-
-function getWeaponById(id){return WEAPONS.find(w=>w.id===id)||WEAPONS[0];}
-function getArmorById(id){return ARMORS.find(a=>a.id===id)||ARMORS[0];}
-function computeDamage(){
- const base=heroSystem.attack+(swordLevel-1)*6+getWeaponById(equippedWeapon).bonusDmg;
- return strengthBuffTimer>0?Math.round(base*1.35):base;
-}
-function computeMaxHealth(){return heroSystem.maxHealth+getArmorById(equippedArmor).bonusHp;}
-function computeDefense(){
- const shieldAdd=shieldBonusTimer>0?heroSkills.ironShield.defenseBonus:0;
- return heroSystem.defense+(armorLevel-1)+(helmetLevel-1)*2+getArmorById(equippedArmor).bonusDef+shieldAdd;
-}
-function computeMoveSpeed(){return 9.2+(bootsLevel-1)*0.35;}
-function normalizeCurrency(){while(heroSystem.silver>=1000){heroSystem.silver-=1000;heroSystem.gold++;}}
-function getTotalSilver(){return heroSystem.gold*1000+heroSystem.silver;}
-function spendSilver(cost){const t=getTotalSilver();if(t<cost)return false;const r=t-cost;heroSystem.gold=Math.floor(r/1000);heroSystem.silver=r%1000;return true;}
-function formatCost(c){return c>=1000?(c/1000)+" ذهب":c+" فضة";}
-
-function applyGearVisuals(){
- const w=getWeaponById(equippedWeapon),a=getArmorById(equippedArmor);
- swordMat.color.setHex(w.color);sword.scale.setScalar(w.scale);bodyMat.color.setHex(a.color);legMat.color.setHex(a.color);helmetMat.color.setHex(a.helmetColor);plumeMat.color.setHex(a.plumeColor);
- document.getElementById("equippedWeaponName").textContent=w.name;document.getElementById("equippedArmorName").textContent=a.name;
-}
-function saveProgress(){
- try{localStorage.setItem(SAVE_KEY,JSON.stringify({
-  level:heroSystem.level,xp:heroSystem.xp,silver:heroSystem.silver,gold:heroSystem.gold,
-  skillPoints:heroSystem.skillPoints,health:Math.max(1,Math.floor(heroSystem.health)),
-  armorLevel,swordLevel,helmetLevel,bootsLevel,potions,guildRank,duelWins,
-  ownedWeapons,ownedArmors,equippedWeapon,equippedArmor
- }));}catch(_){}
-}
-function loadProgress(){
- try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);
-  heroSystem.level=THREE.MathUtils.clamp(Number(d.level)||1,1,heroSystem.maxLevel);
-  heroSystem.xp=Math.max(0,Number(d.xp)||0);
-  heroSystem.silver=Math.max(0,Number(d.silver)||0);
-  heroSystem.gold=Math.max(0,Number(d.gold)||0);
-  heroSystem.skillPoints=Math.max(0,Number(d.skillPoints)||0);
-  armorLevel=THREE.MathUtils.clamp(Number(d.armorLevel)||1,1,25);
-  swordLevel=THREE.MathUtils.clamp(Number(d.swordLevel)||1,1,25);
-  helmetLevel=THREE.MathUtils.clamp(Number(d.helmetLevel)||1,1,25);
-  bootsLevel=THREE.MathUtils.clamp(Number(d.bootsLevel)||1,1,25);
-  potions=THREE.MathUtils.clamp(Number(d.potions ?? 2),0,20);
-  guildRank=THREE.MathUtils.clamp(Number(d.guildRank)||1,1,10);
-  duelWins=Math.max(0,Number(d.duelWins)||0);
-  if(Array.isArray(d.ownedWeapons)&&d.ownedWeapons.length)ownedWeapons=[...new Set(["knight_sword",...d.ownedWeapons])];
-  if(Array.isArray(d.ownedArmors)&&d.ownedArmors.length)ownedArmors=[...new Set(["leather_armor","royal_aegis",...d.ownedArmors])];
-  equippedWeapon=ownedWeapons.includes(d.equippedWeapon)?d.equippedWeapon:"knight_sword";
-  equippedArmor=ownedArmors.includes(d.equippedArmor)?d.equippedArmor:"royal_aegis";
-  heroSystem.updateStats();
-  heroSystem.health=THREE.MathUtils.clamp(Number(d.health)||computeMaxHealth(),1,computeMaxHealth());
-  return true;
- }catch(_){return false;}
-}
-const restoredSave=loadProgress();applyGearVisuals();
-
-const spinButton=document.getElementById("spinAttack"),bowButton=document.getElementById("bowSkill"),shieldButton=document.getElementById("shieldSkill"),healSkillBtn=document.getElementById("healSkillBtn"),potionButton=document.getElementById("potionButton");
-function updateSkillButtons(){
- const now=Date.now();
- const spinRem=Math.max(0,heroSkills.whirlwind.cooldown-(now-heroSkills.whirlwind.lastUse))/1000;
- const bowRem=Math.max(0,heroSkills.powerStrike.cooldown-(now-heroSkills.powerStrike.lastUse))/1000;
- const shRem=Math.max(0,heroSkills.ironShield.cooldown-(now-heroSkills.ironShield.lastUse))/1000;
- const hlRem=Math.max(0,heroSkills.healing.cooldown-(now-heroSkills.healing.lastUse))/1000;
- spinButton.classList.toggle("cooldown",spinRem>0);spinButton.innerHTML=spinRem>0?`⏳<br>${Math.ceil(spinRem)}s`:`🌀<br>دائرية`;
- bowButton.classList.toggle("cooldown",bowRem>0);bowButton.innerHTML=bowRem>0?`⏳<br>${Math.ceil(bowRem)}s`:`🏹<br>قوية`;
- shieldButton.classList.toggle("cooldown",shRem>0);shieldButton.innerHTML=shieldBonusTimer>0?`🛡️<br>${shieldBonusTimer.toFixed(1)}s`:(shRem>0?`⏳<br>${Math.ceil(shRem)}s`:`🛡️<br>درع`);
- healSkillBtn.classList.toggle("cooldown",hlRem>0);healSkillBtn.innerHTML=hlRem>0?`⏳<br>${Math.ceil(hlRem)}s`:`💚<br>علاج`;
- potionButton.innerHTML=potions>0?`🧪 جرعة (${potions})`:`🧪 شراء<br>60 فضة`;
- const buffs=[];if(shieldBonusTimer>0)buffs.push("🛡️+20");if(strengthBuffTimer>0)buffs.push("🔥قوة");
- document.getElementById("buffStatus").textContent=buffs.length?"• "+buffs.join(" "):"";
-}
-function updateHUD(){
- normalizeCurrency();
- const maxHp=computeMaxHealth();
- heroSystem.health=Math.min(heroSystem.health,maxHp);
- const dmg=computeDamage(),def=computeDefense();
- applyGearVisuals();
- const needed=heroSystem.requiredXP(),ratio=heroSystem.level>=heroSystem.maxLevel?1:Math.max(0,Math.min(1,heroSystem.xp/needed));
- document.getElementById("level").textContent=heroSystem.level;
- document.getElementById("damage").textContent=dmg;
- document.getElementById("defense").textContent=def;
- document.getElementById("guildRank").textContent=guildRank;
- document.getElementById("duelWins").textContent=duelWins;
- document.getElementById("skillPointsHud").textContent=heroSystem.skillPoints;
- document.getElementById("xp").textContent=heroSystem.xp;document.getElementById("needed").textContent=needed;
- document.getElementById("xpBottom").textContent=heroSystem.xp;document.getElementById("neededBottom").textContent=needed;
- document.getElementById("xpPercent").textContent=Math.round(ratio*100)+"%";document.getElementById("xpBarFill").style.width=(ratio*100)+"%";
- document.getElementById("health").textContent=Math.max(0,Math.floor(heroSystem.health));document.getElementById("maxHealth").textContent=maxHp;
- document.getElementById("potions").textContent=potions;document.getElementById("silver").textContent=heroSystem.silver;document.getElementById("gold").textContent=heroSystem.gold;
- document.getElementById("healthBar").style.width=(heroSystem.health/maxHp*100)+"%";
- updateSkillButtons();
-}
-
-const blacksmithPromptBtn=document.getElementById("blacksmithPromptBtn");
-function updateBlacksmithProximity(){
- const zone=workshopZones.find(z=>z.wsId==="forge"&&Math.hypot(player.position.x-z.x,player.position.z-z.z)<=z.radius);
- blacksmithPromptBtn.style.display=(zone&&!isGameOver)?"block":"none";
- if(zone)blacksmithPromptBtn.textContent=`🔨 الحداد (${zone.cityName})`;
-}
-blacksmithPromptBtn.addEventListener("click",e=>{e.stopPropagation();openCityModal("forge");});
-
-const cityModal=document.getElementById("cityModal"),cityWsContent=document.getElementById("cityWsContent"),cityModalTitle=document.getElementById("cityModalTitle");
-function openCityModal(wsId=null){
- if(isGameOver)return;
- const r=getRealmAt(player.position.x,player.position.z);
- cityModalTitle.textContent=`${r.icon} مدينة ${r.name} — ورش العمل`;
- if(wsId)activeWorkshopTab=wsId;
- document.querySelectorAll(".ws-tab").forEach(t=>t.classList.toggle("active",t.dataset.ws===activeWorkshopTab));
- renderWorkshopTab();cityModal.style.display="flex";
-}
-function renderForgeBlacksmith(){
- const r=getRealmAt(player.position.x,player.position.z);
- const parts=[
-  {key:"sword",icon:"🗡️",label:"السلاح",lvl:swordLevel,max:25,cost:swordLevel*250,stat:`هجوم إضافي: +${swordLevel*6}`},
-  {key:"armor",icon:"🛡️",label:"الدرع",lvl:armorLevel,max:25,cost:armorLevel*200,stat:`دفاع إضافي: +${armorLevel-1}`},
-  {key:"helmet",icon:"🪖",label:"الخوذة",lvl:helmetLevel,max:25,cost:helmetLevel*180,stat:`دفاع إضافي: +${helmetLevel*2}`},
-  {key:"boots",icon:"🥾",label:"الحذاء",lvl:bootsLevel,max:25,cost:bootsLevel*170,stat:`سرعة حركة: +${((bootsLevel-1)*0.35).toFixed(1)}`}
- ];
- cityWsContent.innerHTML=`<div class="gear-name">🔨 حداد مدينة ${r.name}</div><div class="gear-grid">${parts.map(p=>`<div class="gear-item"><div class="gear-top"><span class="gear-name">${p.icon} ${p.label}</span><span class="gear-badge">م${p.lvl}/${p.max}</span></div><div class="gear-desc">${p.stat}</div><button class="ws-btn gold" data-part="${p.key}" ${p.lvl>=p.max?"disabled":""}>${p.lvl>=p.max?"مكتمل":`تطوير (${formatCost(p.cost)})`}</button></div>`).join("")}</div>`;
- cityWsContent.querySelectorAll("[data-part]").forEach(btn=>btn.onclick=()=>{
-  const k=btn.dataset.part;
-  if(k==="sword"&&swordLevel<25&&spendSilver(swordLevel*250))swordLevel++;
-  else if(k==="armor"&&armorLevel<25&&spendSilver(armorLevel*200))armorLevel++;
-  else if(k==="helmet"&&helmetLevel<25&&spendSilver(helmetLevel*180))helmetLevel++;
-  else if(k==="boots"&&bootsLevel<25&&spendSilver(bootsLevel*170))bootsLevel++;
-  else{showMessage("فضة غير كافية");return;}
-  playLevelUpSound();updateHUD();saveProgress();renderWorkshopTab();
- });
-}
-function renderWorkshopTab(){
- if(activeWorkshopTab==="forge"){renderForgeBlacksmith();}
- else if(activeWorkshopTab==="craft"){
-  cityWsContent.innerHTML=`<div class="gear-name">🛡️ ورشة تصنيع الأسلحة والدروع</div><button id="wsOpenGear" class="ws-btn">فتح لوحة الأسلحة والدروع</button>`;
-  document.getElementById("wsOpenGear").onclick=()=>{cityModal.style.display="none";openGearModal();};
- }else if(activeWorkshopTab==="alchemy"){
-  cityWsContent.innerHTML=`<div class="gear-name">🧪 ورشة صناعة الجرعات</div><button id="wsBrewPot" class="ws-btn">تحضير 3 جرع شفاء (140 فضة)</button><button id="wsBrewStr" class="ws-btn gold">تحضير إكسير القوة (180 فضة)</button>`;
-  document.getElementById("wsBrewPot").onclick=()=>{if(spendSilver(140)){potions=Math.min(20,potions+3);playHealSound();updateHUD();saveProgress();renderWorkshopTab();}};
-  document.getElementById("wsBrewStr").onclick=()=>{if(spendSilver(180)){strengthBuffTimer=30;playLevelUpSound();updateHUD();showMessage("تم تفعيل إكسير القوة!");}};
- }else if(activeWorkshopTab==="guild"){
-  const ready=guildClaimTimer<=0,rankCost=guildRank*500;
-  cityWsContent.innerHTML=`<div class="gear-name">🏛️ مركز النقابة (الرتبة ${guildRank}/10)</div><button id="wsClaim" class="ws-btn">${ready?`استلام منحة النقابة (+${guildRank*120} فضة)`:`بعد ${Math.ceil(guildClaimTimer)}ث`}</button><button id="wsRank" class="ws-btn gold">${guildRank>=10?"الرتبة القصوى":`ترقية النقابة (${formatCost(rankCost)})`}</button>`;
-  document.getElementById("wsClaim").onclick=()=>{if(guildClaimTimer<=0){guildClaimTimer=45;addSilver(guildRank*120);heroSystem.gainXP(guildRank*40);playHealSound();updateHUD();saveProgress();renderWorkshopTab();}};
-  document.getElementById("wsRank").onclick=()=>{if(guildRank<10&&spendSilver(rankCost)){guildRank++;playLevelUpSound();updateHUD();saveProgress();renderWorkshopTab();}};
- }else if(activeWorkshopTab==="duel"){
-  cityWsContent.innerHTML=`<div class="gear-name">⚔️ حلبة مبارزة اللاعبين</div><button id="wsStartDuel" class="ws-btn duel">بدء مبارزة البطل (+180 فضة)</button>`;
-  document.getElementById("wsStartDuel").onclick=()=>{cityModal.style.display="none";duelWins++;addSilver(180);heroSystem.gainXP(90);playLevelUpSound();showMessage("فزت في مبارزة الحلبة! +180 فضة");updateHUD();saveProgress();};
- }else{
-  cityWsContent.innerHTML=`<div class="gear-name">✨ مذبح الأرواح والترحال السريع</div><button id="wsHealFull" class="ws-btn">استعادة الصحة الكاملة</button><div class="travel-row">${CITIES.map(c=>`<button class="travel-btn" data-cid="${c.id}">${c.icon} ${c.name}</button>`).join("")}</div>`;
-  document.getElementById("wsHealFull").onclick=()=>{heroSystem.health=computeMaxHealth();playHealSound();updateHUD();};
-  cityWsContent.querySelectorAll(".travel-btn").forEach(btn=>btn.onclick=()=>{const t=CITIES.find(c=>c.id===btn.dataset.cid);if(!t)return;player.position.set(t.x,0,t.z+12);updateRealmIndicator(true);updateBlacksmithProximity();cityModal.style.display="none";});
  }
 }
-document.getElementById("cityButton").addEventListener("click",e=>{e.stopPropagation();openCityModal();});
-document.getElementById("closeCityBtn").addEventListener("click",()=>cityModal.style.display="none");
-cityModal.addEventListener("click",e=>{if(e.target===cityModal)cityModal.style.display="none";});
-document.querySelectorAll(".ws-tab").forEach(tab=>tab.addEventListener("click",()=>{activeWorkshopTab=tab.dataset.ws;document.querySelectorAll(".ws-tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");renderWorkshopTab();}));
-
-const gearModal=document.getElementById("gearModal"),gearGrid=document.getElementById("gearGrid");
-function openGearModal(){if(isGameOver)return;renderGearGrid();gearModal.style.display="flex";}
-document.getElementById("gearButton").addEventListener("click",e=>{e.stopPropagation();openGearModal();});
-document.getElementById("closeGearBtn").addEventListener("click",()=>gearModal.style.display="none");
-gearModal.addEventListener("click",e=>{if(e.target===gearModal)gearModal.style.display="none";});
-document.querySelectorAll(".gear-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".gear-tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");activeGearTab=tab.dataset.tab;renderGearGrid();}));
-function renderGearGrid(){
- const isW=activeGearTab==="weapons",list=isW?WEAPONS:ARMORS,owned=isW?ownedWeapons:ownedArmors,eqId=isW?equippedWeapon:equippedArmor;
- gearGrid.innerHTML="";
- for(const item of list){
-  const isOwned=owned.includes(item.id),isEq=eqId===item.id,card=document.createElement("div");
-  card.className="gear-item"+(isEq?" equipped":"");
-  card.innerHTML=`<div class="gear-top"><span class="gear-name">${item.name}</span><span class="gear-badge">${isW?`+${item.bonusDmg} هجوم`:`+${item.bonusDef} دفاع`}</span></div><div class="gear-desc">${item.desc}</div>`;
-  const btn=document.createElement("button");btn.className="gear-btn";
-  if(isEq){btn.textContent="✓ مجهّز";btn.disabled=true;}
-  else if(isOwned){btn.textContent="تجهيز";btn.onclick=()=>{if(isW)equippedWeapon=item.id;else equippedArmor=item.id;updateHUD();saveProgress();renderGearGrid();};}
-  else{btn.className="gear-btn gold";btn.textContent=`تصنيع (${formatCost(item.price)})`;btn.disabled=getTotalSilver()<item.price;btn.onclick=()=>{if(!spendSilver(item.price))return;owned.push(item.id);if(isW)equippedWeapon=item.id;else equippedArmor=item.id;playLevelUpSound();updateHUD();saveProgress();renderGearGrid();};}
-  card.appendChild(btn);gearGrid.appendChild(card);
- }
+function update(dt){
+ if(!running||gameOver)return;
+ timeLeft-=dt;spawnClock+=dt;enemyClock+=dt;
+ if(spawnClock>7){spawnClock=0;if(units.filter(u=>u.team==='blue'&&u.alive).length<12)spawn('blue','warrior')}
+ if(enemyClock>5.5){enemyClock=0;const types=['warrior','archer','tank'];spawn('red',types[Math.floor(Math.random()*types.length)])}
+ combat(dt);
+ for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;if(e.target){e.mesh.position.lerp(e.target,Math.min(1,dt*5))}if(e.life<=0){scene.remove(e.mesh);effects.splice(i,1)}}
+ // clean dead
+ if(units.length>60)units=units.filter(u=>u.alive);
+ for(const k in cooldown)cooldown[k]=Math.max(0,cooldown[k]-dt);
+ shieldTime=Math.max(0,shieldTime-dt);
+ if(blueHP<=0)finish(false);else if(redHP<=0)finish(true);else if(timeLeft<=0)finish(blueHP>=redHP);
+ uiClock+=dt;if(uiClock>.25){uiClock=0;updateUI()}
 }
-
-function addSilver(a){heroSystem.silver+=a;normalizeCurrency();saveProgress();}
-function showMessage(t){const el=document.getElementById("message");el.textContent=t;el.style.display="block";clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.display="none",2600);}
-potionButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const maxHp=computeMaxHealth();if(potions<=0){if(!spendSilver(60)){showMessage("تحتاج 60 فضة");return;}potions++;updateHUD();saveProgress();return;}if(heroSystem.health>=maxHp)return;potions--;heroSystem.health=Math.min(maxHp,heroSystem.health+Math.round(maxHp*0.45));playHealSound();updateHUD();saveProgress();});
-
-const monsters=[],respawnTimers=[];
-function makeHealthBar(){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d"),tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(3.4,.78,1);sp.userData={c,ctx,tex};return sp;}
-function updateMonsterHealthBar(m){const {c,ctx,tex}=m.healthBar.userData,r=Math.max(0,m.hp/m.maxHp);ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#101820e6";ctx.fillRect(46,0,164,20);ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(`${m.name} • Lv.${m.level}`,128,10);ctx.fillStyle="#171717";ctx.fillRect(0,22,256,38);ctx.fillStyle=r>.5?"#27d34d":r>.25?"#ffbd24":"#ed2929";ctx.fillRect(5,27,246*r,28);tex.needsUpdate=true;}
-function createMonster(type,x,z){
- const group=new THREE.Group(),mLevel=Math.max(1,heroSystem.level+(type==="boss"?3:type==="dragon"?2:1)+monsterWaveTier-1),mult=1+(mLevel-1)*0.24;
- const cfg={wolf:[100,8,35,50,0x6f747a,"ذئب",1,5.4,24],ogre:[180,14,65,100,0x3d7330,"غول",1.35,3.9,26],dragon:[300,20,100,180,0x8c2924,"تنين",1.6,4.6,30],boss:[1000,30,500,1000,0x4a0e12,"زعيم الوحوش",2.3,3.3,38]}[type];
- const [bHp,bDmg,rew,exp,color,name,scale,speed,aggro]=cfg;
- const hp=Math.round(bHp*mult),dmg=Math.round(bDmg*(1+(mLevel-1)*0.16));
- const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),new THREE.MeshStandardMaterial({color,roughness:0.62}));torso.position.y=1.18*scale;torso.castShadow=true;group.add(torso);
- const hb=makeHealthBar();hb.position.set(0,3.4*scale,0);group.add(hb);
- group.position.set(x,0,z);scene.add(group);
- const m={group,type,level:mLevel,hp,maxHp:hp,dmg,reward:rew,exp,name,alive:true,healthBar:hb,speed,aggro,homeX:x,homeZ:z};
- updateMonsterHealthBar(m);monsters.push(m);return m;
-}
-for(const [t,x,z] of [["wolf",-55,-45],["ogre",55,-55],["dragon",-55,55],["wolf",55,55],["dragon",155,145],["boss",0,-57]])createMonster(t,x,z);
-
-const joystick=document.getElementById("joystick"),knob=document.getElementById("knob");
-let moveX=0,moveY=0,joystickPointer=null;const joyRadius=48;
-function setJoystick(e){const rect=joystick.getBoundingClientRect();let dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2);const l=Math.hypot(dx,dy);if(l>joyRadius){dx=dx/l*joyRadius;dy=dy/l*joyRadius;}knob.style.left=`calc(50% + ${dx}px)`;knob.style.top=`calc(50% + ${dy}px)`;moveX=dx/joyRadius;moveY=-dy/joyRadius;}
-joystick.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();ensureAudioContext();joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);setJoystick(e);});
-joystick.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer)setJoystick(e);});
-joystick.addEventListener("pointerup",e=>{if(e.pointerId===joystickPointer){joystickPointer=null;moveX=0;moveY=0;knob.style.left="50%";knob.style.top="50%";}});
-let camYaw=0,camPitch=0.34,camTouchId=null,lastX=0,lastY=0;
-renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerId===joystickPointer||camTouchId!==null)return;camTouchId=e.pointerId;lastX=e.clientX;lastY=e.clientY;});
-renderer.domElement.addEventListener("pointermove",e=>{if(e.pointerId!==camTouchId)return;camYaw-=(e.clientX-lastX)*0.006;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-lastY)*0.004,0.15,1.1);lastX=e.clientX;lastY=e.clientY;});
-renderer.domElement.addEventListener("pointerup",e=>{if(e.pointerId===camTouchId)camTouchId=null;});
-
-const clock=new THREE.Clock();
-function updatePlayer(dt){
- const isMoving=!isGameOver&&heroSystem.health>0&&Math.hypot(moveX,moveY)>.08;
- if(isMoving){
-  const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
-  const dir=new THREE.Vector3().addScaledVector(right,moveX).addScaledVector(forward,moveY).normalize();
-  player.rotation.y=Math.atan2(-dir.x,-dir.z);
-  player.position.x=THREE.MathUtils.clamp(player.position.x+dir.x*computeMoveSpeed()*dt,-WORLD_BOUND,WORLD_BOUND);
-  player.position.z=THREE.MathUtils.clamp(player.position.z+dir.z*computeMoveSpeed()*dt,-WORLD_BOUND,WORLD_BOUND);
-  const s=Math.sin(clock.elapsedTime*12)*0.65;leftLeg.rotation.x=s;rightLeg.rotation.x=-s;
-  updateRealmIndicator(true);
- }
- updateBlacksmithProximity();
- if(spinAnimTimer>0){spinAnimTimer=Math.max(0,spinAnimTimer-dt);playerRig.rotation.y+=dt*24;}else playerRig.rotation.y*=0.85;
- shieldBubble.visible=shieldBonusTimer>0;if(shieldBonusTimer>0)shieldBubbleMat.opacity=0.25+Math.sin(clock.elapsedTime*9)*0.07;
-}
-
-function applyMonsterHit(m,dmg){
- m.hp-=dmg;updateMonsterHealthBar(m);
- if(m.hp<=0){m.alive=false;scene.remove(m.group);addSilver(m.reward);heroSystem.gainXP(m.exp);if(m.type==="boss")monsterWaveTier++;respawnTimers.push(setTimeout(()=>createMonster(m.type,m.homeX,m.homeZ),8000));}
-}
-document.getElementById("attack").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||attackCooldown>0)return;attackCooldown=.45;const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=6.5);if(t){playAttackSound(true);applyMonsterHit(t,computeDamage());updateHUD();}else playAttackSound(false);});
-bowButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("powerStrike");if(!res)return;playBowSound();const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=24);if(t)applyMonsterHit(t,res.damage);updateHUD();});
-spinButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("whirlwind");if(!res)return;spinAnimTimer=.42;playSpinAttackSound();monsters.filter(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=8).forEach(t=>applyMonsterHit(t,res.damage));updateHUD();});
-shieldButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("ironShield");if(!res)return;shieldBonusTimer=res.duration/1000;playShieldSound();updateHUD();});
-healSkillBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("healing");if(!res)return;playHealSound();showMessage(`تم العلاج +${res.amount}`);updateHUD();saveProgress();});
-
-const bossBarWrap=document.getElementById("bossBarWrap"),bossBarFill=document.getElementById("bossBarFill"),bossHpText=document.getElementById("bossHpText"),bossLevelTag=document.getElementById("bossLevelTag");
-function updateMonsters(dt){
- const boss=monsters.find(m=>m.type==="boss"&&m.alive);
- if(boss&&Math.hypot(player.position.x-boss.group.position.x,player.position.z-boss.group.position.z)<=44){bossBarWrap.style.display="block";bossLevelTag.textContent="Lv."+boss.level;bossBarFill.style.width=(boss.hp/boss.maxHp*100)+"%";bossHpText.textContent=Math.max(0,Math.ceil(boss.hp))+"/"+boss.maxHp;}
- else bossBarWrap.style.display="none";
- for(const m of monsters){
-  if(!m.alive)continue;
-  const dx=player.position.x-m.group.position.x,dz=player.position.z-m.group.position.z,d=Math.hypot(dx,dz);
-  if(!isGameOver&&d<=m.aggro&&d>3.5){m.group.position.x+=dx/d*m.speed*dt;m.group.position.z+=dz/d*m.speed*dt;}
-  if(!isGameOver&&d<4.2&&hurtCooldown<=0){let tk=Math.max(1,m.dmg-computeDefense());heroSystem.health-=tk;hurtCooldown=1.1;playHurtSound();if(heroSystem.health<=0){isGameOver=true;document.getElementById("gameOverOverlay").style.display="flex";}updateHUD();}
- }
-}
-
-const minimapCanvas=document.getElementById("minimap"),minimapCtx=minimapCanvas.getContext("2d");
-function drawMinimap(){
- const s=minimapCanvas.width,c=s/2,rad=c-5,sc=rad/210;
- minimapCtx.clearRect(0,0,s,s);minimapCtx.save();minimapCtx.beginPath();minimapCtx.arc(c,c,rad,0,Math.PI*2);minimapCtx.clip();
- minimapCtx.fillStyle="#1b2a38";minimapCtx.fillRect(0,0,s,s);
- for(const city of CITIES){minimapCtx.fillStyle=city.color;minimapCtx.beginPath();minimapCtx.arc(c+(city.x-player.position.x)*sc,c+(city.z-player.position.z)*sc,5,0,Math.PI*2);minimapCtx.fill();}
- let alive=0,near=Infinity,bDist="--";
- for(const m of monsters){if(!m.alive)continue;alive++;const d=Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z);if(d<near)near=d;if(m.type==="boss")bDist=Math.round(d)+"م";minimapCtx.fillStyle=m.type==="boss"?"#ff2e63":"#ffd166";minimapCtx.beginPath();minimapCtx.arc(c+(m.group.position.x-player.position.x)*sc,c+(m.group.position.z-player.position.z)*sc,2.5,0,Math.PI*2);minimapCtx.fill();}
- minimapCtx.fillStyle="#fff";minimapCtx.beginPath();minimapCtx.arc(c,c,3.8,0,Math.PI*2);minimapCtx.fill();minimapCtx.restore();
- document.getElementById("aliveCount").textContent=alive;document.getElementById("nearestDist").textContent=alive?Math.round(near)+"م":"--";document.getElementById("bossDist").textContent=bDist;
-}
-
-document.getElementById("respawnBtn").addEventListener("click",()=>{isGameOver=false;heroSystem.health=computeMaxHealth();player.position.set(-102,0,-102);updateRealmIndicator(false);updateBlacksmithProximity();document.getElementById("gameOverOverlay").style.display="none";updateHUD();});
-
 function animate(){
- requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
- attackCooldown=Math.max(0,attackCooldown-dt);hurtCooldown=Math.max(0,hurtCooldown-dt);
- shieldTimer=Math.max(0,shieldTimer-dt);shieldBonusTimer=Math.max(0,shieldBonusTimer-dt);strengthBuffTimer=Math.max(0,strengthBuffTimer-dt);guildClaimTimer=Math.max(0,guildClaimTimer-dt);
- updateSkillButtons();updateWeatherSystem(dt);updateDayNightCycle(dt);updatePlayer(dt);updateMonsters(dt);
- for(const gl of gateLanterns){const b=Math.sin(t*3+gl.phase)*0.16;gl.orbL.position.y=gl.baseY+b;gl.orbR.position.y=gl.baseY-b;}
- for(const bs of blacksmithNPCs){
-  const dx=player.position.x-bs.worldX,dz=player.position.z-bs.worldZ;
-  if(Math.hypot(dx,dz)<18)bs.group.rotation.y=Math.atan2(dx,dz);
-  bs.hammerPivot.rotation.x=Math.sin(t*4.5+bs.phase)*0.55;
-  bs.marker.position.y=bs.baseY+Math.sin(t*3+bs.phase)*0.16;
-  bs.marker.rotation.y=t*1.8;
- }
- for(const tr of animatedTrees)tr.group.rotation.z=Math.sin(t*1.4+tr.phase)*tr.amp;
- const dist=9.6,tp=new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,player.position.y+Math.sin(camPitch)*dist+1.8,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*dist);
- camera.position.lerp(tp,1-Math.exp(-10*dt));camera.lookAt(player.position.x,player.position.y+1.8,player.position.z);
- renderer.render(scene,camera);drawMinimap();
+ requestAnimationFrame(animate);const dt=Math.min(clock?clock.getDelta():.016,.05);
+ update(dt);
+ if(camera){const desired=new THREE.Vector3(cameraTarget.x+Math.sin(camYaw)*27,30,cameraTarget.z+Math.cos(camYaw)*27);camera.position.lerp(desired,.05);camera.lookAt(cameraTarget.x,0,cameraTarget.z)}
+ renderer.render(scene,camera);
 }
-updateHUD();updateRealmIndicator(false);updateBlacksmithProximity();if(restoredSave)showMessage("تم استعادة تقدمك المحفوظ");animate();
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function finish(win){
+ if(gameOver)return;gameOver=true;running=false;
+ const reward=win?180:60;gold+=reward;if(win){level++;gems+=1}
+ $('modal').style.display='flex';
+ $('modal').querySelector('.dialog').innerHTML=`<h1 style="color:${win?'#9df5a2':'#ff9388'}">${win?'🏆 انتصار!':'💀 هزيمة'}</h1><p>${win?'لقد دمرت قاعدة العدو وأثبتت قوة جيشك.':'قاعدة جيشك سقطت. طوّر قواتك وحاول مجدداً.'}</p><h2>🪙 +${reward} ذهب</h2><p>المستوى: ${level}　 |　 الجواهر: ${gems}</p><div class="actions"><button class="btn" id="again">معركة جديدة</button><button class="btn secondary" id="home">القائمة الرئيسية</button></div>`;
+ $('again').onclick=()=>newBattle();$('home').onclick=()=>location.reload();
+ updateUI();
+}
+function newBattle(){
+ units.forEach(u=>scene.remove(u.g));units=[];effects.forEach(e=>scene.remove(e.mesh));effects=[];
+ gold+=0;blueHP=redHP=100;timeLeft=180;gameOver=false;running=true;
+ for(let i=0;i<3;i++){spawn('blue',i===0?'tank':'warrior');spawn('red',i===0?'tank':'warrior')}
+ $('modal').style.display='none';$('buildMenu').style.display='none';toast('بدأت المعركة!');updateUI();
+}
+$('start').onclick=()=>newBattle();
+$('build').onclick=()=>{$('buildMenu').style.display=$('buildMenu').style.display==='flex'?'none':'flex'};
+document.querySelectorAll('.buildItem').forEach(b=>b.onclick=()=>{
+ const t=b.dataset.type,cost={warrior:80,archer:100,tank:150,tower:180}[b.dataset.type];
+ if(gold<cost){toast('الذهب غير كافٍ');return}gold-=cost;
+ if(t==='tower'){const x=(Math.random()-.5)*9,z=12+Math.random()*3;const ob=makeTower('blue',x,z);buildings.push(ob);toast('تم بناء برج دفاعي')}
+ else{spawn('blue',t);toast('تم تدريب وحدة جديدة')}
+ $('buildMenu').style.display='none';updateUI();
+});
+$('skill1').onclick=()=>{
+ if(!running)return;if(cooldown.bomb>0){toast('القصف يعاد شحنه');return}
+ cooldown.bomb=18;let hit=0;
+ for(const u of units){if(u.team==='red'&&u.alive){damageUnit(u,65);hit++}}
+ toast('🔥 قصف ناري!');gold+=hit*3;updateUI();
+};
+$('skill2').onclick=()=>{if(!running)return;if(cooldown.shield>0){toast('الدرع يعاد شحنه');return}cooldown.shield=25;shieldTime=6;blueHP=Math.min(100,blueHP+12);toast('🛡️ درع القاعدة مفعل');updateUI()};
+$('skill3').onclick=()=>{if(!running)return;if(cooldown.dash>0){toast('الاندفاع يعاد شحنه');return}cooldown.dash=20;for(const u of units)if(u.team==='blue'&&u.alive)u.speed*=1.8;setTimeout(()=>units.forEach(u=>{if(u.team==='blue')u.speed/=1.8}),4500);toast('⚡ اندفاع الجيش!')};
+$('deck').onclick=()=>showInfo('🃏 الجيش والبطاقات','المحارب: وحدة متوازنة. الرامي: يهاجم من مسافة بعيدة. المدرّع: يتحمل ضرراً كبيراً. برج الدفاع: يحمي منطقتك. اجمع الذهب لتدريب وحدات أقوى.');
+$('shop').onclick=()=>showInfo('🛒 المتجر','رصيدك: '+gold+' ذهب و '+gems+' جواهر. اربح المعارك لتحصل على العملات والجواهر. المتجر في هذه النسخة تجريبي ولا يتضمن مشتريات حقيقية.');
+$('how').onclick=()=>showInfo('❔ طريقة اللعب','اضغط ابدأ المعركة. استخدم زر بناء/تدريب لإرسال الجنود وبناء الأبراج. الوحدات تقاتل تلقائياً. استخدم القصف لإضعاف الخصم والدرع لحماية قاعدتك. اسحب على أرض المعركة لتحريك زاوية الكاميرا.');
+function showInfo(title,txt){const d=$('modal').querySelector('.dialog');d.innerHTML=`<h1>${title}</h1><p>${txt}</p><button class="btn" id="back" style="width:100%;margin-top:12px">عودة</button>`;$('back').onclick=()=>location.reload()}
+init();
+})();
 </script>
 </body>
 </html>
