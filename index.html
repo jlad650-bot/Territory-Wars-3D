@@ -300,13 +300,6 @@ sun.shadow.camera.near=10;sun.shadow.camera.far=240;const sd=84;
 sun.shadow.camera.left=-sd;sun.shadow.camera.right=sd;sun.shadow.camera.top=sd;sun.shadow.camera.bottom=-sd;sun.shadow.bias=-0.0005;scene.add(sun);
 const rimLight=new THREE.DirectionalLight(0xffe1a0,1.4);rimLight.position.set(36,28,-40);scene.add(rimLight);
 
-function makeShadowBlobTexture(){
- const c=document.createElement("canvas");c.width=128;c.height=128;const ctx=c.getContext("2d");
- const g=ctx.createRadialGradient(64,64,8,64,64,60);g.addColorStop(0,"rgba(0,0,0,0.58)");g.addColorStop(0.65,"rgba(0,0,0,0.22)");g.addColorStop(1,"rgba(0,0,0,0)");
- ctx.fillStyle=g;ctx.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
-}
-const shadowBlobTex=makeShadowBlobTexture();
-
 function makeRealmGroundTexture(baseHex,accentA,accentB){
  const c=document.createElement("canvas");c.width=256;c.height=256;const ctx=c.getContext("2d");
  ctx.fillStyle=baseHex;ctx.fillRect(0,0,256,256);
@@ -345,6 +338,14 @@ function makeRoadTexture(){
  ctx.fillStyle="#8e7d60";ctx.fillRect(0,0,256,256);ctx.fillStyle="#5d503c";ctx.fillRect(0,0,18,256);ctx.fillRect(238,0,18,256);
  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1,34);return tex;
 }
+function makeBorderSignTexture(title,accentHex){
+ const c=document.createElement("canvas");c.width=512;c.height=160;const ctx=c.getContext("2d");
+ ctx.fillStyle="#121b26";ctx.fillRect(0,0,512,160);
+ ctx.strokeStyle=accentHex;ctx.lineWidth=10;ctx.strokeRect(8,8,496,144);
+ ctx.fillStyle=accentHex;ctx.font="bold 46px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(title,256,82);
+ return new THREE.CanvasTexture(c);
+}
 
 const stoneTex=makeStoneTexture(),roadTex=makeRoadTexture();
 const half=MAP_SIZE/2;
@@ -353,18 +354,51 @@ function addRealmTile(hex,a1,a2,x,z){
  const m=new THREE.Mesh(new THREE.PlaneGeometry(half,half),new THREE.MeshStandardMaterial({map:tex,roughness:0.94}));
  m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.receiveShadow=true;scene.add(m);
 }
-addRealmTile("#427a34","#5fa149","#2c5c22",-half/2,-half/2); // إقليم البشر
-addRealmTile("#3b6e5c","#64b59b","#254b3e",half/2,-half/2);  // إقليم الإيلف
-addRealmTile("#2c6f7a","#4da8b5","#1c4d57",-half/2,half/2);  // إقليم البرمائيين
-addRealmTile("#754d35","#9e6b48","#4d3121",half/2,half/2);   // إقليم الوحوش
+addRealmTile("#427a34","#5fa149","#2c5c22",-half/2,-half/2);
+addRealmTile("#3b6e5c","#64b59b","#254b3e",half/2,-half/2);
+addRealmTile("#2c6f7a","#4da8b5","#1c4d57",-half/2,half/2);
+addRealmTile("#754d35","#9e6b48","#4d3121",half/2,half/2);
 
-// طرق متقاطعة للتجول بين الأقاليم الأربعة
 const roadNS=new THREE.Mesh(new THREE.PlaneGeometry(13,MAP_SIZE-20),new THREE.MeshStandardMaterial({map:roadTex,roughness:0.86}));
 roadNS.rotation.x=-Math.PI/2;roadNS.position.set(0,0.03,0);roadNS.receiveShadow=true;scene.add(roadNS);
 const roadEW=new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE-20,13),new THREE.MeshStandardMaterial({map:roadTex,roughness:0.86}));
 roadEW.rotation.x=-Math.PI/2;roadEW.rotation.z=Math.PI/2;roadEW.position.set(0,0.028,0);roadEW.receiveShadow=true;scene.add(roadEW);
 
-// أحواض مائية في إقليم البرمائيين
+// خطوط حدود أرضية خفيفة على الطرق
+const borderLineMat=new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.42,side:THREE.DoubleSide,depthWrite:false});
+const borderZ=new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE-24,0.45),borderLineMat);
+borderZ.rotation.x=-Math.PI/2;borderZ.position.set(0,0.05,0);scene.add(borderZ);
+const borderX=new THREE.Mesh(new THREE.PlaneGeometry(0.45,MAP_SIZE-24),borderLineMat);
+borderX.rotation.x=-Math.PI/2;borderX.position.set(0,0.05,0);scene.add(borderX);
+
+// أقواس حجرية ولافتات حدود بين الأقاليم الأربعة
+const archStoneMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0x9f9584,roughness:0.88});
+const gateLanterns=[];
+function createBorderArch(x,z,rotY,labelText,accentHex,glowHex){
+ const arch=new THREE.Group();
+ arch.position.set(x,0,z);
+ arch.rotation.y=rotY;
+ const pillarGeo=new THREE.BoxGeometry(2.1,10.5,2.1);
+ const leftPillar=new THREE.Mesh(pillarGeo,archStoneMat);leftPillar.position.set(-6.4,5.25,0);leftPillar.castShadow=true;leftPillar.receiveShadow=true;
+ const rightPillar=new THREE.Mesh(pillarGeo,archStoneMat);rightPillar.position.set(6.4,5.25,0);rightPillar.castShadow=true;rightPillar.receiveShadow=true;
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(15.6,1.8,2.6),archStoneMat);lintel.position.set(0,11.1,0);lintel.castShadow=true;
+ const capL=new THREE.Mesh(new THREE.ConeGeometry(1.6,2.2,4),archStoneMat);capL.position.set(-6.4,11.6,0);capL.rotation.y=Math.PI/4;
+ const capR=new THREE.Mesh(new THREE.ConeGeometry(1.6,2.2,4),archStoneMat);capR.position.set(6.4,11.6,0);capR.rotation.y=Math.PI/4;
+ const signTex=makeBorderSignTexture(labelText,accentHex);
+ const signMat=new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide});
+ const signBoard=new THREE.Mesh(new THREE.PlaneGeometry(8.8,2.75),signMat);signBoard.position.set(0,13.1,0);
+ const glowMat=new THREE.MeshBasicMaterial({color:glowHex});
+ const orbL=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),glowMat);orbL.position.set(-6.4,13.3,0);
+ const orbR=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),glowMat);orbR.position.set(6.4,13.3,0);
+ arch.add(leftPillar,rightPillar,lintel,capL,capR,signBoard,orbL,orbR);
+ scene.add(arch);
+ gateLanterns.push({orbL,orbR,baseY:13.3,phase:x*0.03+z*0.03});
+}
+createBorderArch(0,-38,0,"🏰 البشر | ✨ الإيلف","#ffd166",0x90e0ef);
+createBorderArch(0,38,0,"🌊 البرمائيين | 🔥 الوحوش","#ffbe0b",0xff9f1c);
+createBorderArch(-38,0,Math.PI/2,"🏰 البشر | 🌊 البرمائيين","#48cae4",0x48cae4);
+createBorderArch(38,0,Math.PI/2,"✨ الإيلف | 🔥 الوحوش","#c77dff",0xc77dff);
+
 const waterUniforms={uTime:{value:0},uRainIntensity:{value:0},uSkyColor:{value:new THREE.Color(0x2d9cb8)},uSunDir:{value:new THREE.Vector3(-0.5,0.8,0.4).normalize()}};
 const waterMat=new THREE.ShaderMaterial({
  transparent:true,uniforms:waterUniforms,
@@ -384,7 +418,6 @@ for(const [wx,wz,wr] of [[18.5,-26,8.2],[-65,72,22],[-115,120,16]]){
  wm.rotation.x=-Math.PI/2;wm.position.set(wx,0.06,wz);scene.add(wm);
 }
 
-// برج مراقبة (إقليم البشر)
 const watchtowerGroup=new THREE.Group();watchtowerGroup.position.set(WATCHTOWER_POS.x,0,WATCHTOWER_POS.z);
 const towerWoodMat=new THREE.MeshStandardMaterial({color:0x6b442a,roughness:0.86});
 const wtBase=new THREE.Mesh(new THREE.BoxGeometry(9.5,2.2,9.5),new THREE.MeshStandardMaterial({map:stoneTex,color:0x968c79,roughness:0.88}));wtBase.position.y=1.1;wtBase.castShadow=true;watchtowerGroup.add(wtBase);
@@ -396,7 +429,6 @@ const wtLight=new THREE.PointLight(0xffa62b,3.2,34,1.5);wtLight.position.set(0,2
 const wtFlag=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.5,0.16),new THREE.MeshStandardMaterial({color:0x4cc9f0,emissive:0x113355}));wtFlag.position.set(1.8,19.4,0);watchtowerGroup.add(wtFlag);
 scene.add(watchtowerGroup);
 
-// مخيم وحوش (إقليم الوحوش)
 const campGroup=new THREE.Group();campGroup.position.set(CAMP_POS.x,0,CAMP_POS.z);
 const campGround=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshStandardMaterial({color:0x5e3c28,roughness:0.95}));campGround.rotation.x=-Math.PI/2;campGround.position.y=0.04;campGroup.add(campGround);
 const tentMat=new THREE.MeshStandardMaterial({color:0x8c2727,roughness:0.84,side:THREE.DoubleSide});
@@ -405,7 +437,6 @@ const campFireFlame=new THREE.Mesh(new THREE.ConeGeometry(0.95,2.3,8),new THREE.
 const campFireLight=new THREE.PointLight(0xff6b2b,4.2,36,1.5);campFireLight.position.set(0,2.2,0);campGroup.add(campFireLight);
 scene.add(campGroup);
 
-// معلم إقليم الإيلف (أحجار رونية وأشجار متوهجة)
 const elfCrystalMat=new THREE.MeshStandardMaterial({color:0xc77dff,emissive:0x7b2cbf,emissiveIntensity:1.1,roughness:0.2});
 for(const [ex,ez] of [[85,-82],[125,-65],[68,-128]]){
  const pillar=new THREE.Mesh(new THREE.OctahedronGeometry(2.4,0),elfCrystalMat);pillar.position.set(ex,4.2,ez);pillar.scale.set(0.7,2.4,0.7);scene.add(pillar);
@@ -423,18 +454,16 @@ function createStyledTree(x,z,isElf){
 }
 for(let i=0;i<200;i++){
  const x=(Math.random()-.5)*390,z=(Math.random()-.5)*390;
- if(Math.abs(x)<10||Math.abs(z)<10||Math.hypot(x,z+65)<20||Math.hypot(x-18.5,z+26)<12||Math.hypot(x-WATCHTOWER_POS.x,z-WATCHTOWER_POS.z)<16||Math.hypot(x-CAMP_POS.x,z-CAMP_POS.z)<24||Math.hypot(x+65,z-72)<26)continue;
+ if(Math.abs(x)<12||Math.abs(z)<12||Math.hypot(x,z+65)<20||Math.hypot(x-18.5,z+26)<12||Math.hypot(x-WATCHTOWER_POS.x,z-WATCHTOWER_POS.z)<16||Math.hypot(x-CAMP_POS.x,z-CAMP_POS.z)<24||Math.hypot(x+65,z-72)<26)continue;
  createStyledTree(x,z,x>=0&&z<0);
 }
 
-// جبال محيطية
 for(let i=0;i<52;i++){
  const a=i/52*Math.PI*2,h=28+Math.random()*38,dist=218+(i%2)*14;
  const m=new THREE.Mesh(new THREE.ConeGeometry(19+Math.random()*14,h,8),new THREE.MeshStandardMaterial({color:0x4b5e54,roughness:0.95,flatShading:true}));
  m.position.set(Math.cos(a)*dist,h*0.44,Math.sin(a)*dist);scene.add(m);
 }
 
-// قلعة إقليم البشر
 const castle=new THREE.Group();scene.add(castle);
 const castleStoneMat=new THREE.MeshStandardMaterial({map:stoneTex,color:0xb8af98,roughness:0.86});
 function castleBox(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;castle.add(m);}
@@ -459,7 +488,7 @@ function playLevelUpSound(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTime
 
 const WEATHERS=["clear","fog","rain","storm"],WEATHER_LABELS={clear:"🌤️ صحو",fog:"🌫️ ضباب",rain:"🌧️ ممطر",storm:"⛈️ عاصف"};
 const weatherLabelEl=document.getElementById("weatherLabel"),lightningFlashEl=document.getElementById("lightningFlash");
-let weatherIndex=0,weatherTimer=0,rainIntensity=0,fogDensityTarget=0.0029,lightningTimer=0,thunderCooldown=0;
+let weatherIndex=0,weatherTimer=0,rainIntensity=0,fogDensityTarget=0.0029,lightningTimer=0;
 function updateWeatherSystem(dt){
  weatherTimer+=dt;
  if(weatherTimer>=42){weatherTimer=0;weatherIndex=(weatherIndex+1)%WEATHERS.length;const w=WEATHERS[weatherIndex];weatherLabelEl.textContent=WEATHER_LABELS[w];}
@@ -500,7 +529,6 @@ const player=new THREE.Group();scene.add(player);
 const playerRig=new THREE.Group();player.add(playerRig);
 const filigreeTex=makeArmorFiligreeTexture(),armorBumpTex=makeArmorBumpTexture();
 const bodyMat=new THREE.MeshStandardMaterial({color:0xd49b27,map:filigreeTex,bumpMap:armorBumpTex,bumpScale:0.06,metalness:0.93,roughness:0.17});
-const trimMat=new THREE.MeshStandardMaterial({color:0xfff3b0,metalness:0.96,roughness:0.12});
 const helmetMat=new THREE.MeshStandardMaterial({color:0xe6b84c,metalness:0.93,roughness:0.16});
 const plumeMat=new THREE.MeshStandardMaterial({color:0x8b1e1e,roughness:0.84});
 const body=new THREE.Mesh(new THREE.CylinderGeometry(.54,.62,1.34,14),bodyMat);body.position.y=1.52;body.castShadow=true;playerRig.add(body);
@@ -587,12 +615,10 @@ function drawMinimap(){
  minimapCtx.clearRect(0,0,size,size);minimapCtx.save();minimapCtx.beginPath();minimapCtx.arc(center,center,radius,0,Math.PI*2);minimapCtx.clip();
  minimapCtx.save();minimapCtx.translate(center,center);minimapCtx.rotate(camYaw);
  const ox=-player.position.x*scale,oz=-player.position.z*scale;
- // ألوان الأقاليم الأربعة على الرادار
- minimapCtx.fillStyle="#2e5c2b";minimapCtx.fillRect(ox-radius*2,oz-radius*2,radius*2,radius*2); // البشر
- minimapCtx.fillStyle="#3a6b78";minimapCtx.fillRect(ox,oz-radius*2,radius*2,radius*2);        // الإيلف
- minimapCtx.fillStyle="#1d5663";minimapCtx.fillRect(ox-radius*2,oz,radius*2,radius*2);        // البرمائيين
- minimapCtx.fillStyle="#663c27";minimapCtx.fillRect(ox,oz,radius*2,radius*2);               // الوحوش
- // معالم رئيسية
+ minimapCtx.fillStyle="#2e5c2b";minimapCtx.fillRect(ox-radius*2,oz-radius*2,radius*2,radius*2);
+ minimapCtx.fillStyle="#3a6b78";minimapCtx.fillRect(ox,oz-radius*2,radius*2,radius*2);
+ minimapCtx.fillStyle="#1d5663";minimapCtx.fillRect(ox-radius*2,oz,radius*2,radius*2);
+ minimapCtx.fillStyle="#663c27";minimapCtx.fillRect(ox,oz,radius*2,radius*2);
  minimapCtx.fillStyle="#4cc9f0";minimapCtx.beginPath();minimapCtx.arc((WATCHTOWER_POS.x-player.position.x)*scale,(WATCHTOWER_POS.z-player.position.z)*scale,3.5,0,Math.PI*2);minimapCtx.fill();
  minimapCtx.fillStyle="#ff9f1c";minimapCtx.beginPath();minimapCtx.arc((CAMP_POS.x-player.position.x)*scale,(CAMP_POS.z-player.position.z)*scale,4.2,0,Math.PI*2);minimapCtx.fill();
  let aliveTotal=0,nearestDist=Infinity,bossMonster=null,bossDist=Infinity;
@@ -727,10 +753,10 @@ function spawnMonsterInRealm(type,rx,rz){
 }
 function populateMonsters(){
  clearRespawnTimers();clearAllMonsters();
- spawnMonsterInRealm("wolf",-85,-85);spawnMonsterInRealm("ogre",-55,-45); // البشر
- spawnMonsterInRealm("dragon",85,-85);spawnMonsterInRealm("wolf",65,-55); // الإيلف
- spawnMonsterInRealm("ogre",-85,85);spawnMonsterInRealm("dragon",-65,65);  // البرمائيين
- spawnMonsterInRealm("wolf",85,85);spawnMonsterInRealm("dragon",65,65);    // الوحوش
+ spawnMonsterInRealm("wolf",-85,-85);spawnMonsterInRealm("ogre",-55,-45);
+ spawnMonsterInRealm("dragon",85,-85);spawnMonsterInRealm("wolf",65,-55);
+ spawnMonsterInRealm("ogre",-85,85);spawnMonsterInRealm("dragon",-65,65);
+ spawnMonsterInRealm("wolf",85,85);spawnMonsterInRealm("dragon",65,65);
  createMonster("boss",0,-57);
  createMonster("ogre",CAMP_POS.x-4,CAMP_POS.z+3,true);
  createMonster("dragon",CAMP_POS.x+5,CAMP_POS.z+2,true);
@@ -760,7 +786,7 @@ function updateCamera(dt){
  if(damageFlashTimer>0){damageFlashTimer=Math.max(0,damageFlashTimer-dt);damageFlashEl.style.opacity=String(damageFlashTimer*2.5);}
 }
 
-const clock=new THREE.Clock(),moveSpeed=8.8,worldUp=new THREE.Vector3(0,1,0),playerRadius=0.95;
+const clock=new THREE.Clock(),moveSpeed=8.8,worldUp=new THREE.Vector3(0,1,0);
 function updatePlayer(dt){
  const t=clock.elapsedTime,isMoving=!isGameOver&&health>0&&Math.hypot(moveX,moveY)>.08;
  if(isMoving){
@@ -852,6 +878,7 @@ function updateMonsters(dt){
 function updateEnvironmentFX(t){
  godRayMat.uniforms.uTime.value=t;waterUniforms.uTime.value=t;
  for(const item of animatedTrees)item.group.rotation.z=Math.sin(t*1.4+item.phase)*(item.amp+rainIntensity*0.02);
+ for(const gl of gateLanterns){const bob=Math.sin(t*3+gl.phase)*0.16;gl.orbL.position.y=gl.baseY+bob;gl.orbR.position.y=gl.baseY-bob;}
  wtBeaconFlame.scale.set(1,1+Math.sin(t*12)*0.18,1);wtFlag.rotation.y=Math.sin(t*4)*0.22;
  campFireFlame.scale.set(1+Math.sin(t*15)*0.14,1+Math.cos(t*17)*0.22,1);campFireLight.intensity=3.6+Math.sin(t*13)*0.9;
 }
