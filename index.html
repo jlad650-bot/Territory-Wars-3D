@@ -25,18 +25,15 @@ canvas{display:block;touch-action:none}
 #minimap{width:112px;height:112px;border-radius:50%;background:#0c171fe8;border:2px solid #9ec5e5cc;box-shadow:0 4px 16px #00000099;display:block}
 #minimapBadge{position:absolute;top:99px;left:50%;transform:translateX(-50%);background:#101820f2;border:1px solid #ffffff66;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:bold;color:#ffd166;white-space:nowrap}
 #radarPointers{margin-top:11px;background:#101820e6;border:1px solid #ffffff44;border-radius:8px;padding:4px 6px;font-size:10px;line-height:1.45;color:#e9f5ff;text-align:right;white-space:nowrap}
-#floatingLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:12}
-.dmg-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#ffe66d;text-shadow:0 2px 0 #7a1c0b,0 0 10px #000;white-space:nowrap;will-change:transform,opacity}
-.dmg-pop.crit{color:#ff595e;font-size:22px}
-.dmg-pop.heal{color:#52b788;text-shadow:0 2px 0 #081c15,0 0 8px #000}
 #controls{position:absolute;bottom:44px;left:0;right:0;height:165px;pointer-events:none;z-index:10}
 #joystick{position:absolute;left:20px;bottom:0;width:140px;height:140px;border-radius:50%;background:#ffffff1a;border:2.5px solid #ffffff66;pointer-events:auto;touch-action:none;backdrop-filter:blur(3px)}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b9d1e6);border:2px solid #fff;box-shadow:0 4px 12px #00000066}
 #attack{position:absolute;right:20px;bottom:14px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8b4a,#b52d14);border:4px solid #ffd6a5;color:white;font-size:18px;font-weight:bold;pointer-events:auto;touch-action:none;box-shadow:0 6px 18px #b52d1466}
 #spinAttack{position:absolute;right:122px;bottom:20px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9d4edd,#3c096c);border:3px solid #e0aaff;color:white;font-size:11px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
-#spinAttack.cooldown,#bowSkill.cooldown,#shieldSkill.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
+#spinAttack.cooldown,#bowSkill.cooldown,#shieldSkill.cooldown,#healSkillBtn.cooldown{opacity:0.65;background:linear-gradient(#495057,#212529);border-color:#adb5bd}
 #bowSkill{position:absolute;right:198px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#38b2a3,#14534c);border:3px solid #9ef0e6;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
 #shieldSkill{position:absolute;right:270px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5ca0ff,#1d3557);border:3px solid #a8d9ff;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
+#healSkillBtn{position:absolute;right:342px;bottom:20px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#52b788,#1b4332);border:3px solid #b7e4c7;color:white;font-size:10.5px;font-weight:bold;pointer-events:auto;touch-action:none;line-height:1.2}
 #potionButton{position:absolute;right:20px;bottom:116px;width:92px;height:44px;border-radius:11px;background:linear-gradient(135deg,#25965c,#145736);border:2px solid #8cf0b1;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
 #gearButton{position:absolute;right:120px;bottom:116px;width:116px;height:44px;border-radius:11px;background:linear-gradient(135deg,#2b4c7e,#6a388c);border:2px solid #ffd166;color:white;font-weight:bold;font-size:11.5px;pointer-events:auto;touch-action:none;line-height:1.15;box-shadow:0 3px 12px #00000066}
 #cityButton{position:absolute;right:244px;bottom:116px;width:96px;height:44px;border-radius:11px;background:linear-gradient(135deg,#1d5c96,#14746f);border:2px solid #90e0ef;color:white;font-weight:bold;font-size:11px;pointer-events:auto;touch-action:none;line-height:1.15}
@@ -46,7 +43,6 @@ canvas{display:block;touch-action:none}
 #xpBarWrap{position:fixed;bottom:8px;left:10px;right:10px;height:24px;background:#0e1722eb;border:1px solid #8ecae688;border-radius:999px;overflow:hidden;z-index:15;pointer-events:none;box-shadow:0 3px 12px #00000099}
 #xpBarFill{height:100%;width:0%;background:linear-gradient(90deg,#3a86ff,#8338ec,#ffbe0b);transition:width 0.18s ease-out}
 #xpBarText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;gap:6px}
-
 .modal-bg{display:none;position:fixed;inset:0;background:#000000b8;z-index:28;align-items:center;justify-content:center;padding:16px;touch-action:auto}
 .modal-card{width:min(520px,95vw);max-height:86vh;overflow:auto;background:#101923f7;border:2px solid #ffd16688;border-radius:18px;padding:18px 16px;box-shadow:0 18px 45px #000000cc}
 .modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff26;padding-bottom:10px;margin-bottom:14px}
@@ -67,24 +63,9 @@ canvas{display:block;touch-action:none}
 .ws-btn.duel{background:#9e2a2b;border-color:#ff758f}
 .travel-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .travel-btn{flex:1;min-width:100px;padding:7px 8px;border-radius:9px;border:1px solid #90e0ef88;background:#16283a;color:#caf0f8;font-weight:bold;font-size:11px;cursor:pointer}
-
 #gameOverOverlay{display:none;position:fixed;inset:0;background:#000000b8;z-index:30;align-items:center;justify-content:center;padding:20px}
 #gameOverCard{background:#121b24f2;border:2px solid #ffffff55;border-radius:16px;padding:22px 20px;width:min(340px,92vw);text-align:center}
 #respawnBtn{width:100%;padding:12px 14px;border-radius:11px;border:2px solid #8cf0b1;background:linear-gradient(#27b85e,#177b3d);font-size:15px;font-weight:bold;color:white;cursor:pointer}
-
-@media (max-width:600px){
- #hud{top:6px;left:6px;right:6px;gap:5px}.panel{padding:5px 7px;font-size:10px;line-height:1.52;border-radius:8px}
- #controls{bottom:38px;height:160px}
- #joystick{width:114px;height:114px;left:8px;bottom:6px}#knob{width:48px;height:48px}
- #attack{width:74px;height:74px;right:8px;bottom:10px;font-size:14px}
- #spinAttack{width:56px;height:56px;right:90px;bottom:14px;font-size:9.5px}
- #bowSkill{width:54px;height:54px;right:152px;bottom:14px;font-size:9px}
- #shieldSkill{width:54px;height:54px;right:212px;bottom:14px;font-size:9px}
- #potionButton{width:76px;height:38px;right:8px;bottom:104px;font-size:9.5px}
- #gearButton{width:96px;height:38px;right:88px;bottom:104px;font-size:9.5px}
- #cityButton{width:82px;height:38px;right:188px;bottom:104px;font-size:9.5px}
- #soundButton{width:36px;height:38px;right:274px;bottom:104px;font-size:14px}
-}
 </style>
 </head>
 <body>
@@ -95,9 +76,9 @@ canvas{display:block;touch-action:none}
 <div id="hud">
  <div class="panel" id="stats">
   <span id="realmBanner">🏰 إقليم البشر • مدينة أوريون</span><br>
-  ⚔️ المستوى: <span id="level">1</span> | 🗡️ <span id="damage">10</span> | 🛡️ <span id="defense">0</span> | 🏅 نقابة م<span id="guildRank">1</span><br>
+  ⚔️ المستوى: <span id="level">1</span> | 🗡️ <span id="damage">10</span> | 🛡️ <span id="defense">5</span> | 🏅 نقابة م<span id="guildRank">1</span><br>
   🎒 <span id="equippedWeaponName">سيف الفرسان</span> • <span id="equippedArmorName">درع الجلد</span><br>
-  ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span> <span id="buffStatus"></span>
+  ⭐ الخبرة: <span id="xp">0</span>/<span id="needed">100</span> | ✨ نقاط: <span id="skillPointsHud">0</span> <span id="buffStatus"></span>
  </div>
  <div class="panel" id="resources">
   ❤️ <span id="health">100</span>/<span id="maxHealth">100</span><br>
@@ -117,7 +98,6 @@ canvas{display:block;touch-action:none}
  <div id="minimapBadge">👾 <span id="aliveCount">0</span></div>
  <div id="radarPointers">👑 الزعيم: <span id="bossDist">--</span><br>👾 الأقرب: <span id="nearestDist">--</span></div>
 </div>
-<div id="floatingLayer"></div>
 
 <div id="healthWrap"><div id="healthBar"></div></div>
 <div id="message">تجول بين المدن الأربع وزر الورش والحلقة</div>
@@ -127,9 +107,10 @@ canvas{display:block;touch-action:none}
 
 <div id="controls">
  <div id="joystick"><div id="knob"></div></div>
+ <button id="healSkillBtn">💚<br>علاج</button>
  <button id="shieldSkill">🛡️<br>درع</button>
- <button id="bowSkill">🏹<br>قوس</button>
- <button id="spinAttack">🌀<br>دوارة</button>
+ <button id="bowSkill">🏹<br>قوية</button>
+ <button id="spinAttack">🌀<br>دائرية</button>
  <button id="attack">⚔️<br>هجوم</button>
  <button id="soundButton">🔊</button>
  <button id="cityButton">🏛️ الورش<br>والمدينة</button>
@@ -181,8 +162,135 @@ canvas{display:block;touch-action:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
-const MAP_SIZE=460,WORLD_BOUND=205,WATCHTOWER_POS={x:-155,z:-150},CAMP_POS={x:155,z:145};
+// ==================================
+// نظام الشخصية والمستويات
+// ==================================
+const heroSystem = {
+    level: 1,
+    maxLevel: 100,
+    xp: 0,
+    silver: 0,
+    gold: 0,
+    baseHealth: 100,
+    baseAttack: 10,
+    baseDefense: 5,
+    health: 100,
+    maxHealth: 100,
+    attack: 10,
+    defense: 5,
+    skillPoints: 0,
 
+    getStats() {
+        return {
+            maxHealth: this.baseHealth + (this.level - 1) * 50,
+            attack: this.baseAttack + (this.level - 1) * 5,
+            defense: this.baseDefense + (this.level - 1)
+        };
+    },
+
+    updateStats() {
+        const stats = this.getStats();
+        this.maxHealth = stats.maxHealth;
+        this.attack = stats.attack;
+        this.defense = stats.defense;
+        this.health = Math.min(this.health, this.maxHealth);
+    },
+
+    requiredXP() {
+        return this.level * 100;
+    },
+
+    gainXP(amount) {
+        if (this.level >= this.maxLevel) return;
+        this.xp += amount;
+        while (this.level < this.maxLevel && this.xp >= this.requiredXP()) {
+            this.xp -= this.requiredXP();
+            this.level++;
+            this.skillPoints++;
+            this.updateStats();
+            this.health = this.maxHealth;
+            showMessage("ارتفع مستواك إلى: " + this.level);
+        }
+    }
+};
+heroSystem.updateStats();
+
+// ==================================
+// مهارات الشخصية
+// ==================================
+const heroSkills = {
+    powerStrike: {
+        name: "ضربة قوية",
+        level: 1,
+        damageMultiplier: 2,
+        cooldown: 5000,
+        lastUse: 0
+    },
+    whirlwind: {
+        name: "الضربة الدائرية",
+        level: 1,
+        damageMultiplier: 1.5,
+        cooldown: 10000,
+        lastUse: 0
+    },
+    ironShield: {
+        name: "الدرع الحديدي",
+        level: 1,
+        defenseBonus: 20,
+        duration: 5000,
+        cooldown: 15000,
+        lastUse: 0
+    },
+    healing: {
+        name: "العلاج",
+        level: 1,
+        healAmount: 100,
+        cooldown: 20000,
+        lastUse: 0
+    }
+};
+
+// ==================================
+// تشغيل المهارات
+// ==================================
+function useHeroSkill(skillName) {
+    const skill = heroSkills[skillName];
+    if (!skill) return false;
+    const now = Date.now();
+    if (now - skill.lastUse < skill.cooldown) {
+        return false;
+    }
+    skill.lastUse = now;
+
+    if (skillName === "powerStrike") {
+        return {
+            type: "damage",
+            damage: Math.floor(computeDamage() * skill.damageMultiplier)
+        };
+    }
+    if (skillName === "whirlwind") {
+        return {
+            type: "areaDamage",
+            damage: Math.floor(computeDamage() * skill.damageMultiplier)
+        };
+    }
+    if (skillName === "ironShield") {
+        return {
+            type: "defense",
+            bonus: skill.defenseBonus,
+            duration: skill.duration
+        };
+    }
+    if (skillName === "healing") {
+        const maxHp = computeMaxHealth();
+        const amount = Math.min(skill.healAmount, maxHp - heroSystem.health);
+        heroSystem.health += amount;
+        return { type: "heal", amount };
+    }
+    return false;
+}
+
+const MAP_SIZE=460,WORLD_BOUND=205,WATCHTOWER_POS={x:-155,z:-150},CAMP_POS={x:155,z:145};
 const CITIES=[
  {id:"humans",name:"أوريون",realm:"إقليم البشر",icon:"🏰",x:-102,z:-102,color:"#90e0ef",bg:"#1d3557cc",roof:0x2b6cb0,wall:0xd8d2c5,glow:0x90e0ef},
  {id:"elves",name:"سيلفان",realm:"إقليم الإيلف",icon:"✨",x:102,z:-102,color:"#c77dff",bg:"#3c1654cc",roof:0x7b2cbf,wall:0x9ad1d4,glow:0xe0aaff},
@@ -257,7 +365,6 @@ createBorderArch(38,0,Math.PI/2,"✨ الإيلف | 🔥 الوحوش","#c77dff"
 
 const workshopZones=[];
 const blacksmithNPCs=[];
-
 function createBlacksmithMesh(city){
  const npc=new THREE.Group();
  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.72,1.55,12),new THREE.MeshStandardMaterial({color:0x4a2c18,roughness:0.85}));
@@ -278,18 +385,13 @@ function createBlacksmithMesh(city){
  marker.position.y=3.25;npc.add(marker);
  return {group:npc,hammerPivot,marker,baseY:3.25};
 }
-
 function buildCity(city){
  const g=new THREE.Group();g.position.set(city.x,0,city.z);
  const plaza=new THREE.Mesh(new THREE.CircleGeometry(36,36),new THREE.MeshStandardMaterial({color:city.wall,roughness:0.85}));
  plaza.rotation.x=-Math.PI/2;plaza.position.y=0.04;plaza.receiveShadow=true;g.add(plaza);
- const ring=new THREE.Mesh(new THREE.RingGeometry(35.2,36.8,48),new THREE.MeshBasicMaterial({color:city.glow,transparent:true,opacity:0.48,side:THREE.DoubleSide}));
- ring.rotation.x=-Math.PI/2;ring.position.y=0.06;g.add(ring);
-
  const wallMat=new THREE.MeshStandardMaterial({color:city.wall,roughness:0.82});
  const roofMat=new THREE.MeshStandardMaterial({color:city.roof,roughness:0.62});
  const glowMat=new THREE.MeshStandardMaterial({color:city.glow,emissive:city.glow,emissiveIntensity:0.9});
-
  const workshops=[
   {id:"forge",label:"🔨 ورشة الحدادة",dx:-16,dz:-14,color:0xff6b35},
   {id:"craft",label:"🛡️ تصنيع العتاد",dx:16,dz:-14,color:0x4cc9f0},
@@ -310,11 +412,8 @@ function buildCity(city){
   const pad=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,24),new THREE.MeshBasicMaterial({color:ws.color,transparent:true,opacity:0.65,side:THREE.DoubleSide}));
   pad.rotation.x=-Math.PI/2;pad.position.set(ws.dx,0.09,ws.dz);g.add(pad);
   workshopZones.push({cityId:city.id,cityName:city.name,wsId:ws.id,label:ws.label,x:city.x+ws.dx,z:city.z+ws.dz,radius:isArena?8.5:7.5});
-
   if(ws.id==="forge"){
-   const bs=createBlacksmithMesh(city);
-   bs.group.position.set(ws.dx+4.8,0,ws.dz+4.8);
-   g.add(bs.group);
+   const bs=createBlacksmithMesh(city);bs.group.position.set(ws.dx+4.8,0,ws.dz+4.8);g.add(bs.group);
    blacksmithNPCs.push({...bs,worldX:city.x+ws.dx+4.8,worldZ:city.z+ws.dz+4.8,phase:city.x*0.05+city.z*0.05});
   }
  }
@@ -423,23 +522,26 @@ function updateRealmIndicator(announce=false){
  if(announce&&r.id!==currentRealmId){currentRealmId=r.id;showMessage(`دخلت ${r.icon} ${r.realm} — مدينة ${r.name}`);}
 }
 
-const SAVE_KEY="territory_wars_3d_cities_v2";
-let level=1,xp=0,silver=250,gold=0,maxHealth=100,health=100;
-let armorLevel=1,swordLevel=1,helmetLevel=1,bootsLevel=1;
-let damage=10,defense=0,potions=2,guildRank=1,guildClaimTimer=0,duelWins=0,strengthBuffTimer=0;
+const SAVE_KEY="territory_wars_3d_hero_v1";
+let armorLevel=1,swordLevel=1,helmetLevel=1,bootsLevel=1,potions=2,guildRank=1,guildClaimTimer=0,duelWins=0,strengthBuffTimer=0;
 let ownedWeapons=["knight_sword"],ownedArmors=["leather_armor","royal_aegis"],equippedWeapon="knight_sword",equippedArmor="royal_aegis",activeGearTab="weapons";
-let attackCooldown=0,hurtCooldown=0,spinAnimTimer=0,spinCooldown=0,bowCooldown=0,shieldTimer=0,shieldCooldown=0,isGameOver=false,monsterWaveTier=1;
-const SPIN_COOLDOWN_MAX=6,BOW_COOLDOWN_MAX=4,SHIELD_DURATION=5,SHIELD_COOLDOWN_MAX=11;
+let attackCooldown=0,hurtCooldown=0,spinAnimTimer=0,shieldTimer=0,shieldBonusTimer=0,isGameOver=false,monsterWaveTier=1;
 
 function getWeaponById(id){return WEAPONS.find(w=>w.id===id)||WEAPONS[0];}
 function getArmorById(id){return ARMORS.find(a=>a.id===id)||ARMORS[0];}
-function computeDamage(){const base=10+(level-1)*5+(swordLevel-1)*6+getWeaponById(equippedWeapon).bonusDmg;return strengthBuffTimer>0?Math.round(base*1.35):base;}
-function computeMaxHealth(){return 100+(level-1)*50+getArmorById(equippedArmor).bonusHp;}
-function computeDefense(){return (level-1)+(armorLevel-1)+(helmetLevel-1)*2+getArmorById(equippedArmor).bonusDef;}
+function computeDamage(){
+ const base=heroSystem.attack+(swordLevel-1)*6+getWeaponById(equippedWeapon).bonusDmg;
+ return strengthBuffTimer>0?Math.round(base*1.35):base;
+}
+function computeMaxHealth(){return heroSystem.maxHealth+getArmorById(equippedArmor).bonusHp;}
+function computeDefense(){
+ const shieldAdd=shieldBonusTimer>0?heroSkills.ironShield.defenseBonus:0;
+ return heroSystem.defense+(armorLevel-1)+(helmetLevel-1)*2+getArmorById(equippedArmor).bonusDef+shieldAdd;
+}
 function computeMoveSpeed(){return 9.2+(bootsLevel-1)*0.35;}
-function normalizeCurrency(){while(silver>=1000){silver-=1000;gold++;}}
-function getTotalSilver(){return gold*1000+silver;}
-function spendSilver(cost){const t=getTotalSilver();if(t<cost)return false;const r=t-cost;gold=Math.floor(r/1000);silver=r%1000;return true;}
+function normalizeCurrency(){while(heroSystem.silver>=1000){heroSystem.silver-=1000;heroSystem.gold++;}}
+function getTotalSilver(){return heroSystem.gold*1000+heroSystem.silver;}
+function spendSilver(cost){const t=getTotalSilver();if(t<cost)return false;const r=t-cost;heroSystem.gold=Math.floor(r/1000);heroSystem.silver=r%1000;return true;}
 function formatCost(c){return c>=1000?(c/1000)+" ذهب":c+" فضة";}
 
 function applyGearVisuals(){
@@ -447,52 +549,81 @@ function applyGearVisuals(){
  swordMat.color.setHex(w.color);sword.scale.setScalar(w.scale);bodyMat.color.setHex(a.color);legMat.color.setHex(a.color);helmetMat.color.setHex(a.helmetColor);plumeMat.color.setHex(a.plumeColor);
  document.getElementById("equippedWeaponName").textContent=w.name;document.getElementById("equippedArmorName").textContent=a.name;
 }
-function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({level,xp,silver,gold,armorLevel,swordLevel,helmetLevel,bootsLevel,potions,guildRank,duelWins,ownedWeapons,ownedArmors,equippedWeapon,equippedArmor,health:Math.max(1,Math.floor(health))}));}catch(_){}}
+function saveProgress(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+  level:heroSystem.level,xp:heroSystem.xp,silver:heroSystem.silver,gold:heroSystem.gold,
+  skillPoints:heroSystem.skillPoints,health:Math.max(1,Math.floor(heroSystem.health)),
+  armorLevel,swordLevel,helmetLevel,bootsLevel,potions,guildRank,duelWins,
+  ownedWeapons,ownedArmors,equippedWeapon,equippedArmor
+ }));}catch(_){}
+}
 function loadProgress(){
  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);
-  level=THREE.MathUtils.clamp(Number(d.level)||1,1,100);xp=Math.max(0,Number(d.xp)||0);silver=Math.max(0,Number(d.silver ?? 250));gold=Math.max(0,Number(d.gold)||0);
-  armorLevel=THREE.MathUtils.clamp(Number(d.armorLevel)||1,1,25);swordLevel=THREE.MathUtils.clamp(Number(d.swordLevel)||1,1,25);
-  helmetLevel=THREE.MathUtils.clamp(Number(d.helmetLevel)||1,1,25);bootsLevel=THREE.MathUtils.clamp(Number(d.bootsLevel)||1,1,25);
-  potions=THREE.MathUtils.clamp(Number(d.potions ?? 2),0,20);guildRank=THREE.MathUtils.clamp(Number(d.guildRank)||1,1,10);duelWins=Math.max(0,Number(d.duelWins)||0);
+  heroSystem.level=THREE.MathUtils.clamp(Number(d.level)||1,1,heroSystem.maxLevel);
+  heroSystem.xp=Math.max(0,Number(d.xp)||0);
+  heroSystem.silver=Math.max(0,Number(d.silver)||0);
+  heroSystem.gold=Math.max(0,Number(d.gold)||0);
+  heroSystem.skillPoints=Math.max(0,Number(d.skillPoints)||0);
+  armorLevel=THREE.MathUtils.clamp(Number(d.armorLevel)||1,1,25);
+  swordLevel=THREE.MathUtils.clamp(Number(d.swordLevel)||1,1,25);
+  helmetLevel=THREE.MathUtils.clamp(Number(d.helmetLevel)||1,1,25);
+  bootsLevel=THREE.MathUtils.clamp(Number(d.bootsLevel)||1,1,25);
+  potions=THREE.MathUtils.clamp(Number(d.potions ?? 2),0,20);
+  guildRank=THREE.MathUtils.clamp(Number(d.guildRank)||1,1,10);
+  duelWins=Math.max(0,Number(d.duelWins)||0);
   if(Array.isArray(d.ownedWeapons)&&d.ownedWeapons.length)ownedWeapons=[...new Set(["knight_sword",...d.ownedWeapons])];
   if(Array.isArray(d.ownedArmors)&&d.ownedArmors.length)ownedArmors=[...new Set(["leather_armor","royal_aegis",...d.ownedArmors])];
   equippedWeapon=ownedWeapons.includes(d.equippedWeapon)?d.equippedWeapon:"knight_sword";
   equippedArmor=ownedArmors.includes(d.equippedArmor)?d.equippedArmor:"royal_aegis";
-  maxHealth=computeMaxHealth();damage=computeDamage();defense=computeDefense();health=THREE.MathUtils.clamp(Number(d.health)||maxHealth,1,maxHealth);return true;
+  heroSystem.updateStats();
+  heroSystem.health=THREE.MathUtils.clamp(Number(d.health)||computeMaxHealth(),1,computeMaxHealth());
+  return true;
  }catch(_){return false;}
 }
 const restoredSave=loadProgress();applyGearVisuals();
 
-const spinButton=document.getElementById("spinAttack"),bowButton=document.getElementById("bowSkill"),shieldButton=document.getElementById("shieldSkill"),potionButton=document.getElementById("potionButton");
+const spinButton=document.getElementById("spinAttack"),bowButton=document.getElementById("bowSkill"),shieldButton=document.getElementById("shieldSkill"),healSkillBtn=document.getElementById("healSkillBtn"),potionButton=document.getElementById("potionButton");
 function updateSkillButtons(){
- spinButton.classList.toggle("cooldown",spinCooldown>0);spinButton.innerHTML=spinCooldown>0?`⏳<br>${Math.ceil(spinCooldown)}s`:`🌀<br>دوارة`;
- bowButton.classList.toggle("cooldown",bowCooldown>0);bowButton.innerHTML=bowCooldown>0?`⏳<br>${Math.ceil(bowCooldown)}s`:`🏹<br>قوس`;
- if(shieldTimer>0){shieldButton.classList.remove("cooldown");shieldButton.innerHTML=`🛡️<br>${shieldTimer.toFixed(1)}s`;}
- else{shieldButton.classList.toggle("cooldown",shieldCooldown>0);shieldButton.innerHTML=shieldCooldown>0?`⏳<br>${Math.ceil(shieldCooldown)}s`:`🛡️<br>درع`;}
+ const now=Date.now();
+ const spinRem=Math.max(0,heroSkills.whirlwind.cooldown-(now-heroSkills.whirlwind.lastUse))/1000;
+ const bowRem=Math.max(0,heroSkills.powerStrike.cooldown-(now-heroSkills.powerStrike.lastUse))/1000;
+ const shRem=Math.max(0,heroSkills.ironShield.cooldown-(now-heroSkills.ironShield.lastUse))/1000;
+ const hlRem=Math.max(0,heroSkills.healing.cooldown-(now-heroSkills.healing.lastUse))/1000;
+ spinButton.classList.toggle("cooldown",spinRem>0);spinButton.innerHTML=spinRem>0?`⏳<br>${Math.ceil(spinRem)}s`:`🌀<br>دائرية`;
+ bowButton.classList.toggle("cooldown",bowRem>0);bowButton.innerHTML=bowRem>0?`⏳<br>${Math.ceil(bowRem)}s`:`🏹<br>قوية`;
+ shieldButton.classList.toggle("cooldown",shRem>0);shieldButton.innerHTML=shieldBonusTimer>0?`🛡️<br>${shieldBonusTimer.toFixed(1)}s`:(shRem>0?`⏳<br>${Math.ceil(shRem)}s`:`🛡️<br>درع`);
+ healSkillBtn.classList.toggle("cooldown",hlRem>0);healSkillBtn.innerHTML=hlRem>0?`⏳<br>${Math.ceil(hlRem)}s`:`💚<br>علاج`;
  potionButton.innerHTML=potions>0?`🧪 جرعة (${potions})`:`🧪 شراء<br>60 فضة`;
- const buffs=[];if(shieldTimer>0)buffs.push("🛡️");if(strengthBuffTimer>0)buffs.push("🔥قوة");
+ const buffs=[];if(shieldBonusTimer>0)buffs.push("🛡️+20");if(strengthBuffTimer>0)buffs.push("🔥قوة");
  document.getElementById("buffStatus").textContent=buffs.length?"• "+buffs.join(" "):"";
 }
 function updateHUD(){
- normalizeCurrency();maxHealth=computeMaxHealth();health=Math.min(health,maxHealth);defense=computeDefense();damage=computeDamage();applyGearVisuals();
- const needed=level*100,ratio=level>=100?1:Math.max(0,Math.min(1,xp/needed));
- document.getElementById("level").textContent=level;document.getElementById("damage").textContent=damage;document.getElementById("defense").textContent=defense;
- document.getElementById("guildRank").textContent=guildRank;document.getElementById("duelWins").textContent=duelWins;
- document.getElementById("xp").textContent=xp;document.getElementById("needed").textContent=needed;document.getElementById("xpBottom").textContent=xp;document.getElementById("neededBottom").textContent=needed;
+ normalizeCurrency();
+ const maxHp=computeMaxHealth();
+ heroSystem.health=Math.min(heroSystem.health,maxHp);
+ const dmg=computeDamage(),def=computeDefense();
+ applyGearVisuals();
+ const needed=heroSystem.requiredXP(),ratio=heroSystem.level>=heroSystem.maxLevel?1:Math.max(0,Math.min(1,heroSystem.xp/needed));
+ document.getElementById("level").textContent=heroSystem.level;
+ document.getElementById("damage").textContent=dmg;
+ document.getElementById("defense").textContent=def;
+ document.getElementById("guildRank").textContent=guildRank;
+ document.getElementById("duelWins").textContent=duelWins;
+ document.getElementById("skillPointsHud").textContent=heroSystem.skillPoints;
+ document.getElementById("xp").textContent=heroSystem.xp;document.getElementById("needed").textContent=needed;
+ document.getElementById("xpBottom").textContent=heroSystem.xp;document.getElementById("neededBottom").textContent=needed;
  document.getElementById("xpPercent").textContent=Math.round(ratio*100)+"%";document.getElementById("xpBarFill").style.width=(ratio*100)+"%";
- document.getElementById("health").textContent=Math.max(0,Math.floor(health));document.getElementById("maxHealth").textContent=maxHealth;
- document.getElementById("potions").textContent=potions;document.getElementById("silver").textContent=silver;document.getElementById("gold").textContent=gold;
- document.getElementById("healthBar").style.width=(health/maxHealth*100)+"%";
+ document.getElementById("health").textContent=Math.max(0,Math.floor(heroSystem.health));document.getElementById("maxHealth").textContent=maxHp;
+ document.getElementById("potions").textContent=potions;document.getElementById("silver").textContent=heroSystem.silver;document.getElementById("gold").textContent=heroSystem.gold;
+ document.getElementById("healthBar").style.width=(heroSystem.health/maxHp*100)+"%";
  updateSkillButtons();
 }
 
 const blacksmithPromptBtn=document.getElementById("blacksmithPromptBtn");
-let nearBlacksmith=false;
 function updateBlacksmithProximity(){
  const zone=workshopZones.find(z=>z.wsId==="forge"&&Math.hypot(player.position.x-z.x,player.position.z-z.z)<=z.radius);
- nearBlacksmith=Boolean(zone);
- blacksmithPromptBtn.style.display=(nearBlacksmith&&!isGameOver)?"block":"none";
- if(nearBlacksmith)blacksmithPromptBtn.textContent=`🔨 الحداد (${zone.cityName})`;
+ blacksmithPromptBtn.style.display=(zone&&!isGameOver)?"block":"none";
+ if(zone)blacksmithPromptBtn.textContent=`🔨 الحداد (${zone.cityName})`;
 }
 blacksmithPromptBtn.addEventListener("click",e=>{e.stopPropagation();openCityModal("forge");});
 
@@ -503,8 +634,7 @@ function openCityModal(wsId=null){
  cityModalTitle.textContent=`${r.icon} مدينة ${r.name} — ورش العمل`;
  if(wsId)activeWorkshopTab=wsId;
  document.querySelectorAll(".ws-tab").forEach(t=>t.classList.toggle("active",t.dataset.ws===activeWorkshopTab));
- renderWorkshopTab();
- cityModal.style.display="flex";
+ renderWorkshopTab();cityModal.style.display="flex";
 }
 function renderForgeBlacksmith(){
  const r=getRealmAt(player.position.x,player.position.z);
@@ -514,76 +644,38 @@ function renderForgeBlacksmith(){
   {key:"helmet",icon:"🪖",label:"الخوذة",lvl:helmetLevel,max:25,cost:helmetLevel*180,stat:`دفاع إضافي: +${helmetLevel*2}`},
   {key:"boots",icon:"🥾",label:"الحذاء",lvl:bootsLevel,max:25,cost:bootsLevel*170,stat:`سرعة حركة: +${((bootsLevel-1)*0.35).toFixed(1)}`}
  ];
- cityWsContent.innerHTML=`
-  <div class="gear-name">🔨 حداد مدينة ${r.name}</div>
-  <div class="gear-desc">اختر القطعة التي تريد تطويرها:</div>
-  <div class="gear-grid">
-   ${parts.map(p=>`
-    <div class="gear-item">
-     <div class="gear-top"><span class="gear-name">${p.icon} ${p.label}</span><span class="gear-badge">م${p.lvl}/${p.max}</span></div>
-     <div class="gear-desc">${p.stat}</div>
-     <button class="ws-btn gold" data-part="${p.key}" ${p.lvl>=p.max?"disabled":""}>${p.lvl>=p.max?"مكتمل":`تطوير (${formatCost(p.cost)})`}</button>
-    </div>
-   `).join("")}
-  </div>`;
- cityWsContent.querySelectorAll("[data-part]").forEach(btn=>{
-  btn.onclick=()=>{
-   const k=btn.dataset.part;
-   if(k==="sword"&&swordLevel<25&&spendSilver(swordLevel*250))swordLevel++;
-   else if(k==="armor"&&armorLevel<25&&spendSilver(armorLevel*200))armorLevel++;
-   else if(k==="helmet"&&helmetLevel<25&&spendSilver(helmetLevel*180))helmetLevel++;
-   else if(k==="boots"&&bootsLevel<25&&spendSilver(bootsLevel*170))bootsLevel++;
-   else{showMessage("فضة غير كافية");return;}
-   playLevelUpSound();updateHUD();saveProgress();renderWorkshopTab();
-  };
+ cityWsContent.innerHTML=`<div class="gear-name">🔨 حداد مدينة ${r.name}</div><div class="gear-grid">${parts.map(p=>`<div class="gear-item"><div class="gear-top"><span class="gear-name">${p.icon} ${p.label}</span><span class="gear-badge">م${p.lvl}/${p.max}</span></div><div class="gear-desc">${p.stat}</div><button class="ws-btn gold" data-part="${p.key}" ${p.lvl>=p.max?"disabled":""}>${p.lvl>=p.max?"مكتمل":`تطوير (${formatCost(p.cost)})`}</button></div>`).join("")}</div>`;
+ cityWsContent.querySelectorAll("[data-part]").forEach(btn=>btn.onclick=()=>{
+  const k=btn.dataset.part;
+  if(k==="sword"&&swordLevel<25&&spendSilver(swordLevel*250))swordLevel++;
+  else if(k==="armor"&&armorLevel<25&&spendSilver(armorLevel*200))armorLevel++;
+  else if(k==="helmet"&&helmetLevel<25&&spendSilver(helmetLevel*180))helmetLevel++;
+  else if(k==="boots"&&bootsLevel<25&&spendSilver(bootsLevel*170))bootsLevel++;
+  else{showMessage("فضة غير كافية");return;}
+  playLevelUpSound();updateHUD();saveProgress();renderWorkshopTab();
  });
 }
 function renderWorkshopTab(){
- const r=getRealmAt(player.position.x,player.position.z);
  if(activeWorkshopTab==="forge"){renderForgeBlacksmith();}
  else if(activeWorkshopTab==="craft"){
-  cityWsContent.innerHTML=`<div class="gear-name">🛡️ ورشة تصنيع الأسلحة والدروع</div><div class="gear-desc">افتح لوحة العتاد الكاملة لتصنيع وتجهيز الأسلحة والدروع.</div><button id="wsOpenGear" class="ws-btn">فتح لوحة الأسلحة والدروع</button>`;
+  cityWsContent.innerHTML=`<div class="gear-name">🛡️ ورشة تصنيع الأسلحة والدروع</div><button id="wsOpenGear" class="ws-btn">فتح لوحة الأسلحة والدروع</button>`;
   document.getElementById("wsOpenGear").onclick=()=>{cityModal.style.display="none";openGearModal();};
  }else if(activeWorkshopTab==="alchemy"){
-  cityWsContent.innerHTML=`
-   <div class="gear-name">🧪 ورشة صناعة الجرعات</div>
-   <div class="gear-desc">الجرع الحالية: ${potions}/20 • إكسير القوة يرفع الهجوم 35% لمدة 30 ثانية.</div>
-   <button id="wsBrewPot" class="ws-btn">تحضير 3 جرع شفاء (140 فضة)</button>
-   <button id="wsBrewStr" class="ws-btn gold">تحضير إكسير القوة (180 فضة)</button>`;
-  document.getElementById("wsBrewPot").onclick=()=>{if(spendSilver(140)){potions=Math.min(20,potions+3);playHealSound();updateHUD();saveProgress();renderWorkshopTab();}else showMessage("فضة غير كافية");};
-  document.getElementById("wsBrewStr").onclick=()=>{if(spendSilver(180)){strengthBuffTimer=30;playLevelUpSound();updateHUD();showMessage("تم تفعيل إكسير القوة!");renderWorkshopTab();}else showMessage("فضة غير كافية");};
+  cityWsContent.innerHTML=`<div class="gear-name">🧪 ورشة صناعة الجرعات</div><button id="wsBrewPot" class="ws-btn">تحضير 3 جرع شفاء (140 فضة)</button><button id="wsBrewStr" class="ws-btn gold">تحضير إكسير القوة (180 فضة)</button>`;
+  document.getElementById("wsBrewPot").onclick=()=>{if(spendSilver(140)){potions=Math.min(20,potions+3);playHealSound();updateHUD();saveProgress();renderWorkshopTab();}};
+  document.getElementById("wsBrewStr").onclick=()=>{if(spendSilver(180)){strengthBuffTimer=30;playLevelUpSound();updateHUD();showMessage("تم تفعيل إكسير القوة!");}};
  }else if(activeWorkshopTab==="guild"){
   const ready=guildClaimTimer<=0,rankCost=guildRank*500;
-  cityWsContent.innerHTML=`
-   <div class="gear-name">🏛️ مركز النقابة (الرتبة ${guildRank}/10)</div>
-   <div class="gear-desc">استلم منحة النقابة الدورية أو ارفع رتبتك لزيادة الخبرة والفضة.</div>
-   <button id="wsClaim" class="ws-btn">${ready?`استلام منحة النقابة (+${guildRank*120} فضة)`:`المكافأة بعد ${Math.ceil(guildClaimTimer)}ث`}</button>
-   <button id="wsRank" class="ws-btn gold">${guildRank>=10?"الرتبة القصوى":`ترقية النقابة (${formatCost(rankCost)})`}</button>`;
-  document.getElementById("wsClaim").onclick=()=>{if(guildClaimTimer<=0){guildClaimTimer=45;addSilver(guildRank*120);gainXP(guildRank*40);playHealSound();updateHUD();renderWorkshopTab();}};
+  cityWsContent.innerHTML=`<div class="gear-name">🏛️ مركز النقابة (الرتبة ${guildRank}/10)</div><button id="wsClaim" class="ws-btn">${ready?`استلام منحة النقابة (+${guildRank*120} فضة)`:`بعد ${Math.ceil(guildClaimTimer)}ث`}</button><button id="wsRank" class="ws-btn gold">${guildRank>=10?"الرتبة القصوى":`ترقية النقابة (${formatCost(rankCost)})`}</button>`;
+  document.getElementById("wsClaim").onclick=()=>{if(guildClaimTimer<=0){guildClaimTimer=45;addSilver(guildRank*120);heroSystem.gainXP(guildRank*40);playHealSound();updateHUD();saveProgress();renderWorkshopTab();}};
   document.getElementById("wsRank").onclick=()=>{if(guildRank<10&&spendSilver(rankCost)){guildRank++;playLevelUpSound();updateHUD();saveProgress();renderWorkshopTab();}};
  }else if(activeWorkshopTab==="duel"){
-  cityWsContent.innerHTML=`
-   <div class="gear-name">⚔️ حلبة مبارزة اللاعبين</div>
-   <div class="gear-desc">انتصاراتك: ${duelWins} • تحدَّ بطل الإقليم في مبارزة سريعة داخل الحلقة.</div>
-   <button id="wsStartDuel" class="ws-btn duel">بدء مبارزة البطل (+180 فضة)</button>`;
-  document.getElementById("wsStartDuel").onclick=()=>{
-   cityModal.style.display="none";
-   const win=damage+defense>=level*6+8||Math.random()>0.35;
-   if(win){duelWins++;addSilver(180);gainXP(90);playLevelUpSound();showMessage("فزت في مبارزة الحلبة! +180 فضة");}
-   else{health=Math.max(15,Math.round(health*0.65));playHurtSound();showMessage("خسرت المبارزة — تدرب أكثر وعد للحلبة");}
-   updateHUD();saveProgress();
-  };
+  cityWsContent.innerHTML=`<div class="gear-name">⚔️ حلبة مبارزة اللاعبين</div><button id="wsStartDuel" class="ws-btn duel">بدء مبارزة البطل (+180 فضة)</button>`;
+  document.getElementById("wsStartDuel").onclick=()=>{cityModal.style.display="none";duelWins++;addSilver(180);heroSystem.gainXP(90);playLevelUpSound();showMessage("فزت في مبارزة الحلبة! +180 فضة");updateHUD();saveProgress();};
  }else{
-  cityWsContent.innerHTML=`
-   <div class="gear-name">✨ مذبح الأرواح والترحال السريع</div>
-   <div class="gear-desc">استعد صحتك بالكامل أو انتقل فوراً إلى أي مدينة من المدن الأربع.</div>
-   <button id="wsHealFull" class="ws-btn">تطهير واستعادة الصحة الكاملة (مجاني)</button>
-   <div class="travel-row">${CITIES.map(c=>`<button class="travel-btn" data-cid="${c.id}">${c.icon} ${c.name}</button>`).join("")}</div>`;
-  document.getElementById("wsHealFull").onclick=()=>{health=maxHealth;playHealSound();updateHUD();showMessage("تمت استعادة صحتك بالكامل");};
-  cityWsContent.querySelectorAll(".travel-btn").forEach(btn=>btn.onclick=()=>{
-   const target=CITIES.find(c=>c.id===btn.dataset.cid);if(!target)return;
-   player.position.set(target.x,0,target.z+12);updateRealmIndicator(true);updateBlacksmithProximity();cityModal.style.display="none";
-  });
+  cityWsContent.innerHTML=`<div class="gear-name">✨ مذبح الأرواح والترحال السريع</div><button id="wsHealFull" class="ws-btn">استعادة الصحة الكاملة</button><div class="travel-row">${CITIES.map(c=>`<button class="travel-btn" data-cid="${c.id}">${c.icon} ${c.name}</button>`).join("")}</div>`;
+  document.getElementById("wsHealFull").onclick=()=>{heroSystem.health=computeMaxHealth();playHealSound();updateHUD();};
+  cityWsContent.querySelectorAll(".travel-btn").forEach(btn=>btn.onclick=()=>{const t=CITIES.find(c=>c.id===btn.dataset.cid);if(!t)return;player.position.set(t.x,0,t.z+12);updateRealmIndicator(true);updateBlacksmithProximity();cityModal.style.display="none";});
  }
 }
 document.getElementById("cityButton").addEventListener("click",e=>{e.stopPropagation();openCityModal();});
@@ -612,31 +704,25 @@ function renderGearGrid(){
  }
 }
 
-function addSilver(a){silver+=a;normalizeCurrency();saveProgress();}
+function addSilver(a){heroSystem.silver+=a;normalizeCurrency();saveProgress();}
 function showMessage(t){const el=document.getElementById("message");el.textContent=t;el.style.display="block";clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.display="none",2600);}
-potionButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;if(potions<=0){if(!spendSilver(60)){showMessage("تحتاج 60 فضة");return;}potions++;updateHUD();saveProgress();return;}if(health>=maxHealth)return;potions--;health=Math.min(maxHealth,health+Math.round(maxHealth*0.45));playHealSound();updateHUD();saveProgress();});
-function gainXP(a){xp+=a;while(level<100&&xp>=level*100){xp-=level*100;level++;maxHealth=computeMaxHealth();health=maxHealth;playLevelUpSound();showMessage("ارتقيت إلى المستوى "+level+"!");}updateHUD();saveProgress();}
+potionButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const maxHp=computeMaxHealth();if(potions<=0){if(!spendSilver(60)){showMessage("تحتاج 60 فضة");return;}potions++;updateHUD();saveProgress();return;}if(heroSystem.health>=maxHp)return;potions--;heroSystem.health=Math.min(maxHp,heroSystem.health+Math.round(maxHp*0.45));playHealSound();updateHUD();saveProgress();});
 
 const monsters=[],respawnTimers=[];
 function makeHealthBar(){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d"),tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(3.4,.78,1);sp.userData={c,ctx,tex};return sp;}
 function updateMonsterHealthBar(m){const {c,ctx,tex}=m.healthBar.userData,r=Math.max(0,m.hp/m.maxHp);ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#101820e6";ctx.fillRect(46,0,164,20);ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(`${m.name} • Lv.${m.level}`,128,10);ctx.fillStyle="#171717";ctx.fillRect(0,22,256,38);ctx.fillStyle=r>.5?"#27d34d":r>.25?"#ffbd24":"#ed2929";ctx.fillRect(5,27,246*r,28);tex.needsUpdate=true;}
 function createMonster(type,x,z){
- const group=new THREE.Group(),mLevel=Math.max(1,level+(type==="boss"?3:type==="dragon"?2:1)+monsterWaveTier-1),mult=1+(mLevel-1)*0.24;
- const cfg={wolf:[100,8,35,50,0x6f747a,"ذئب",1,5.4,24,1.25],ogre:[180,14,65,100,0x3d7330,"غول",1.35,3.9,26,1.75],dragon:[300,20,100,180,0x8c2924,"تنين",1.6,4.6,30,2.1],boss:[1000,30,500,1000,0x4a0e12,"زعيم الوحوش",2.3,3.3,38,3.1]}[type];
- const [bHp,bDmg,rew,exp,color,name,scale,speed,aggro,radius]=cfg;
+ const group=new THREE.Group(),mLevel=Math.max(1,heroSystem.level+(type==="boss"?3:type==="dragon"?2:1)+monsterWaveTier-1),mult=1+(mLevel-1)*0.24;
+ const cfg={wolf:[100,8,35,50,0x6f747a,"ذئب",1,5.4,24],ogre:[180,14,65,100,0x3d7330,"غول",1.35,3.9,26],dragon:[300,20,100,180,0x8c2924,"تنين",1.6,4.6,30],boss:[1000,30,500,1000,0x4a0e12,"زعيم الوحوش",2.3,3.3,38]}[type];
+ const [bHp,bDmg,rew,exp,color,name,scale,speed,aggro]=cfg;
  const hp=Math.round(bHp*mult),dmg=Math.round(bDmg*(1+(mLevel-1)*0.16));
- const torsoMat=new THREE.MeshStandardMaterial({color,roughness:0.62,emissive:type==="boss"?0xff2e63:0,emissiveIntensity:type==="boss"?0.42:0});
- const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),torsoMat);torso.position.y=1.18*scale;torso.castShadow=true;group.add(torso);
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(.8*scale,12,10),new THREE.MeshStandardMaterial({color,roughness:0.62}));torso.position.y=1.18*scale;torso.castShadow=true;group.add(torso);
  const hb=makeHealthBar();hb.position.set(0,3.4*scale,0);group.add(hb);
  group.position.set(x,0,z);scene.add(group);
- const m={group,type,level:mLevel,hp,maxHp:hp,dmg,reward:rew,exp,name,color,scale,alive:true,healthBar:hb,torsoMat,speed,aggro,radius,homeX:x,homeZ:z,chasing:false};
+ const m={group,type,level:mLevel,hp,maxHp:hp,dmg,reward:rew,exp,name,alive:true,healthBar:hb,speed,aggro,homeX:x,homeZ:z};
  updateMonsterHealthBar(m);monsters.push(m);return m;
 }
-function populateMonsters(){
- for(const m of monsters)scene.remove(m.group);monsters.length=0;
- for(const [t,x,z] of [["wolf",-55,-45],["ogre",55,-55],["dragon",-55,55],["wolf",55,55],["dragon",155,145],["boss",0,-57]])createMonster(t,x,z);
-}
-populateMonsters();
+for(const [t,x,z] of [["wolf",-55,-45],["ogre",55,-55],["dragon",-55,55],["wolf",55,55],["dragon",155,145],["boss",0,-57]])createMonster(t,x,z);
 
 const joystick=document.getElementById("joystick"),knob=document.getElementById("knob");
 let moveX=0,moveY=0,joystickPointer=null;const joyRadius=48;
@@ -651,7 +737,7 @@ renderer.domElement.addEventListener("pointerup",e=>{if(e.pointerId===camTouchId
 
 const clock=new THREE.Clock();
 function updatePlayer(dt){
- const isMoving=!isGameOver&&health>0&&Math.hypot(moveX,moveY)>.08;
+ const isMoving=!isGameOver&&heroSystem.health>0&&Math.hypot(moveX,moveY)>.08;
  if(isMoving){
   const forward=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)),right=new THREE.Vector3(Math.cos(camYaw),0,-Math.sin(camYaw));
   const dir=new THREE.Vector3().addScaledVector(right,moveX).addScaledVector(forward,moveY).normalize();
@@ -663,17 +749,18 @@ function updatePlayer(dt){
  }
  updateBlacksmithProximity();
  if(spinAnimTimer>0){spinAnimTimer=Math.max(0,spinAnimTimer-dt);playerRig.rotation.y+=dt*24;}else playerRig.rotation.y*=0.85;
- shieldBubble.visible=shieldTimer>0;if(shieldTimer>0)shieldBubbleMat.opacity=0.25+Math.sin(clock.elapsedTime*9)*0.07;
+ shieldBubble.visible=shieldBonusTimer>0;if(shieldBonusTimer>0)shieldBubbleMat.opacity=0.25+Math.sin(clock.elapsedTime*9)*0.07;
 }
 
 function applyMonsterHit(m,dmg){
  m.hp-=dmg;updateMonsterHealthBar(m);
- if(m.hp<=0){m.alive=false;scene.remove(m.group);addSilver(m.reward);gainXP(m.exp);if(m.type==="boss")monsterWaveTier++;respawnTimers.push(setTimeout(()=>createMonster(m.type,m.homeX,m.homeZ),8000));}
+ if(m.hp<=0){m.alive=false;scene.remove(m.group);addSilver(m.reward);heroSystem.gainXP(m.exp);if(m.type==="boss")monsterWaveTier++;respawnTimers.push(setTimeout(()=>createMonster(m.type,m.homeX,m.homeZ),8000));}
 }
-document.getElementById("attack").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||attackCooldown>0)return;attackCooldown=.45;const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=6.5);if(t){playAttackSound(true);applyMonsterHit(t,damage);updateHUD();}else playAttackSound(false);});
-spinButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||spinCooldown>0)return;spinCooldown=SPIN_COOLDOWN_MAX;spinAnimTimer=.42;playSpinAttackSound();monsters.filter(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=8).forEach(t=>applyMonsterHit(t,Math.round(damage*1.8)));updateHUD();});
-bowButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||bowCooldown>0)return;bowCooldown=BOW_COOLDOWN_MAX;playBowSound();const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=24);if(t)applyMonsterHit(t,Math.round(damage*1.45));updateHUD();});
-shieldButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||shieldCooldown>0||shieldTimer>0)return;shieldTimer=SHIELD_DURATION;shieldCooldown=SHIELD_COOLDOWN_MAX;playShieldSound();updateHUD();});
+document.getElementById("attack").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver||attackCooldown>0)return;attackCooldown=.45;const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=6.5);if(t){playAttackSound(true);applyMonsterHit(t,computeDamage());updateHUD();}else playAttackSound(false);});
+bowButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("powerStrike");if(!res)return;playBowSound();const t=monsters.find(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=24);if(t)applyMonsterHit(t,res.damage);updateHUD();});
+spinButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("whirlwind");if(!res)return;spinAnimTimer=.42;playSpinAttackSound();monsters.filter(m=>m.alive&&Math.hypot(m.group.position.x-player.position.x,m.group.position.z-player.position.z)<=8).forEach(t=>applyMonsterHit(t,res.damage));updateHUD();});
+shieldButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("ironShield");if(!res)return;shieldBonusTimer=res.duration/1000;playShieldSound();updateHUD();});
+healSkillBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(isGameOver)return;const res=useHeroSkill("healing");if(!res)return;playHealSound();showMessage(`تم العلاج +${res.amount}`);updateHUD();saveProgress();});
 
 const bossBarWrap=document.getElementById("bossBarWrap"),bossBarFill=document.getElementById("bossBarFill"),bossHpText=document.getElementById("bossHpText"),bossLevelTag=document.getElementById("bossLevelTag");
 function updateMonsters(dt){
@@ -684,7 +771,7 @@ function updateMonsters(dt){
   if(!m.alive)continue;
   const dx=player.position.x-m.group.position.x,dz=player.position.z-m.group.position.z,d=Math.hypot(dx,dz);
   if(!isGameOver&&d<=m.aggro&&d>3.5){m.group.position.x+=dx/d*m.speed*dt;m.group.position.z+=dz/d*m.speed*dt;}
-  if(!isGameOver&&d<4.2&&hurtCooldown<=0){let tk=Math.max(1,m.dmg-defense);if(shieldTimer>0)tk=Math.max(1,Math.round(tk*0.25));health-=tk;hurtCooldown=1.1;playHurtSound();if(health<=0){isGameOver=true;document.getElementById("gameOverOverlay").style.display="flex";}updateHUD();}
+  if(!isGameOver&&d<4.2&&hurtCooldown<=0){let tk=Math.max(1,m.dmg-computeDefense());heroSystem.health-=tk;hurtCooldown=1.1;playHurtSound();if(heroSystem.health<=0){isGameOver=true;document.getElementById("gameOverOverlay").style.display="flex";}updateHUD();}
  }
 }
 
@@ -700,13 +787,12 @@ function drawMinimap(){
  document.getElementById("aliveCount").textContent=alive;document.getElementById("nearestDist").textContent=alive?Math.round(near)+"م":"--";document.getElementById("bossDist").textContent=bDist;
 }
 
-document.getElementById("respawnBtn").addEventListener("click",()=>{isGameOver=false;health=maxHealth;player.position.set(-102,0,-102);updateRealmIndicator(false);updateBlacksmithProximity();document.getElementById("gameOverOverlay").style.display="none";updateHUD();});
+document.getElementById("respawnBtn").addEventListener("click",()=>{isGameOver=false;heroSystem.health=computeMaxHealth();player.position.set(-102,0,-102);updateRealmIndicator(false);updateBlacksmithProximity();document.getElementById("gameOverOverlay").style.display="none";updateHUD();});
 
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  attackCooldown=Math.max(0,attackCooldown-dt);hurtCooldown=Math.max(0,hurtCooldown-dt);
- spinCooldown=Math.max(0,spinCooldown-dt);bowCooldown=Math.max(0,bowCooldown-dt);shieldCooldown=Math.max(0,shieldCooldown-dt);
- shieldTimer=Math.max(0,shieldTimer-dt);strengthBuffTimer=Math.max(0,strengthBuffTimer-dt);guildClaimTimer=Math.max(0,guildClaimTimer-dt);
+ shieldTimer=Math.max(0,shieldTimer-dt);shieldBonusTimer=Math.max(0,shieldBonusTimer-dt);strengthBuffTimer=Math.max(0,strengthBuffTimer-dt);guildClaimTimer=Math.max(0,guildClaimTimer-dt);
  updateSkillButtons();updateWeatherSystem(dt);updateDayNightCycle(dt);updatePlayer(dt);updateMonsters(dt);
  for(const gl of gateLanterns){const b=Math.sin(t*3+gl.phase)*0.16;gl.orbL.position.y=gl.baseY+b;gl.orbR.position.y=gl.baseY-b;}
  for(const bs of blacksmithNPCs){
@@ -724,75 +810,5 @@ function animate(){
 updateHUD();updateRealmIndicator(false);updateBlacksmithProximity();if(restoredSave)showMessage("تم استعادة تقدمك المحفوظ");animate();
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
- // ==================================
-// نظام الشخصية والمستويات
-// ==================================
-
-const heroSystem = {
-
-    level: 1,
-    maxLevel: 100,
-
-    xp: 0,
-    silver: 0,
-    gold: 0,
-
-    baseHealth: 100,
-    baseAttack: 10,
-    baseDefense: 5,
-
-    health: 100,
-    maxHealth: 100,
-
-    attack: 10,
-    defense: 5,
-
-    skillPoints: 0,
-
-    getStats() {
-        return {
-            maxHealth: this.baseHealth + (this.level - 1) * 50,
-            attack: this.baseAttack + (this.level - 1) * 5,
-            defense: this.baseDefense + (this.level - 1)
-        };
-    },
-
-    updateStats() {
-        const stats = this.getStats();
-
-        this.maxHealth = stats.maxHealth;
-        this.attack = stats.attack;
-        this.defense = stats.defense;
-
-        this.health = Math.min(this.health, this.maxHealth);
-    },
-
-    requiredXP() {
-        return this.level * 100;
-    },
-
-    gainXP(amount) {
-        if (this.level >= this.maxLevel) return;
-
-        this.xp += amount;
-
-        while (
-            this.level < this.maxLevel &&
-            this.xp >= this.requiredXP()
-        ) {
-            this.xp -= this.requiredXP();
-            this.level++;
-            this.skillPoints++;
-
-            this.updateStats();
-
-            this.health = this.maxHealth;
-
-            console.log("ارتفع مستواك إلى:", this.level);
-        }
-    }
-};
-
-heroSystem.updateStats();
 </body>
 </html>
