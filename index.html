@@ -724,5 +724,75 @@ function animate(){
 updateHUD();updateRealmIndicator(false);updateBlacksmithProximity();if(restoredSave)showMessage("تم استعادة تقدمك المحفوظ");animate();
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
+ // ==================================
+// نظام الشخصية والمستويات
+// ==================================
+
+const heroSystem = {
+
+    level: 1,
+    maxLevel: 100,
+
+    xp: 0,
+    silver: 0,
+    gold: 0,
+
+    baseHealth: 100,
+    baseAttack: 10,
+    baseDefense: 5,
+
+    health: 100,
+    maxHealth: 100,
+
+    attack: 10,
+    defense: 5,
+
+    skillPoints: 0,
+
+    getStats() {
+        return {
+            maxHealth: this.baseHealth + (this.level - 1) * 50,
+            attack: this.baseAttack + (this.level - 1) * 5,
+            defense: this.baseDefense + (this.level - 1)
+        };
+    },
+
+    updateStats() {
+        const stats = this.getStats();
+
+        this.maxHealth = stats.maxHealth;
+        this.attack = stats.attack;
+        this.defense = stats.defense;
+
+        this.health = Math.min(this.health, this.maxHealth);
+    },
+
+    requiredXP() {
+        return this.level * 100;
+    },
+
+    gainXP(amount) {
+        if (this.level >= this.maxLevel) return;
+
+        this.xp += amount;
+
+        while (
+            this.level < this.maxLevel &&
+            this.xp >= this.requiredXP()
+        ) {
+            this.xp -= this.requiredXP();
+            this.level++;
+            this.skillPoints++;
+
+            this.updateStats();
+
+            this.health = this.maxHealth;
+
+            console.log("ارتفع مستواك إلى:", this.level);
+        }
+    }
+};
+
+heroSystem.updateStats();
 </body>
 </html>
